@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface OrderHistory {
   orderId: string;
@@ -18,7 +18,7 @@ const initialState: HistoryState = {
 };
 
 const historySlice = createSlice({
-  name: 'history',
+  name: "history",
   initialState,
   reducers: {
     setOrderHistoryList: (state, action: PayloadAction<OrderHistory[]>) => {

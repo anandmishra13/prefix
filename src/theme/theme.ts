@@ -1,18 +1,18 @@
-import { createTheme } from '@mui/material/styles'
+import { createTheme } from "@mui/material/styles";
 
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#005f73',
+      main: "#005f73",
     },
     secondary: {
-      main: '#94d2bd',
+      main: "#94d2bd",
     },
     background: {
-      default: '#fdfcdc',
+      default: "#fdfcdc",
     },
     text: {
-      primary: '#0a0908',
+      primary: "#0a0908",
     },
   },
   components: {
@@ -31,6 +31,6 @@ const theme = createTheme({
       },
     },
   },
-})
+});
 
-export default theme
+export default theme;

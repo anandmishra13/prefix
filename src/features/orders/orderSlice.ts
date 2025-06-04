@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface Order {
   id: string;
@@ -18,7 +18,7 @@ const initialState: OrderState = {
 };
 
 const orderSlice = createSlice({
-  name: 'orders',
+  name: "orders",
   initialState,
   reducers: {
     setOrders: (state, action: PayloadAction<Order[]>) => {
@@ -28,11 +28,12 @@ const orderSlice = createSlice({
       state.selectedOrder = action.payload;
     },
     incrementSubmitCount: (state, action: PayloadAction<string>) => {
-      const order = state.orders.find(o => o.id === action.payload);
+      const order = state.orders.find((o) => o.id === action.payload);
       if (order) order.submitCount++;
     },
   },
 });
 
-export const { setOrders, selectOrder, incrementSubmitCount } = orderSlice.actions;
+export const { setOrders, selectOrder, incrementSubmitCount } =
+  orderSlice.actions;
 export default orderSlice.reducer;

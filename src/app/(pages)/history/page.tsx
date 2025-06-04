@@ -1,9 +1,10 @@
-import PageHeader from "@/components/PageHeader";
-import { Button, TextField } from "@mui/material";
+// import PageHeader from "@/components/PageHeader";
+// import { Button, TextField } from "@mui/material";
 
 export default function HistoryPage() {
-  return <div>
-  {/* <PageHeader
+  return (
+    <div>
+      {/* <PageHeader
         title="Dashboard"
         breadcrumbs={[
           { label: 'History' },
@@ -16,5 +17,7 @@ export default function HistoryPage() {
       </PageHeader> */}
 
       {/* Page Content */}
-      <div>Your dashboard content here</div></div>;
+      <div>Your dashboard content here</div>
+    </div>
+  );
 }

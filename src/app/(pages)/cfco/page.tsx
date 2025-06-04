@@ -1,51 +1,52 @@
-'use client';
+"use client";
 
-import { useAppDispatch, useAppSelector } from '@/app/hooks/reduxHooks';
+import { useAppDispatch, useAppSelector } from "@/app/hooks/reduxHooks";
 import {
   setCFList,
   setUploadedCfList,
   setVersion,
   toggleComparisonPopup,
   updateWithUploadedData,
-} from '@/features/cfco/cfcoSlice';
-import { useRouter } from 'next/navigation';
+} from "@/features/cfco/cfcoSlice";
+import { useRouter } from "next/navigation";
 
-import React from 'react';
+import React from "react";
 
 const dummyCFList = [
   {
-    id: 'cf1',
-    name: 'Category A',
+    id: "cf1",
+    name: "Category A",
     cos: [
-      { id: 'co1', name: 'Option A1' },
-      { id: 'co2', name: 'Option A2' },
+      { id: "co1", name: "Option A1" },
+      { id: "co2", name: "Option A2" },
     ],
   },
   {
-    id: 'cf2',
-    name: 'Category B',
-    cos: [
-      { id: 'co3', name: 'Option B1' },
-    ],
+    id: "cf2",
+    name: "Category B",
+    cos: [{ id: "co3", name: "Option B1" }],
   },
 ];
 
 const dummyUploadedList = [
   {
-    id: 'cf1',
-    name: 'Category A (Updated)',
+    id: "cf1",
+    name: "Category A (Updated)",
     cos: [
-      { id: 'co1', name: 'Option A1' },
-      { id: 'co4', name: 'Option A3' },
+      { id: "co1", name: "Option A1" },
+      { id: "co4", name: "Option A3" },
     ],
   },
 ];
 
-export default function cfco() {
+export default function Cfco() {
   const dispatch = useAppDispatch();
-  const { cfList, uploadedCfList, version, showComparison } = useAppSelector(
-    (state) => state.cfco
-  );
+  const {
+    cfList,
+    // uploadedCfList,
+    version,
+    showComparison,
+  } = useAppSelector((state) => state.cfco);
 
   const router = useRouter();
 
@@ -60,7 +61,7 @@ export default function cfco() {
       <button
         onClick={() => {
           dispatch(setUploadedCfList(dummyUploadedList));
-          dispatch(setVersion('v2.0'));
+          dispatch(setVersion("v2.0"));
           dispatch(toggleComparisonPopup(true));
         }}
       >
@@ -74,9 +75,7 @@ export default function cfco() {
       <h2>Current CF List</h2>
       <pre>{JSON.stringify(cfList, null, 2)}</pre>
 
-      <button onClick={() => router.push("/cfco/modal")}>
-        Upload File
-      </button>
+      <button onClick={() => router.push("/cfco/modal")}>Upload File</button>
 
       <h2>Version: {version}</h2>
       <h2>Show Comparison Popup: {showComparison.toString()}</h2>

@@ -3,7 +3,7 @@ export default function CfcoLayout({
   modal,
 }: {
   children: React.ReactNode;
-  modal?: React.ReactNode;  // make modal optional
+  modal?: React.ReactNode; // make modal optional
 }) {
   return (
     <>
