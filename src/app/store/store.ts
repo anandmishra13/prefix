@@ -1,7 +1,7 @@
-import { configureStore } from '@reduxjs/toolkit';
-import ordersReducer from '@/features/orders/orderSlice';
-import cfcoReducer from '@/features/cfco/cfcoSlice';
-import historyReducer from '@/features/history/historySlice';
+import { configureStore } from "@reduxjs/toolkit";
+import ordersReducer from "@/features/orders/orderSlice";
+import cfcoReducer from "@/features/cfco/cfcoSlice";
+import historyReducer from "@/features/history/historySlice";
 
 export const store = configureStore({
   reducer: {

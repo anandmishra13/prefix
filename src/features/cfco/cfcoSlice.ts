@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface CO {
   id: string;
@@ -21,12 +21,12 @@ interface CfcoState {
 const initialState: CfcoState = {
   cfList: [],
   uploadedCfList: [],
-  version: '',
+  version: "",
   showComparison: false,
 };
 
 const cfcoSlice = createSlice({
-  name: 'cfco',
+  name: "cfco",
   initialState,
   reducers: {
     setCFList: (state, action: PayloadAction<CF[]>) => {

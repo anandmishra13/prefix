@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Providers from './providers' // ✅ This is app/providers.tsx
+import Providers from "./providers"; // ✅ This is app/providers.tsx
 import TopNavbar from "@/components/TopNavbar";
 import SideNavbar from "@/components/SideNavbar";
 import { Box, Toolbar } from "@mui/material";
