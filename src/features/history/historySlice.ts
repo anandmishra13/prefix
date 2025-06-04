@@ -4,7 +4,7 @@ interface OrderHistory {
   orderId: string;
   versionId: string;
   date: string;
-  data: any; // full data snapshot
+  data: unknown; // full data snapshot
 }
 
 interface HistoryState {
