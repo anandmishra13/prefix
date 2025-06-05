@@ -34,7 +34,8 @@ export default function TopNavbar() {
               <Image
                 src="/icons/logo.svg"
                 alt="Logo"
-                height={30}
+                height={40}
+                width={120}
                 style={{ marginRight: 16 }}
               />
             </Box>
