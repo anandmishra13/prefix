@@ -10,7 +10,9 @@
     "prepare": "npm install husky",
     "prepush-check": "npm run lint && npm run type-check && npm run format-check",
     "type-check": "tsc --noEmit",
-    "format-check": "prettier --check ."
+    "format-check": "prettier --check .",
+    "migrate:generate": "drizzle-kit generate --config ./drizzle.config.ts",
+    "migrate:push": "drizzle-kit push --config ./drizzle.config.ts"
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [
@@ -24,16 +26,22 @@
     "@mui/icons-material": "^7.1.0",
     "@mui/material": "^7.1.0",
     "@reduxjs/toolkit": "^2.8.2",
+    "dotenv": "^16.5.0",
+    "drizzle-orm": "^0.43.1",
     "next": "15.3.2",
+    "pg": "^8.16.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-redux": "^9.2.0"
+    "react-redux": "^9.2.0",
+    "zod": "^3.25.51"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@types/node": "^20",
+    "@types/pg": "^8.15.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.1",
     "eslint": "^9.28.0",
     "eslint-config-next": "15.3.2",
     "husky": "^9.1.7",
