@@ -10,7 +10,8 @@ import type { productTypesColumnnsType } from '@/constants/api/types/columnTypes
 
 const ALLOWED_SORT_BY = ["name", "id", "updatedAt"];
 const DIRECT_FILTERS = ["id", "isActive"];
-const INDIRECT_FILTERS = ["name"];
+const INDIRECT_ILIKE_FILTERS = ["name"];
+const OTHER_INDIRECT_FILTERS = [];
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
@@ -56,11 +57,11 @@ const getSelectFields = (req: ListProductTypesRequest) => {
 };
 
 const applyFiltersForData = (query: QueryType, reqFilters: ListProductTypesRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
 };
 
 const applyFiltersForCount = (query: CountQueryType, reqFilters: ListProductTypesRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
 };
 
 const applyDirectFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
@@ -76,12 +77,21 @@ const applyDirectFilters = (reqFilters: ListProductTypesRequest['filters']): Arr
     return newFilters;
 }
 
-const applyIndirectFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
+const applyIndirectIlikeFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
     let newFilters: Array<SQL> = [];
 
-    if ("name" in reqFilters && reqFilters.name) {
-        newFilters.push(ilike(productTypes.name, `%${reqFilters.name}%`));
+    for (const filter of INDIRECT_ILIKE_FILTERS) {
+        if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
+            const column = getValidatedColumn(filter);
+            newFilters.push(ilike(column, `%${reqFilters[filter as keyof typeof reqFilters]}%`));
+        }
     }
+
+    return newFilters;
+}
+
+const applyIndirectFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
+    let newFilters: Array<SQL> = [];
 
     return newFilters;
 }
@@ -96,7 +106,7 @@ function getValidatedColumn(columnName: string): AnyColumn {
   if (!(columnName in productTypesColumnns)) {
     throw new Error(`Invalid column: ${columnName}`);
   }
-  
+
   return productTypesColumnns[columnName as keyof productTypesColumnnsType];
 }
 

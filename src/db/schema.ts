@@ -39,14 +39,12 @@ export const lookupVersions = pgTable("lookup_versions", {
     fileLocation: varchar("file_location", { length: 800 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => {
-    return {
-      uniqueProductVersion: uniqueIndex("lookup_versions_product_type_id_version_name_unique").on(
+  (table) => [
+       uniqueIndex("lookup_versions_product_type_id_version_name_unique").on(
         table.productTypeId,
         table.versionName
       )
-    };
-  }
+  ]
 );
 
 export const lookupEntries = pgTable("lookup_entries", {
@@ -86,13 +84,11 @@ export const orderHistories = pgTable(
     createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => {
-    return {
-      uniqueItemSubmission: uniqueIndex("order_histories_item_number_submission_version_unique").on(
-        table.itemNumber,
-        table.itemNumberVersion,
-        table.submissionVersion
-      ),
-    };
-  }
+  (table) => [
+    uniqueIndex("order_histories_item_number_submission_version_unique").on(
+      table.itemNumber,
+      table.itemNumberVersion,
+      table.submissionVersion
+    ),
+  ]
 );
