@@ -44,11 +44,7 @@ export const lookupVersions = pgTable("lookup_versions", {
       uniqueProductVersion: uniqueIndex("lookup_versions_product_type_id_version_name_unique").on(
         table.productTypeId,
         table.versionName
-      ),
-      onlyOneActiveVersionPerProduct: {
-        name: "lookup_versions_one_active_per_product",
-        sql: `UNIQUE (product_type_id) WHERE is_active IS TRUE`,
-      },
+      )
     };
   }
 );

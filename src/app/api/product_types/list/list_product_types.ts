@@ -1,0 +1,131 @@
+import { count, eq, ilike, and, SQL, AnyColumn } from 'drizzle-orm';
+import type { SelectedFields } from 'drizzle-orm/pg-core';
+import db from '@/db/client';
+import { productTypes } from '@/db/schema';
+import { productTypesColumnns } from '@/db/columns';
+import { ListProductTypesRequest } from './models';
+import { getDrizzleOrder } from '@/utils/api/drizzleOrder';
+import type { OrderByType } from '@/constants/api/types/orderByType';
+import type { productTypesColumnnsType } from '@/constants/api/types/columnTypes';
+
+const ALLOWED_SORT_BY = ["name", "id", "updatedAt"];
+const DIRECT_FILTERS = ["id", "isActive"];
+const INDIRECT_FILTERS = ["name"];
+
+type QueryType = ReturnType<typeof getQuery>;
+type CountQueryType = ReturnType<typeof getCountQuery>;
+
+export const ExecuteListProductTypes = async (req: ListProductTypesRequest): Promise<[object, number]> => {
+    let query = getQuery(req);
+
+    query = applyFiltersForData(query, req.filters);
+
+    query = applySortingAndOrdering(req, query);
+
+    query = applyPagination(req, query);
+
+    const result = await getData(query);
+
+    const paginationData = await getPaginationData(req);
+
+    return [{...result, ...paginationData}, 200];
+}
+
+const getQuery = (req: ListProductTypesRequest) => {
+   return db.select(getSelectFields(req)).from(productTypes).$dynamic();
+};
+
+const getCountQuery = (req: ListProductTypesRequest) => {
+    return db.select({ count: count() }).from(productTypes).$dynamic();
+};
+
+const getSelectFields = (req: ListProductTypesRequest) => {
+  let selectFields = {} as SelectedFields;
+
+  if (!req.includeFields || req.includeFields.length === 0) {
+      return { ...productTypesColumnns, ...selectFields };
+  }
+  
+  req.includeFields.forEach((field) => {
+      if (field in productTypesColumnns) {
+          selectFields[field] = productTypesColumnns[field as keyof productTypesColumnnsType];
+      }
+  });
+
+  return selectFields;
+};
+
+const applyFiltersForData = (query: QueryType, reqFilters: ListProductTypesRequest['filters']) => {
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
+};
+
+const applyFiltersForCount = (query: CountQueryType, reqFilters: ListProductTypesRequest['filters']) => {
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
+};
+
+const applyDirectFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
+    let newFilters: Array<SQL> = [];
+
+    for (const filter of DIRECT_FILTERS) {
+        if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
+            const column = getValidatedColumn(filter);
+            newFilters.push(eq(column, reqFilters[filter as keyof typeof reqFilters]));
+        }
+    }
+
+    return newFilters;
+}
+
+const applyIndirectFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
+    let newFilters: Array<SQL> = [];
+
+    if ("name" in reqFilters && reqFilters.name) {
+        newFilters.push(ilike(productTypes.name, `%${reqFilters.name}%`));
+    }
+
+    return newFilters;
+}
+
+const applyPagination = (req: ListProductTypesRequest, query: QueryType) => {
+    if (req.maxPageLimit) return query;
+    
+    return query.limit(req.pageLimit).offset((req.page - 1) * req.pageLimit);
+}
+
+function getValidatedColumn(columnName: string): AnyColumn {
+  if (!(columnName in productTypesColumnns)) {
+    throw new Error(`Invalid column: ${columnName}`);
+  }
+  
+  return productTypesColumnns[columnName as keyof productTypesColumnnsType];
+}
+
+const applySortingAndOrdering = (req: ListProductTypesRequest, query: QueryType) => {
+    if (!ALLOWED_SORT_BY.includes(req.sortBy)) {
+      throw new Error(`Invalid sortBy value: ${req.sortBy}`);
+    }
+
+    return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(getValidatedColumn(req.sortBy)));
+};
+
+const getData = async (query: QueryType) => {
+  const rows = await query;
+  
+  return { list: rows };
+};
+
+const getPaginationData = async (req: ListProductTypesRequest) => {
+  let paginationData = {
+    page: req.page,
+    pageLimit: req.pageLimit,
+    totalCount: 0,
+    totalPages: 0
+  }
+
+  const res = await applyFiltersForCount(getCountQuery(req), req.filters);
+
+  paginationData.totalCount = (res[0]?.count ?? 0) as number;
+  paginationData.totalPages = Math.ceil(paginationData.totalCount / req.pageLimit);
+
+  return paginationData;
+}
