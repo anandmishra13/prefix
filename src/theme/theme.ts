@@ -3,13 +3,13 @@ import { createTheme } from "@mui/material/styles";
 const theme = createTheme({
   palette: {
     primary: {
-      main: "#005f73",
+      main: "#FFFFFF",
     },
     secondary: {
       main: "#94d2bd",
     },
     background: {
-      default: "#fdfcdc",
+      default: "#FFFFFF",
     },
     text: {
       primary: "#0a0908",
