@@ -1,5 +1,5 @@
-import { count, eq, ilike, and, SQL, AnyColumn } from 'drizzle-orm';
-import type { SelectedFields } from 'drizzle-orm/pg-core';
+import { count, eq, ilike, and, SQL } from 'drizzle-orm';
+import type { PgColumn, SelectedFields } from 'drizzle-orm/pg-core';
 import db from '@/db/client';
 import { productTypes } from '@/db/schema';
 import { productTypesColumnns } from '@/db/columns';
@@ -69,8 +69,8 @@ const applyDirectFilters = (reqFilters: ListProductTypesRequest['filters']): Arr
 
     for (const filter of DIRECT_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
-            const column = getValidatedColumn(filter);
-            newFilters.push(eq(column, reqFilters[filter as keyof typeof reqFilters]));
+            const column = productTypesColumnns[filter as keyof productTypesColumnnsType];
+            newFilters.push(eq(column as PgColumn, reqFilters[filter as keyof typeof reqFilters]));
         }
     }
 
@@ -82,7 +82,7 @@ const applyIndirectIlikeFilters = (reqFilters: ListProductTypesRequest['filters'
 
     for (const filter of INDIRECT_ILIKE_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
-            const column = getValidatedColumn(filter);
+            const column = productTypesColumnns[filter as keyof productTypesColumnnsType];
             newFilters.push(ilike(column, `%${reqFilters[filter as keyof typeof reqFilters]}%`));
         }
     }
@@ -102,20 +102,12 @@ const applyPagination = (req: ListProductTypesRequest, query: QueryType) => {
     return query.limit(req.pageLimit).offset((req.page - 1) * req.pageLimit);
 }
 
-function getValidatedColumn(columnName: string): AnyColumn {
-  if (!(columnName in productTypesColumnns)) {
-    throw new Error(`Invalid column: ${columnName}`);
-  }
-
-  return productTypesColumnns[columnName as keyof productTypesColumnnsType];
-}
-
 const applySortingAndOrdering = (req: ListProductTypesRequest, query: QueryType) => {
     if (!ALLOWED_SORT_BY.includes(req.sortBy)) {
       throw new Error(`Invalid sortBy value: ${req.sortBy}`);
     }
 
-    return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(getValidatedColumn(req.sortBy)));
+    return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(productTypesColumnns[req.sortBy as keyof productTypesColumnnsType]));
 };
 
 const getData = async (query: QueryType) => {
