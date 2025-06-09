@@ -58,13 +58,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Box
             sx={{
               flexGrow: 1,
-              p: 3,
+              p: 0,
+              paddingTop: "1rem",
               overflowY: "auto", // vertical scroll inside main content
               height: "100%",
             }}
           >
             {/* Add toolbar spacer if TopNavbar uses MUI Toolbar height */}
-            <Toolbar />
+            <Toolbar variant="dense" />
             {children}
           </Box>
         </Box>

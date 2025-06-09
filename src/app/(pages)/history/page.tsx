@@ -1,6 +1,10 @@
 // import PageHeader from "@/components/PageHeader";
 // import { Button, TextField } from "@mui/material";
 
+import SubNav from "@/components/CommonSubNav";
+import CustomDropdown from "@/components/customDropdown";
+import CustomSearchBar from "@/components/CustomSearchBar";
+
 export default function HistoryPage() {
   return (
     <div>
@@ -17,6 +21,15 @@ export default function HistoryPage() {
       </PageHeader> */}
 
       {/* Page Content */}
+      <SubNav
+        rightSection={
+          <>
+            <CustomDropdown />
+            <CustomSearchBar />
+          </>
+        }
+      />
+
       <div>Your dashboard content here</div>
     </div>
   );
