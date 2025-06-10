@@ -2,7 +2,7 @@ import { count, eq, ilike, and, SQL, getTableColumns, AnyColumn,  } from 'drizzl
 import type { SelectedFields, PgColumn } from 'drizzle-orm/pg-core';
 import db from '@/db/client';
 import { lookupVersions, productTypes } from '@/db/schema';
-import { lookupEntriesColumnnsType, lookupVersionsColumnnsType } from '@/constants/api/types/columnTypes';
+import { lookupVersionsColumnnsType } from '@/constants/api/types/columnTypes';
 import { productTypesColumnns, lookupVersionsColumnns } from '@/db/columns';
 import { ListLookupVersionsRequest } from './models';
 import { getDrizzleOrder } from '@/utils/api/drizzleOrder';
