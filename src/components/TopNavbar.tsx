@@ -43,21 +43,21 @@ export default function TopNavbar() {
             {/* Right Section: Notification + Avatar */}
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
               {/* Notification Icon */}
-              <Box
+              {/* <Box
                 component="img"
                 src="/icons/notification.svg"
                 alt="Notifications"
                 sx={{ height: 32 }}
-              />
+              /> */}
 
               {/* Vertical Divider */}
-              <Box
+              {/* <Box
                 sx={{
                   height: 32,
                   width: "1px",
                   backgroundColor: "grey",
                 }}
-              />
+              /> */}
 
               {/* Avatar + Down Arrow */}
               <Avatar sx={{ bgcolor: deepOrange[500] }}>N</Avatar>
