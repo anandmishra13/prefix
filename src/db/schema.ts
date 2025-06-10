@@ -59,7 +59,14 @@ export const lookupEntries = pgTable("lookup_entries", {
   comment2: text("comment_2"),
   extraInfo: jsonb("extra_info"),
   isDisabled: boolean("is_disabled").notNull().default(false),
-});
+},
+(table) => [
+       uniqueIndex("lookup_entries_lookup_version_id_identifier_unique").on(
+        table.lookupVersionId,
+        table.identifier
+      )
+  ]
+);
 
 export const orderHistories = pgTable(
   "order_histories",
