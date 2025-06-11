@@ -62,12 +62,12 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                     <TableCell key={col.id} sx={tableCellStyle}>
                       {col.render
                         ? col.render(row[col.id], row)
-                        : (row[col.id] ?? "-")}
+                        : String(row[col.id] ?? "-")}
                     </TableCell>
                   ))}
                   {showEditAction && onEdit && (
                     <TableCell sx={actionCellStyle}>
-                      <IconButton onClick={() => onEdit(row.id)}>
+                      <IconButton onClick={() => onEdit(String(row.id))}>
                         <Image
                           src="/icons/edit.svg"
                           alt="edit"
