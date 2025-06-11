@@ -1,5 +1,5 @@
 import { count, eq, ilike, and, SQL } from 'drizzle-orm';
-import type { SelectedFields, PgColumn } from 'drizzle-orm/pg-core';
+import type { PgColumn } from 'drizzle-orm/pg-core';
 import db from '@/db/client';
 import { users } from '@/db/schema';
 import { usersColumnsType } from '@/constants/api/types/columnTypes';
@@ -7,14 +7,16 @@ import { usersColumnns } from '@/db/columns';
 import { getDrizzleOrder } from '@/utils/api/drizzleOrder';
 import type { OrderByType } from '@/constants/api/types/orderByType';
 import { ListUsersRequest } from './models';
+import { SelectedFieldsFor } from '@/constants/api/types/select_fields_for_type';
+import { usersColNames } from '@/constants/api/constants/column_names';
 
-const ALLOWED_SORT_BY = ["name", "createdAt", "updatedAt"];
-const DIRECT_FILTERS = ["id", "azureUserId", "isActive"];
-const INDIRECT_ILIKE_FILTERS = ["name"];
+const DIRECT_FILTERS = [usersColNames.id, usersColNames.azureUserId, usersColNames.isActive];
+const INDIRECT_ILIKE_FILTERS = [usersColNames.name];
 const INDIRECT_FILTERS = []
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
+type UsersSelection = SelectedFieldsFor<typeof usersColumnns>;
 
 export const ExecuteListUsers = async (req: ListUsersRequest): Promise<[object, number]> => {
     let query = getQuery(req);
@@ -41,16 +43,16 @@ const getCountQuery = (req: ListUsersRequest) => {
 };
 
 const getSelectFields = (req: ListUsersRequest) => {
-  let selectFields = {} as SelectedFields;
+  let selectFields: UsersSelection = {};
 
-  if (!req.includeFields || req.includeFields.length === 0) {
-      return { ...usersColumnns, ...selectFields };
+  if (!req.includeFields.users || req.includeFields.users.length === 0) {
+    selectFields = { ...usersColumnns, ...selectFields };
   }
   
-  req.includeFields.forEach((field) => {
-      if (field in usersColumnns) {
-          selectFields[field] = usersColumnns[field as keyof usersColumnsType];
-      }
+  req.includeFields.users.forEach((field) => {
+    if (field in usersColumnns) {
+      (selectFields as { [key: string]: PgColumn })[field] = usersColumnns[field as keyof usersColumnsType];
+    }
   });
 
   return selectFields;
@@ -103,11 +105,7 @@ const applyPagination = (req: ListUsersRequest, query: QueryType) => {
 }
 
 const applySortingAndOrdering = (req: ListUsersRequest, query: QueryType) => {
-    if (!ALLOWED_SORT_BY.includes(req.sortBy)) {
-      throw new Error(`Invalid sortBy value: ${req.sortBy}`);
-    }
-
-    return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(usersColumnns[req.sortBy as keyof usersColumnsType]));
+  return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(usersColumnns[req.sortBy as keyof usersColumnsType]));
 };
 
 const getData = async (query: QueryType) => {

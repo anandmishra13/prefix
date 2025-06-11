@@ -14,10 +14,10 @@ export async function POST(request: NextRequest) {
     }catch (error) {
         const message = 'Error fetching product types!';
 
-        console.error(message, error);//tracback todo
+        console.error(message, error);
         
         return NextResponse.json(
-            { message: message, error: error },
+            { message: message, error: error, traceback: error instanceof Error ? error.stack : null },
             { status: 400 }
         );
     }

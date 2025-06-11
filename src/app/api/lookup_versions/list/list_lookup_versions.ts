@@ -1,20 +1,28 @@
-import { count, eq, ilike, and, SQL, getTableColumns, AnyColumn,  } from 'drizzle-orm';
-import type { SelectedFields, PgColumn } from 'drizzle-orm/pg-core';
+import { count, eq, ilike, and, SQL } from 'drizzle-orm';
+import type { PgColumn } from 'drizzle-orm/pg-core';
 import db from '@/db/client';
-import { lookupVersions, productTypes } from '@/db/schema';
-import { lookupVersionsColumnnsType } from '@/constants/api/types/columnTypes';
-import { productTypesColumnns, lookupVersionsColumnns } from '@/db/columns';
+import { lookupVersions, productTypes, users } from '@/db/schema';
+import { lookupVersionsColumnnsType, productTypesColumnnsType, usersColumnsType } from '@/constants/api/types/columnTypes';
+import { productTypesColumnns, lookupVersionsColumnns, usersColumnns } from '@/db/columns';
 import { ListLookupVersionsRequest } from './models';
 import { getDrizzleOrder } from '@/utils/api/drizzleOrder';
 import type { OrderByType } from '@/constants/api/types/orderByType';
+import { PRODUCT_TYPE_NAME } from '@/constants/api/constants/indirect_filters_names';
+import { SelectedFieldsFor } from '@/constants/api/types/select_fields_for_type';
+import { lookupVersionsColNames } from '@/constants/api/constants/column_names';
 
-const ALLOWED_SORT_BY = ["productTypeName", "versionName", "id", "updatedAt"];
-const DIRECT_FILTERS = ["id", "versionName", "uploadedByUserId", "productTypeId"];
-const INDIRECT_ILIKE_FILTERS = ["productTypeName", "remarks", "fileName"];
+const DIRECT_FILTERS = [lookupVersionsColNames.id, lookupVersionsColNames.versionName, lookupVersionsColNames.uploadedByUserId, lookupVersionsColNames.productTypeId];
+const INDIRECT_ILIKE_FILTERS = [PRODUCT_TYPE_NAME, lookupVersionsColNames.remarks, lookupVersionsColNames.fileName];
 const INDIRECT_FILTERS = []
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
+type LookupVersionsSelection = SelectedFieldsFor<typeof lookupVersionsColumnns> & {
+  productTypeDetails?: SelectedFieldsFor<typeof productTypesColumnns>
+} & {
+  userDetails?: SelectedFieldsFor<typeof usersColumnns>
+};
+
 
 export const ExecuteListLookupVersions = async (req: ListLookupVersionsRequest): Promise<[object, number]> => {
     let query = getQuery(req);
@@ -36,6 +44,10 @@ const getQuery = (req: ListLookupVersionsRequest) => {
   let query = db.select(getSelectFields(req)).from(lookupVersions).$dynamic();
   query = query.innerJoin(productTypes, eq(lookupVersions.productTypeId, productTypes.id));
 
+  if (req.includeUserDetails === true) {
+    query = query.leftJoin(users, eq(lookupVersions.uploadedByUserId, users.id));
+  }
+
   return query;
 };
 
@@ -47,21 +59,47 @@ const getCountQuery = (req: ListLookupVersionsRequest) => {
 };
 
 const getSelectFields = (req: ListLookupVersionsRequest) => {
-    let selectFields = {} as SelectedFields;
-    
-    if (req.includeProductTypeInfo === true) selectFields.productTypeName = productTypesColumnns.name;
+  let selectFields: LookupVersionsSelection = {};
 
-    if (!req.includeFields || req.includeFields.length === 0) {
-        return { ...lookupVersionsColumnns, ...selectFields };
+  if (!req.includeFields.lookupVersions || req.includeFields.lookupVersions.length === 0) {
+    selectFields = { ...lookupVersionsColumnns, ...selectFields };
+  }
+
+    req.includeFields.lookupVersions.forEach((field) => {
+    if (field in lookupVersionsColumnns) {
+      (selectFields as { [key: string]: PgColumn })[field] = lookupVersionsColumnns[field as keyof lookupVersionsColumnnsType];
     }
-    
-    req.includeFields.forEach((field) => {
-        if (field in lookupVersionsColumnns) {
-            selectFields[field] = lookupVersionsColumnns[field as keyof lookupVersionsColumnnsType];
-        }
-    });
+  });
+  
+  if (req.includeProductTypeDetails === true && req.includeFields.productTypes) {
+    selectFields.productTypeDetails = {};
 
-    return selectFields;
+    if(!req.includeFields.productTypes || req.includeFields.productTypes.length === 0) {
+      selectFields.productTypeDetails = { ...productTypesColumnns };
+    }
+
+    req.includeFields.productTypes.forEach((field) => {
+      if (field in productTypesColumnns) {
+        (selectFields.productTypeDetails as { [key: string]: PgColumn })[field] = productTypesColumnns[field as keyof productTypesColumnnsType];
+      }
+    });
+  }
+
+  if (req.includeUserDetails === true && req.includeFields.users) {
+    selectFields.userDetails = {};
+
+    if(!req.includeFields.users || req.includeFields.users.length === 0) {
+      selectFields.userDetails = { ...usersColumnns };
+    }
+
+    req.includeFields.users.forEach((field) => {
+      if (field in usersColumnns) {
+        (selectFields.userDetails as { [key: string]: PgColumn })[field] = usersColumnns[field as keyof usersColumnsType];
+      }
+    });
+  }
+
+  return selectFields;
 };
 
 const applyFiltersForData = (query: QueryType, reqFilters: ListLookupVersionsRequest['filters']) => {
@@ -111,8 +149,8 @@ const applyPagination = (req: ListLookupVersionsRequest, query: QueryType) => {
 }
 
 const applySortingAndOrdering = (req: ListLookupVersionsRequest, query: QueryType) => {
-    if (!ALLOWED_SORT_BY.includes(req.sortBy)) {
-      throw new Error(`Invalid sortBy value: ${req.sortBy}`);
+    if (req.sortBy === PRODUCT_TYPE_NAME) {
+      return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(productTypes.name));
     }
 
     return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(lookupVersions[req.sortBy as keyof lookupVersionsColumnnsType]));

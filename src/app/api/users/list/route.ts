@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
         console.error(message, error);//tracback todo
         
         return NextResponse.json(
-            { message: message, error: error },
+            { message: message, error: error, traceback: error instanceof Error ? error.stack : null },
             { status: 400 }
         );
     }

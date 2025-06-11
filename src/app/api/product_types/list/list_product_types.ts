@@ -1,20 +1,24 @@
 import { count, eq, ilike, and, SQL } from 'drizzle-orm';
-import type { PgColumn, SelectedFields } from 'drizzle-orm/pg-core';
+import type { PgColumn } from 'drizzle-orm/pg-core';
 import db from '@/db/client';
-import { productTypes } from '@/db/schema';
-import { productTypesColumnns } from '@/db/columns';
+import { productTypes, users } from '@/db/schema';
+import { productTypesColumnns, usersColumnns } from '@/db/columns';
 import { ListProductTypesRequest } from './models';
 import { getDrizzleOrder } from '@/utils/api/drizzleOrder';
 import type { OrderByType } from '@/constants/api/types/orderByType';
-import type { productTypesColumnnsType } from '@/constants/api/types/columnTypes';
+import type { productTypesColumnnsType, usersColumnsType } from '@/constants/api/types/columnTypes';
+import { SelectedFieldsFor } from '@/constants/api/types/select_fields_for_type';
+import { productTypesColNames } from '@/constants/api/constants/column_names';
 
-const ALLOWED_SORT_BY = ["name", "id", "updatedAt"];
-const DIRECT_FILTERS = ["id", "isActive"];
-const INDIRECT_ILIKE_FILTERS = ["name"];
+const DIRECT_FILTERS = [productTypesColNames.id, productTypesColNames.isActive];
+const INDIRECT_ILIKE_FILTERS = [productTypesColNames.name];
 const OTHER_INDIRECT_FILTERS = [];
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
+type ProductTypesSelection = SelectedFieldsFor<typeof productTypesColumnns> & {
+  userDetails?: SelectedFieldsFor<typeof usersColumnns>
+};
 
 export const ExecuteListProductTypes = async (req: ListProductTypesRequest): Promise<[object, number]> => {
     let query = getQuery(req);
@@ -33,25 +37,47 @@ export const ExecuteListProductTypes = async (req: ListProductTypesRequest): Pro
 }
 
 const getQuery = (req: ListProductTypesRequest) => {
-   return db.select(getSelectFields(req)).from(productTypes).$dynamic();
+  if (req.includeUserDetails) {
+    return db.select(getSelectFields(req)).from(productTypes).leftJoin(users, eq(productTypes.createdByUserId, users.id)).$dynamic();
+  }
+
+  return db.select(getSelectFields(req)).from(productTypes).$dynamic();
 };
 
 const getCountQuery = (req: ListProductTypesRequest) => {
-    return db.select({ count: count() }).from(productTypes).$dynamic();
+  if (req.includeUserDetails) {
+    return db.select({ count: count() }).from(productTypes).leftJoin(users, eq(productTypes.createdByUserId, users.id)).$dynamic();
+  }
+
+  return db.select({ count: count() }).from(productTypes).$dynamic();
 };
 
 const getSelectFields = (req: ListProductTypesRequest) => {
-  let selectFields = {} as SelectedFields;
+  let selectFields: ProductTypesSelection = {};
 
-  if (!req.includeFields || req.includeFields.length === 0) {
-      return { ...productTypesColumnns, ...selectFields };
+  if (!req.includeFields.productTypes || req.includeFields.productTypes.length === 0) {
+    selectFields = { ...productTypesColumnns, ...selectFields };
   }
   
-  req.includeFields.forEach((field) => {
-      if (field in productTypesColumnns) {
-          selectFields[field] = productTypesColumnns[field as keyof productTypesColumnnsType];
-      }
+  req.includeFields.productTypes.forEach((field) => {
+    if (field in productTypesColumnns) {
+      (selectFields as { [key: string]: PgColumn })[field] = productTypesColumnns[field as keyof productTypesColumnnsType];
+    }
   });
+
+  if (req.includeUserDetails === true && req.includeFields.users) {
+    selectFields.userDetails = {};
+
+    if(!req.includeFields.users || req.includeFields.users.length === 0) {
+      selectFields.userDetails = { ...usersColumnns };
+    }
+
+    req.includeFields.users.forEach((field) => {
+      if (field in usersColumnns) {
+        (selectFields.userDetails as { [key: string]: PgColumn })[field] = usersColumnns[field as keyof usersColumnsType];
+      }
+    });
+  }
 
   return selectFields;
 };
@@ -103,11 +129,7 @@ const applyPagination = (req: ListProductTypesRequest, query: QueryType) => {
 }
 
 const applySortingAndOrdering = (req: ListProductTypesRequest, query: QueryType) => {
-    if (!ALLOWED_SORT_BY.includes(req.sortBy)) {
-      throw new Error(`Invalid sortBy value: ${req.sortBy}`);
-    }
-
-    return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(productTypesColumnns[req.sortBy as keyof productTypesColumnnsType]));
+  return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(productTypesColumnns[req.sortBy as keyof productTypesColumnnsType]));
 };
 
 const getData = async (query: QueryType) => {

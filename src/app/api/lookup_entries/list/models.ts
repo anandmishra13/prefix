@@ -1,9 +1,16 @@
 import { z } from "zod";
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
+import { LOOKUP_ENTRY_TYPES } from "@/constants/api/enums/lookup_entry_types";
+import { lookupEntriesColNames, lookupVersionsColNames } from "@/constants/api/constants/column_names";
 
-const AllowedIncludedFields = z.enum(["id", "identifier", "type"]);// todo: it should be object instead of array
 const AllowedOrderBy = z.enum([ORDER_BY.ASC, ORDER_BY.DESC]);
-const AllowedSortBy = z.enum(["identifier", "createdAt"]);
+const AllowedSortBy = z.enum([lookupEntriesColNames.identifier, lookupVersionsColNames.createdAt]);
+
+const includeFieldsSchema = z.object({
+  lookupEntries: z.array(z.enum(Object.keys(lookupEntriesColNames) as [string, ...string[]])).optional().default([]),
+  availableIdentifiers: z.array(z.enum(Object.keys(lookupEntriesColNames) as [string, ...string[]])).optional().default([]),
+  lookupVersions: z.array(z.enum(Object.keys(lookupVersionsColNames) as [string, ...string[]])).optional().default([lookupVersionsColNames.id, lookupVersionsColNames.versionName])
+});
 
 const FiltersSchema = z.object({
   id: z.string().uuid().optional(),
@@ -13,18 +20,17 @@ const FiltersSchema = z.object({
   parent: z.string().optional(),
   identifier: z.string().optional(),
   identifiers: z.array(z.string()).optional(),
-  type: z.string().optional(),
+  type: z.string().optional().default(LOOKUP_ENTRY_TYPES.CF),
   description: z.string().optional(),
 });
 
 export const ListLookupEntriesRequestSchema = z.object({
   filters: FiltersSchema.optional().default({}),
-  includeFields: z.array(AllowedIncludedFields).default([]),
+  includeFields: includeFieldsSchema.strict().default({}),
   includeLookupVersionInfo: z.boolean().default(true),
-  includeProductTypeInfo: z.boolean().default(true),
   showMapping: z.boolean().default(true),
-  orderBy: z.string(AllowedOrderBy).default(ORDER_BY.ASC),
-  sortBy: z.string(AllowedSortBy).default("identifier"),
+  orderBy: AllowedOrderBy.default(ORDER_BY.ASC),
+  sortBy: AllowedSortBy.default(lookupEntriesColNames.identifier),
   maxPageLimit: z.boolean().default(false),
   pageLimit: z.number().int().min(1).default(10),
   page: z.number().int().min(1).default(1),

@@ -1,9 +1,13 @@
 import { z } from "zod";
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
+import { usersColNames } from "@/constants/api/constants/column_names";
 
-const AllowedIncludedFields = z.enum(["id", "name", "azureUserId", "isActive", "createdAt", "updatedAt"]);
 const AllowedOrderBy = z.enum([ORDER_BY.ASC, ORDER_BY.DESC]);
-const AllowedSortBy = z.enum(["name", "createdAt", "updatedAt"]);
+const AllowedSortBy = z.enum([usersColNames.name, usersColNames.createdAt, usersColNames.updatedAt]);
+
+const includeFieldsSchema = z.object({
+  users: z.array(z.enum(Object.keys(usersColNames) as [string, ...string[]])).optional().default([]),
+});
 
 const FiltersSchema = z.object({
   id: z.string().uuid().optional(),
@@ -14,9 +18,9 @@ const FiltersSchema = z.object({
 
 export const ListUsersRequestSchema = z.object({
   filters: FiltersSchema.default({isActive: true}),
-  includeFields: z.array(AllowedIncludedFields).default([]),
-  orderBy: z.string(AllowedOrderBy).default(ORDER_BY.ASC),
-  sortBy: z.string(AllowedSortBy).default("name"),
+  includeFields: includeFieldsSchema.strict().default({}),
+  orderBy: AllowedOrderBy.default(ORDER_BY.ASC),
+  sortBy: AllowedSortBy.default(usersColNames.name),
   maxPageLimit: z.boolean().default(false),
   pageLimit: z.number().int().min(1).default(10),
   page: z.number().int().min(1).default(1),

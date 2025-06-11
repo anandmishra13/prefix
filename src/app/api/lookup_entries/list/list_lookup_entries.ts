@@ -1,27 +1,32 @@
-import { eq, ilike, and, SQL, getTableColumns, aliasedTable, sql, inArray } from 'drizzle-orm';
-import type { SelectedFields, PgColumn } from 'drizzle-orm/pg-core';
+import { eq, ilike, and, SQL, aliasedTable, sql, inArray, getTableColumns } from 'drizzle-orm';
+import type { PgColumn } from 'drizzle-orm/pg-core';
 import db from '@/db/client';
 import { lookupVersions, lookupEntries } from '@/db/schema';
 import { ListLookupEntriesRequest } from './models';
 import { getDrizzleOrder } from '@/utils/api/drizzleOrder';
 import type { OrderByType } from '@/constants/api/types/orderByType';
+import { lookupEntriesColumnns, lookupVersionsColumnns } from '@/db/columns';
+import { SelectedFieldsFor } from '@/constants/api/types/select_fields_for_type';
+import { lookupEntriesColumnnsType, lookupVersionsColumnnsType } from '@/constants/api/types/columnTypes';
+import { lookupEntriesColNames, lookupVersionsColNames } from '@/constants/api/constants/column_names';
+import { MULTIPLE_IDENTIFIERS } from '@/constants/api/constants/indirect_filters_names';
 
-const ALLOWED_SORT_BY = ["identifier", "createdAt"];
-const DIRECT_FILTERS = ["id", "lookupVersionId", "type"];
-const INDIRECT_ILIKE_FILTERS = ["parent", "identifier", "description"];
-const OTHER_INDIRECT_FILTERS = ["identifiers", "uploadedByUserId", "productTypeId"];
+const DIRECT_FILTERS = [lookupEntriesColNames.id, lookupEntriesColNames.lookupVersionId, lookupEntriesColNames.type];
+const INDIRECT_ILIKE_FILTERS = [lookupEntriesColNames.parent, lookupEntriesColNames.identifier, lookupEntriesColNames.description];
+const OTHER_INDIRECT_FILTERS = [MULTIPLE_IDENTIFIERS, lookupVersionsColNames.uploadedByUserId, lookupVersionsColNames.productTypeId];
 
 const parentLookupEntries = aliasedTable(lookupEntries, 'parentLookupEntries');
 const childLookupEntries  = aliasedTable(lookupEntries, 'childLookupEntries');
-
-const lookupVersionColumns = getTableColumns(lookupVersions);
 const parentLookupEntriesColumns = getTableColumns(parentLookupEntries);
 
-type LookupVersionColumnsType = typeof lookupVersionColumns;
-type LookupEntriesColumnsType = typeof parentLookupEntriesColumns;
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
+type LookupEntriesSelection = SelectedFieldsFor<typeof lookupEntriesColumnns> & {
+  availableIdentifiers?: SQL.Aliased<unknown>;
+} & {
+  lookupVersionDetails?: SelectedFieldsFor<typeof lookupVersionsColumnns>;
+};
 
 export const ExecuteListProductEntries = async (req: ListLookupEntriesRequest): Promise<[object, number]> => {
     let query = getQuery(req);
@@ -65,29 +70,43 @@ const getCountQuery = (req: ListLookupEntriesRequest) => {
 };
 
 const getSelectFields = (req: ListLookupEntriesRequest) => {
-  let selectFields = {} as SelectedFields;
+  let selectFields: LookupEntriesSelection = {};
+
+  if (!req.includeFields.lookupEntries || req.includeFields.lookupEntries.length === 0) {
+    selectFields = { ...parentLookupEntriesColumns, ...selectFields };
+  }
+
+  req.includeFields.lookupEntries.forEach((field) => {
+    if (field in parentLookupEntriesColumns) {
+      (selectFields as { [key: string]: PgColumn })[field] = parentLookupEntriesColumns[field as keyof lookupEntriesColumnnsType];
+    }
+  });
 
   if(req.showMapping) {
     selectFields = {
-        availableIdentifiers: sql`COALESCE(
-               json_agg(row_to_json(${childLookupEntries})) 
-                 FILTER (WHERE ${childLookupEntries}.id IS NOT NULL),
-               '[]'
-             )`
-        .as('availableIdentifiers'),
-        ...selectFields
+      availableIdentifiers: sql`COALESCE(
+              json_agg(row_to_json(${childLookupEntries})) 
+                FILTER (WHERE ${childLookupEntries}.id IS NOT NULL),
+              '[]'
+            )`
+      .as('availableIdentifiers'),
+      ...selectFields
     };
   }
 
-  if (!req.includeFields || req.includeFields.length === 0) {
-      return { ...parentLookupEntriesColumns, ...selectFields };
-  }
+  if (req.includeLookupVersionInfo === true && req.includeFields.lookupVersions) {
+      selectFields.lookupVersionDetails = {};
   
-  req.includeFields.forEach((field) => {
-      if (field in parentLookupEntriesColumns) {
-          selectFields[field] = parentLookupEntriesColumns[field as keyof LookupEntriesColumnsType];
+      if(!req.includeFields.lookupVersions || req.includeFields.lookupVersions.length === 0) {
+        selectFields.lookupVersionDetails = { ...lookupVersionsColumnns };
       }
-  });
+  
+      req.includeFields.lookupVersions.forEach((field) => {
+        if (field in lookupVersionsColumnns) {
+          (selectFields.lookupVersionDetails as { [key: string]: PgColumn })[field] = lookupVersionsColumnns[field as keyof lookupVersionsColumnnsType];
+        }
+      });
+    }
 
   return selectFields;
 };
@@ -105,7 +124,7 @@ const applyDirectFilters = (reqFilters: ListLookupEntriesRequest['filters']): Ar
 
     for (const filter of DIRECT_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
-            const column = parentLookupEntries[filter as keyof LookupEntriesColumnsType];
+            const column = parentLookupEntries[filter as keyof lookupEntriesColumnnsType];
             newFilters.push(eq(column, reqFilters[filter as keyof typeof reqFilters]));
         }
     }
@@ -118,7 +137,7 @@ const applyIndirectIlikeFilters = (reqFilters: ListLookupEntriesRequest['filters
 
     for (const filter of INDIRECT_ILIKE_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
-            const column = parentLookupEntries[filter as keyof LookupEntriesColumnsType];
+            const column = parentLookupEntries[filter as keyof lookupEntriesColumnnsType];
             newFilters.push(ilike(column, `%${reqFilters[filter as keyof typeof reqFilters]}%`));
         }
     }
@@ -129,11 +148,11 @@ const applyIndirectIlikeFilters = (reqFilters: ListLookupEntriesRequest['filters
 const applyIndirectFilters = (reqFilters: ListLookupEntriesRequest['filters']): Array<SQL> => {
     let newFilters: Array<SQL> = [];
 
-    if(OTHER_INDIRECT_FILTERS.includes("uploadedByUserId") && "uploadedByUserId" in reqFilters && reqFilters.uploadedByUserId !== undefined) {
-        newFilters.push(eq(lookupVersionColumns.uploadedByUserId, reqFilters.uploadedByUserId));
+    if(OTHER_INDIRECT_FILTERS.includes(lookupVersionsColNames.uploadedByUserId) && lookupVersionsColNames.uploadedByUserId in reqFilters && reqFilters.uploadedByUserId !== undefined) {
+        newFilters.push(eq(lookupVersionsColumnns.uploadedByUserId, reqFilters.uploadedByUserId));
     }
 
-    if(OTHER_INDIRECT_FILTERS.includes("identifiers") && "identifiers" in reqFilters && reqFilters.identifiers !== undefined) {
+    if(OTHER_INDIRECT_FILTERS.includes(MULTIPLE_IDENTIFIERS) && MULTIPLE_IDENTIFIERS in reqFilters && reqFilters.identifiers !== undefined) {
         newFilters.push(inArray(parentLookupEntries.identifier, reqFilters.identifiers));
     }
 
@@ -141,24 +160,39 @@ const applyIndirectFilters = (reqFilters: ListLookupEntriesRequest['filters']): 
 }
 
 const applyGroupBy = (req: ListLookupEntriesRequest, query: QueryType) => {
-    if (req.showMapping) {
-        let groupByFields: Array<PgColumn> = [];
+  if (req.showMapping) {
+    let groupByFields: Array<PgColumn> = [];
 
-        req.includeFields.forEach((field) => {
-            if (field in parentLookupEntriesColumns) {
-                const column = parentLookupEntriesColumns[field as keyof LookupEntriesColumnsType];
-                groupByFields.push(column as PgColumn);
-            }
-        });
+    req.includeFields.lookupEntries.forEach((field) => {
+      if (field in parentLookupEntriesColumns) {
+        const column = parentLookupEntriesColumns[field as keyof lookupEntriesColumnnsType];
+        groupByFields.push(column as PgColumn);
+      }
+    });
 
-        if (!req.includeFields || req.includeFields.length === 0) {
-            groupByFields = [ ...Object.values(parentLookupEntriesColumns) , ...groupByFields ];
-        }
+    req.includeFields.lookupVersions.forEach((field) => {
+      if (field in lookupVersionsColumnns) {
+        const column = lookupVersionsColumnns[field as keyof lookupVersionsColumnnsType];
+        groupByFields.push(column as PgColumn);
+      }
+    });
 
-        return query.groupBy(...groupByFields);
+    if (!req.includeFields.lookupVersions || req.includeFields.lookupVersions.length === 0) {
+      groupByFields = [ ...Object.values(lookupVersionsColumnns) , ...groupByFields ];
     }
 
-    return query;
+    if (!req.includeFields.lookupEntries || req.includeFields.lookupEntries.length === 0) {
+      groupByFields = [ ...Object.values(parentLookupEntriesColumns) , ...groupByFields ];
+    }
+
+    if (req.sortBy === lookupVersionsColNames.createdAt && groupByFields.indexOf(lookupVersions.createdAt) === -1) {
+      groupByFields.push(lookupVersions.createdAt);
+    }
+
+    return query.groupBy(...groupByFields);
+  }
+
+  return query;
 }
 
 const applyPagination = (req: ListLookupEntriesRequest, query: QueryType) => {
@@ -168,11 +202,11 @@ const applyPagination = (req: ListLookupEntriesRequest, query: QueryType) => {
 }
 
 const applySortingAndOrdering = (req: ListLookupEntriesRequest, query: QueryType) => {
-    if (!ALLOWED_SORT_BY.includes(req.sortBy)) {
-      throw new Error(`Invalid sortBy value: ${req.sortBy}`);
-    }
+  if (req.sortBy === lookupVersionsColNames.createdAt) {
+    return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(lookupVersions.createdAt));
+  }
 
-    return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(parentLookupEntries[req.sortBy as keyof LookupEntriesColumnsType]));
+  return query.orderBy((getDrizzleOrder(req.orderBy as OrderByType))(parentLookupEntries[req.sortBy as keyof lookupEntriesColumnnsType]));
 };
 
 const getData = async (query: QueryType) => {

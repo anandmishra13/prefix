@@ -1,10 +1,16 @@
 import { z } from "zod";
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
+import { PRODUCT_TYPE_NAME } from "@/constants/api/constants/indirect_filters_names";
+import { lookupVersionsColNames, productTypesColNames, usersColNames } from "@/constants/api/constants/column_names";
 
-const AllowedIncludedFields = z.enum(["id", "name", "productTypeId", "versionName", "remarks", "uploadedByUserId", "createdAt"]);
 const AllowedOrderBy = z.enum([ORDER_BY.ASC, ORDER_BY.DESC]);
-const AllowedSortBy = z.enum(["productTypeName", "versionName", "id", "updatedAt"]);
+const AllowedSortBy = z.enum([PRODUCT_TYPE_NAME, lookupVersionsColNames.versionName, lookupVersionsColNames.createdAt]);
 
+const includeFieldsSchema = z.object({
+  lookupVersions: z.array(z.enum(Object.keys(lookupVersionsColNames) as [string, ...string[]])).optional().default([]),
+  productTypes: z.array(z.enum(Object.keys(productTypesColNames) as [string, ...string[]])).optional().default([productTypesColNames.id, productTypesColNames.name]),
+  users: z.array(z.enum(Object.keys(usersColNames) as [string, ...string[]])).optional().default([usersColNames.id, usersColNames.name]),
+});
 
 const FiltersSchema = z.object({
   id: z.string().uuid().optional(),
@@ -18,10 +24,11 @@ const FiltersSchema = z.object({
 
 export const ListLookupVersionsRequestSchema = z.object({
   filters: FiltersSchema.optional().default({}),
-  includeFields: z.array(AllowedIncludedFields).default([]),
-  includeProductTypeInfo: z.boolean().default(true),
+  includeFields: includeFieldsSchema.strict().default({}),
+  includeProductTypeDetails: z.boolean().default(true),
+  includeUserDetails: z.boolean().default(true),
   orderBy: z.string(AllowedOrderBy).default(ORDER_BY.ASC),
-  sortBy: z.string(AllowedSortBy).default("versionName"),
+  sortBy: z.string(AllowedSortBy).default(PRODUCT_TYPE_NAME),
   maxPageLimit: z.boolean().default(false),
   pageLimit: z.number().int().min(1).default(10),
   page: z.number().int().min(1).default(1),
