@@ -17,26 +17,8 @@ import {
   KeyboardArrowDown as KeyboardArrowDownIcon,
   KeyboardArrowUp as KeyboardArrowUpIcon,
 } from "@mui/icons-material";
-import PaginationControls from "./PaginationControl";
 import cfcoData from "@/dummy_data/cfco.json";
-
-interface CFData {
-  id: string;
-  type: string;
-  description: string;
-  parent: string;
-  comment: string;
-  children: {
-    id: string;
-    description: string;
-    comment: string;
-  }[];
-}
-
-interface HeadCell {
-  id: keyof CFData;
-  label: string;
-}
+import { CFData, HeadCell } from "@/interfaces/cfco";
 
 const headCells: HeadCell[] = [
   { id: "type", label: "Type" },
@@ -109,8 +91,6 @@ function Row({ row }: { row: CFData }) {
 export default function CFCOExpandableTable() {
   const [orderBy, setOrderBy] = useState<keyof CFData>("id");
   const [order, setOrder] = useState<"asc" | "desc">("asc");
-  const [page, setPage] = useState(0);
-  const rowsPerPage = 10;
 
   const handleRequestSort = (property: keyof CFData) => {
     const isAsc = orderBy === property && order === "asc";
@@ -128,13 +108,16 @@ export default function CFCOExpandableTable() {
 
   return (
     <Paper elevation={3}>
-      <TableContainer sx={{ height: "calc(100vh - 13rem)" }}>
+      <TableContainer sx={{ height: "calc(100vh - 9.5rem)" }}>
         <Table stickyHeader>
           <TableHead>
             <TableRow>
               <TableCell />
               {headCells.map((headCell) => (
-                <TableCell sx={{ padding: "12px" }} key={headCell.id}>
+                <TableCell
+                  sx={{ padding: "12px", px: "5px" }}
+                  key={headCell.id}
+                >
                   <TableSortLabel
                     active={orderBy === headCell.id}
                     direction={orderBy === headCell.id ? order : "asc"}
@@ -147,25 +130,12 @@ export default function CFCOExpandableTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {sortedData
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((row) => (
-                <Row key={row.id} row={row} />
-              ))}
+            {sortedData.map((row) => (
+              <Row key={row.id} row={row} />
+            ))}
           </TableBody>
         </Table>
       </TableContainer>
-      <PaginationControls
-        page={page}
-        rowsPerPage={rowsPerPage}
-        totalItems={sampleData.length}
-        onPrevious={() => setPage((prev) => Math.max(prev - 1, 0))}
-        onNext={() =>
-          setPage((prev) =>
-            (prev + 1) * rowsPerPage < sampleData.length ? prev + 1 : prev,
-          )
-        }
-      />
     </Paper>
   );
 }
