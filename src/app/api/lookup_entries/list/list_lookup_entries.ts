@@ -83,13 +83,28 @@ const getSelectFields = (req: ListLookupEntriesRequest) => {
   });
 
   if(req.showMapping) {
+    const identCols = req.includeFields.availableIdentifiers && req.includeFields.availableIdentifiers.length > 0 ? req.includeFields.availableIdentifiers : Object.keys(lookupEntriesColNames); 
+
     selectFields = {
-      availableIdentifiers: sql`COALESCE(
-              json_agg(row_to_json(${childLookupEntries})) 
-                FILTER (WHERE ${childLookupEntries}.id IS NOT NULL),
-              '[]'
-            )`
-      .as('availableIdentifiers'),
+      availableIdentifiers: sql`
+      COALESCE(
+        json_agg(
+          row_to_json(
+            (
+              SELECT t FROM (
+                SELECT ${sql.join(
+                  identCols.map(col =>
+                    sql`${childLookupEntries}.${sql.identifier(lookupEntries[col as keyof lookupEntriesColumnnsType].name)}`
+                  ),
+                  sql`, `
+                )}
+              ) AS t
+            )
+          )
+        ) FILTER (WHERE ${childLookupEntries}.id IS NOT NULL),
+        '[]'
+      )
+    `.as('availableIdentifiers'),
       ...selectFields
     };
   }
