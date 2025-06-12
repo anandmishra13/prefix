@@ -5,33 +5,46 @@ import { InputBase, Box } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import { styled } from "@mui/system";
 
-// ✅ Styled wrapper box for alignment and border
 const SearchContainer = styled(Box)(() => ({
   display: "flex",
   alignItems: "center",
-  border: "1px solid #CBD5E1", // Light grey border
-  borderRadius: "12px",
-  padding: "4px 12px",
+  border: "1px solid #D0D5DD",
+  borderRadius: 8,
+  paddingLeft: "8px",
   backgroundColor: "white",
-  minWidth: 200,
+  width: 267,
+  height: 40,
 }));
 
-// ✅ Styled input
 const StyledInput = styled(InputBase)(() => ({
   marginLeft: 8,
   flex: 1,
-  fontSize: 14,
-  color: "#475569",
-  "&::placeholder": {
-    color: "#94A3B8",
-    opacity: 1,
+  fontSize: "16px",
+  fontFamily: '"Inter", sans-serif',
+  fontWeight: 500,
+  lineHeight: "24px",
+  "& input": {
+    color: "#667085",
+    fontFamily: '"Inter", sans-serif',
+    fontWeight: 500,
+    fontSize: "16px",
+    lineHeight: "24px",
+    "&::placeholder": {
+      color: "#667085",
+      opacity: 1,
+    },
   },
 }));
 
-const CustomSearchBar: React.FC<{
-  placeholder?: string;
+type CustomSearchBarProps = {
+  keyword?: string;
   onSearch?: (value: string) => void;
-}> = ({ placeholder = "Search...", onSearch }) => {
+};
+
+const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
+  keyword = "",
+  onSearch,
+}) => {
   const [value, setValue] = React.useState("");
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -40,15 +53,17 @@ const CustomSearchBar: React.FC<{
     }
   };
 
+  const placeholderText = keyword ? `Search ${keyword}` : "Search";
+  console.log(keyword)
   return (
     <SearchContainer>
       <SearchIcon sx={{ color: "#94A3B8", fontSize: 20 }} />
       <StyledInput
-        placeholder={placeholder}
+        placeholder={placeholderText}
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyPress={handleKeyPress}
-        inputProps={{ "aria-label": "search" }}
+        inputProps={{ "aria-label": `search-${keyword?.toLowerCase() || ""}` }}
       />
     </SearchContainer>
   );

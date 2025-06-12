@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   FormControl,
   Select,
@@ -8,55 +8,68 @@ import {
   SelectChangeEvent,
   OutlinedInput,
 } from "@mui/material";
-import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
-import { styled } from "@mui/system";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import "../../src/styles/globals.css";
 
-// ✅ Styled OutlinedInput to remove border and keep shape
-const CustomOutlinedInput = styled(OutlinedInput)(() => ({
-  borderRadius: 12,
-  backgroundColor: "white",
-  fontSize: 14,
-  color: "#475569",
-  "& .MuiOutlinedInput-notchedOutline": {
-    border: "1px solid #CBD5E1",
-  },
-  "&:hover .MuiOutlinedInput-notchedOutline": {
-    borderColor: "#94A3B8",
-  },
-  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-    borderColor: "#64748B",
-  },
-  padding: "4px 8px",
-}));
+type Option = {
+  value: string;
+  label: string;
+};
 
 const CustomDropdown: React.FC = () => {
-  const [value, setValue] = useState<string>("bio");
+  const [value, setValue] = useState<string>("");
+  const [options, setOptions] = useState<Option[]>([]);
+
+  useEffect(() => {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then((res) => res.json())
+      .then((data) => {
+        const formattedOptions = data.map((user: any) => ({
+          value: user.id.toString(),
+          label: user.name,
+        }));
+        setOptions(formattedOptions);
+        if (formattedOptions.length > 0) {
+          setValue(formattedOptions[0].value);
+        }
+      })
+      .catch((error) => {
+        console.error("Error fetching options:", error);
+      });
+  }, []);
 
   const handleChange = (event: SelectChangeEvent<string>) => {
     setValue(event.target.value);
   };
 
   return (
-    <FormControl size="small">
+    <FormControl size="small" style={{ minWidth: 200 }}>
       <Select
         value={value}
         onChange={handleChange}
-        input={<CustomOutlinedInput />}
-        IconComponent={ArrowDropDownIcon}
+        input={
+          <OutlinedInput
+            notched={false}
+            classes={{ root: "custom-select" }}
+          />
+        }
+        IconComponent={() => <ExpandMoreIcon className="custom-select-icon" />}
         displayEmpty
-        inputProps={{ "aria-label": "Select Item" }}
-        sx={{
-          minWidth: 150,
-          "& .MuiSelect-select": {
-            display: "flex",
-            alignItems: "center",
-            padding: "6px 8px",
+        inputProps={{
+          "aria-label": "Select Item",
+          classes: { root: "custom-select-text" },
+        }}
+        MenuProps={{
+          PaperProps: {
+            className: "custom-select-menu",
           },
         }}
       >
-        <MenuItem value="bio">Bio Reactor</MenuItem>
-        <MenuItem value="chem">Chemical Plant</MenuItem>
-        <MenuItem value="power">Power Grid</MenuItem>
+        {options.map(({ value, label }) => (
+          <MenuItem key={value} value={value}>
+            {label}
+          </MenuItem>
+        ))}
       </Select>
     </FormControl>
   );

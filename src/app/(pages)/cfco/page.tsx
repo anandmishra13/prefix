@@ -4,7 +4,7 @@ import SubNav from "@/components/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import AddIcon from "@mui/icons-material/Add";
-import { Button } from "@mui/material";
+import { Box, Button } from "@mui/material";
 // import { useAppDispatch, useAppSelector } from "@/app/hooks/reduxHooks";
 // import {
 //   setCFList,
@@ -17,16 +17,15 @@ import { Button } from "@mui/material";
 import React from "react";
 
 export default function Cfco() {
-  // const dispatch = useAppDispatch();
-  // const {`
-  //   cfList,
-  //   uploadedCfList,
-  //   version,
-  //   showComparison,
-  // } = useAppSelector((state) => state.cfco);
-
   return (
-    <div>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        padding: "24px",
+        gap: "20px",
+      }}
+    >
       <SubNav
         rightSection={
           <>
@@ -34,13 +33,13 @@ export default function Cfco() {
               Upload New Version
             </Button>
             <CustomDropdown />
-            <CustomSearchBar />
+            <CustomSearchBar keyword="Identifier" />
             <CustomDropdown />
           </>
         }
       />
 
       <h1>CF-CO Test Page</h1>
-    </div>
+    </Box>
   );
 }

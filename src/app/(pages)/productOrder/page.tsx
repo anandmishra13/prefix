@@ -6,11 +6,18 @@ import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import Image from "next/image";
 
-export default function ProductOrder() {
-  //   const { orderID } = params;
+import { Box } from "@mui/material";
 
+export default function ProductOrder() {
   return (
-    <div>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        padding: "20px",
+        gap: "16px",
+      }}
+    >
       <SubNav
         rightSection={
           <>
@@ -22,11 +29,11 @@ export default function ProductOrder() {
               style={{ marginRight: 4 }}
             />
             <CustomDropdown />
-            <CustomSearchBar />
+            <CustomSearchBar keyword="Order ID" />
           </>
         }
       />
       <div>Product Order List Page</div>
-    </div>
+    </Box>
   );
 }

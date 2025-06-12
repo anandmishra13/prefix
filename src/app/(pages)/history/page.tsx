@@ -6,6 +6,7 @@ import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 
 export default function HistoryPage() {
+
   return (
     <div>
       {/* <PageHeader
@@ -25,7 +26,9 @@ export default function HistoryPage() {
         rightSection={
           <>
             <CustomDropdown />
-            <CustomSearchBar />
+            <CustomSearchBar keyword="Order's history" />
+
+
           </>
         }
       />
