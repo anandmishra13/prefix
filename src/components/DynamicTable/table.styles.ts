@@ -2,6 +2,7 @@ import { SxProps, Theme } from "@mui/material";
 
 export const tableHeaderStyle: SxProps<Theme> = {
   padding: "12px",
+  px: 2,
   fontWeight: 600,
   backgroundColor: "#f5f5f5",
 };

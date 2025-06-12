@@ -1,24 +1,23 @@
-import React, { useState } from "react";
+"use client";
+
+import React, { useState, useMemo } from "react";
 import {
+  Paper,
   Table,
-  TableBody,
-  TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
-  Collapse,
-  IconButton,
-  Box,
-  Typography,
+  TableCell,
   TableSortLabel,
+  TableBody,
+  IconButton,
 } from "@mui/material";
-import {
-  KeyboardArrowDown as KeyboardArrowDownIcon,
-  KeyboardArrowUp as KeyboardArrowUpIcon,
-} from "@mui/icons-material";
-import cfcoData from "@/dummy_data/cfco.json";
 import { CFData, HeadCell } from "@/interfaces/cfco";
+import { sortBy } from "@/utils/app/table/sorting";
+import cfco from "@/dummy_data/cfco.json";
+import CFRow from "./cfco/CFRow";
+import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
+import { tableHeaderStyle } from "./DynamicTable/table.styles";
 
 const headCells: HeadCell[] = [
   { id: "type", label: "Type" },
@@ -28,83 +27,22 @@ const headCells: HeadCell[] = [
   { id: "comment", label: "Comment" },
 ];
 
-const sampleData: CFData[] = cfcoData;
-
-function Row({ row }: { row: CFData }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <TableRow hover>
-        <TableCell sx={{ padding: "5px" }}>
-          <IconButton size="small" onClick={() => setOpen(!open)}>
-            {open ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-          </IconButton>
-        </TableCell>
-        <TableCell sx={{ padding: "5px" }}>{row.type}</TableCell>
-        <TableCell sx={{ padding: "5px" }}>{row.id}</TableCell>
-        <TableCell sx={{ padding: "5px" }}>{row.description}</TableCell>
-        <TableCell sx={{ padding: "5px" }}>{row.parent}</TableCell>
-        <TableCell sx={{ padding: "5px" }}>{row.comment}</TableCell>
-      </TableRow>
-      <TableRow>
-        <TableCell
-          sx={{ padding: "5px" }}
-          colSpan={6}
-          style={{ paddingBottom: 0, paddingTop: 0 }}
-        >
-          <Collapse in={open} timeout="auto" unmountOnExit>
-            <Box sx={{ margin: 1 }}>
-              <Typography variant="subtitle2" gutterBottom>
-                CO Mappings
-              </Typography>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Identifier</TableCell>
-                    <TableCell>Description</TableCell>
-                    <TableCell>Comment</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {row.children.map((co) => (
-                    <TableRow
-                      key={co.id}
-                      hover
-                      sx={{ backgroundColor: open ? "#f9f9f9" : "inherit" }}
-                    >
-                      <TableCell>{co.id}</TableCell>
-                      <TableCell>{co.description}</TableCell>
-                      <TableCell>{co.comment}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </Box>
-          </Collapse>
-        </TableCell>
-      </TableRow>
-    </>
-  );
-}
-
 export default function CFCOExpandableTable() {
   const [orderBy, setOrderBy] = useState<keyof CFData>("id");
   const [order, setOrder] = useState<"asc" | "desc">("asc");
+  const [allExpanded, setAllExpanded] = useState<boolean>(false);
 
-  const handleRequestSort = (property: keyof CFData) => {
-    const isAsc = orderBy === property && order === "asc";
-    setOrder(isAsc ? "desc" : "asc");
+  const handleSort = (property: keyof CFData) => {
+    setOrder((prev) =>
+      orderBy === property && prev === "asc" ? "desc" : "asc",
+    );
     setOrderBy(property);
   };
 
-  const sortedData = sampleData.slice().sort((a, b) => {
-    const aVal = a[orderBy] as string;
-    const bVal = b[orderBy] as string;
-    return order === "asc"
-      ? aVal.localeCompare(bVal)
-      : bVal.localeCompare(aVal);
-  });
+  const sortedData = useMemo(
+    () => sortBy(cfco, orderBy, order),
+    [orderBy, order],
+  );
 
   return (
     <Paper elevation={3}>
@@ -112,16 +50,20 @@ export default function CFCOExpandableTable() {
         <Table stickyHeader>
           <TableHead>
             <TableRow>
-              <TableCell />
-              {headCells.map((headCell) => (
-                <TableCell
-                  sx={{ padding: "12px", px: "5px" }}
-                  key={headCell.id}
+              <TableCell key={"expand"} sx={tableHeaderStyle}>
+                <IconButton
+                  size="small"
+                  onClick={() => setAllExpanded((prev) => !prev)}
                 >
+                  {allExpanded ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                </IconButton>
+              </TableCell>
+              {headCells.map((headCell) => (
+                <TableCell key={headCell.id} sx={tableHeaderStyle}>
                   <TableSortLabel
                     active={orderBy === headCell.id}
                     direction={orderBy === headCell.id ? order : "asc"}
-                    onClick={() => handleRequestSort(headCell.id)}
+                    onClick={() => handleSort(headCell.id)}
                   >
                     {headCell.label}
                   </TableSortLabel>
@@ -131,7 +73,7 @@ export default function CFCOExpandableTable() {
           </TableHead>
           <TableBody>
             {sortedData.map((row) => (
-              <Row key={row.id} row={row} />
+              <CFRow key={row.id} row={row} forceOpen={allExpanded} />
             ))}
           </TableBody>
         </Table>
