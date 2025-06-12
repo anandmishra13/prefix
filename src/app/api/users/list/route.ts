@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ListUsersRequestSchema } from './models';
 import { ExecuteListUsers } from './list_users';
 
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
     try {
-        const rawParams = await request.json()
+        const { searchParams } = new URL(request.url);
+        
+        const parsedParams = JSON.parse(decodeURIComponent(searchParams.get('data')!));
 
-        const reqJson = ListUsersRequestSchema.parse(rawParams);
+        const reqJson = ListUsersRequestSchema.parse(parsedParams);
 
         const [res, statusCode] = await ExecuteListUsers(reqJson);
 

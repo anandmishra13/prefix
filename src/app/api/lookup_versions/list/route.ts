@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ListLookupVersionsRequestSchema } from './models';
 import { ExecuteListLookupVersions } from './list_lookup_versions';
 
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
     try {
-        const rawParams = await request.json()
+        const { searchParams } = new URL(request.url);
+        
+        const parsedParams = JSON.parse(decodeURIComponent(searchParams.get('data')!));
 
-        const reqJson = ListLookupVersionsRequestSchema.parse(rawParams);
+        const reqJson = ListLookupVersionsRequestSchema.parse(parsedParams);
 
         const [res, statusCode] = await ExecuteListLookupVersions(reqJson);
 

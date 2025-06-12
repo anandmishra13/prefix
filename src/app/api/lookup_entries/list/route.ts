@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ListLookupEntriesRequestSchema } from './models';
 import { ExecuteListProductEntries } from './list_lookup_entries';
 
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
     try {
-        const rawParams = await request.json()
+        const { searchParams } = new URL(request.url);
+        
+        const parsedParams = JSON.parse(decodeURIComponent(searchParams.get('data')!));
 
-        const reqJson = ListLookupEntriesRequestSchema.parse(rawParams);
+        const reqJson = ListLookupEntriesRequestSchema.parse(parsedParams);
 
         const [res, statusCode] = await ExecuteListProductEntries(reqJson);
 
