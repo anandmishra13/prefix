@@ -9,24 +9,34 @@ import { Toolbar, Typography } from "@mui/material";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// Use stroke-style icons
-import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
-import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
-import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
-import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
+import Icon from "./IconConfig";
 
 const drawerWidth = 250;
 
+
 const navItems = [
-  { label: "Product Orders", href: "/", icon: <AssignmentOutlinedIcon /> },
-  { label: "CF/CO Mapping", href: "/cfco", icon: <AccountTreeOutlinedIcon /> },
-  { label: "History", href: "/history", icon: <HistoryOutlinedIcon /> },
+  {
+    label: "Product Orders",
+    href: "/",
+    icon: <Icon name="note" size={20} />,
+  },
+  {
+    label: "CF/CO Mapping",
+    href: "/cfco",
+    icon: <Icon name="workflowSquare" size={20} />,
+  },
+  {
+    label: "History",
+    href: "/history",
+    icon: <Icon name="history" size={20} />,
+  },
   {
     label: "Role Mapping",
     href: "/role-mapping",
-    icon: <ManageAccountsOutlinedIcon />,
+    icon: <Icon name="userSettings" size={20} />,
   },
 ];
+
 
 export default function SideNavbar() {
   const pathname = usePathname();

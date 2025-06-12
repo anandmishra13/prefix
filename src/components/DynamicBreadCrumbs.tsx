@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { Breadcrumbs, Link as MUILink, Typography, Box } from "@mui/material";
-import Image from "next/image";
+import Icon from '@/components/IconConfig';
 
 const DynamicBreadcrumbs: React.FC = () => {
   const pathname = usePathname();
@@ -50,13 +50,7 @@ const DynamicBreadcrumbs: React.FC = () => {
         aria-label="home"
       >
         <Box display="flex" alignItems="center">
-          <Image
-            src="/icons/breadcrumb.svg"
-            alt="Home"
-            width={20}
-            height={20}
-            style={{ marginRight: 4 }}
-          />
+          <Icon name="breadcrumb" size={20} />
         </Box>
       </MUILink>
       {breadcrumbs}

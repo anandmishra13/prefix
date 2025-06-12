@@ -1,0 +1,80 @@
+.MuiOutlinedInput-root.custom-select {
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #667085 !important;
+  height: 40px !important;
+  padding: 0 !important;
+  box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05) !important;
+  display: flex;
+  align-items: center;
+
+  .MuiOutlinedInput-notchedOutline {
+    border: 1px solid #D0D5DD !important;
+  }
+
+  &:hover .MuiOutlinedInput-notchedOutline,
+  &.Mui-focused .MuiOutlinedInput-notchedOutline {
+    border: 1px solid #D0D5DD !important;
+  }
+}
+
+.MuiSelect-select.custom-select-text {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  width: 180px;
+  padding: 0 16px;
+  font-family: "Inter", sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 20px !important;
+  line-height: 20px !important;
+  color: #334155 !important;
+}
+
+.MuiSvgIcon-root.custom-select-icon {
+  font-size: 18px !important;
+  color: #667085 !important;
+  margin-right: 8px;
+}
+
+.custom-select-menu {
+  width: 200px !important;
+  max-height: 220px !important;
+  overflow-y: auto !important;
+  margin-top: 4px !important;
+  background-color: #ffffff;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+  padding: 4px 0;
+  font-size: 14px;
+
+  .MuiMenuItem-root {
+    color: #475466;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-weight: 500;
+    display: flex;
+    font-family: "Inter", sans-serif !important;
+    font-size: 14px;
+
+    &:hover {
+      background-color: #e6f3f1 !important;
+    }
+
+    &.Mui-selected {
+      background-color: #e6f3f1 !important;
+      font-weight: 600 !important;
+      color: #475466 !important;
+
+      &:hover,
+      &.Mui-focusVisible {
+        background-color: #e6f3f1 !important;
+        font-weight: 600 !important;
+        color: #475466 !important;
+      }
+    }
+  }
+}

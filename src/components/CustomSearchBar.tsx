@@ -4,6 +4,7 @@ import React from "react";
 import { InputBase, Box } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import { styled } from "@mui/system";
+import Icon from "./IconConfig";
 
 const SearchContainer = styled(Box)(() => ({
   display: "flex",
@@ -12,7 +13,7 @@ const SearchContainer = styled(Box)(() => ({
   borderRadius: 8,
   paddingLeft: "8px",
   backgroundColor: "white",
-  width: 267,
+  width: 180,
   height: 40,
 }));
 
@@ -27,7 +28,7 @@ const StyledInput = styled(InputBase)(() => ({
     color: "#667085",
     fontFamily: '"Inter", sans-serif',
     fontWeight: 500,
-    fontSize: "16px",
+    fontSize: "14px",
     lineHeight: "24px",
     "&::placeholder": {
       color: "#667085",
@@ -57,7 +58,7 @@ const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   console.log(keyword)
   return (
     <SearchContainer>
-      <SearchIcon sx={{ color: "#94A3B8", fontSize: 20 }} />
+      <Icon name="search" size={20} />
       <StyledInput
         placeholder={placeholderText}
         value={value}

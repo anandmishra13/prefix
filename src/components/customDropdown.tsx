@@ -9,7 +9,7 @@ import {
   OutlinedInput,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import "../../src/styles/globals.css";
+import "../../src/styles/globals.scss";
 
 type Option = {
   value: string;
@@ -24,14 +24,18 @@ const CustomDropdown: React.FC = () => {
     fetch("https://jsonplaceholder.typicode.com/users")
       .then((res) => res.json())
       .then((data) => {
-        const formattedOptions = data.map((user: any) => ({
+        const apiOptions: Option[] = data.map((user: any) => ({
           value: user.id.toString(),
           label: user.name,
         }));
-        setOptions(formattedOptions);
-        if (formattedOptions.length > 0) {
-          setValue(formattedOptions[0].value);
-        }
+
+        const combinedOptions: Option[] = [
+          { value: "bio-reactor", label: "Bio Reactor" },
+          ...apiOptions,
+        ];
+
+        setOptions(combinedOptions);
+        setValue("bio-reactor");
       })
       .catch((error) => {
         console.error("Error fetching options:", error);
@@ -48,10 +52,7 @@ const CustomDropdown: React.FC = () => {
         value={value}
         onChange={handleChange}
         input={
-          <OutlinedInput
-            notched={false}
-            classes={{ root: "custom-select" }}
-          />
+          <OutlinedInput notched={false} classes={{ root: "custom-select" }} />
         }
         IconComponent={() => <ExpandMoreIcon className="custom-select-icon" />}
         displayEmpty
