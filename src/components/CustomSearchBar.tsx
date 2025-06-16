@@ -13,7 +13,7 @@ const SearchContainer = styled(Box)(() => ({
   borderRadius: 8,
   paddingLeft: "8px",
   backgroundColor: "white",
-  width: 180,
+  width: 200,
   height: 40,
 }));
 

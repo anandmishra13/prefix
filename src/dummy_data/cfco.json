@@ -1,0 +1,268 @@
+[
+  {
+    "id": "XPL_CF-001",
+    "type": "CF",
+    "description": "Voltage",
+    "parent": "CF",
+    "comment": "Used in Country data",
+    "children": [
+      { "id": "XPL_CO-001", "description": "100V", "comment": "Used in TCU" },
+      {
+        "id": "XPL_CO-002",
+        "description": "110/120V",
+        "comment": "Used in TCU"
+      },
+      {
+        "id": "XPL_CO-003",
+        "description": "220/240V",
+        "comment": "Used in TCU"
+      }
+    ]
+  },
+  {
+    "id": "XPL_CF-004",
+    "type": "CF",
+    "description": "Frequency",
+    "parent": "CF",
+    "comment": "Used in Country data",
+    "children": [
+      { "id": "XPL_CO-004", "description": "50 Hz", "comment": "Used in TCU" },
+      { "id": "XPL_CO-005", "description": "60 Hz", "comment": "Used in FBOM" }
+    ]
+  },
+  {
+    "id": "XPL_CF-005",
+    "type": "CF",
+    "description": "Frequency",
+    "parent": "CF",
+    "comment": "Used in Country data",
+    "children": [
+      {
+        "id": "XPL_CO-006",
+        "description": "45 Hz",
+        "comment": "Used in Special"
+      },
+      {
+        "id": "XPL_CO-007",
+        "description": "55 Hz",
+        "comment": "Used in Custom"
+      }
+    ]
+  },
+  {
+    "id": "XPL_CF-002",
+    "type": "CF",
+    "description": "Power Rating",
+    "parent": "CF",
+    "comment": "For industrial use",
+    "children": [
+      {
+        "id": "XPL_CO-008",
+        "description": "10 kW",
+        "comment": "Used in Industry A"
+      },
+      {
+        "id": "XPL_CO-009",
+        "description": "20 kW",
+        "comment": "Used in Industry B"
+      }
+    ]
+  },
+  {
+    "id": "XPL_CF-006",
+    "type": "CF",
+    "description": "Current",
+    "parent": "CF",
+    "comment": "Used in power grids",
+    "children": [
+      {
+        "id": "XPL_CO-010",
+        "description": "5 A",
+        "comment": "Standard rating"
+      },
+      { "id": "XPL_CO-011", "description": "10 A", "comment": "Heavy load" }
+    ]
+  },
+  {
+    "id": "XPL_CF-007",
+    "type": "CF",
+    "description": "Temperature Range",
+    "parent": "CF",
+    "comment": "Thermal specs",
+    "children": [
+      {
+        "id": "XPL_CO-012",
+        "description": "-40°C to 85°C",
+        "comment": "Outdoor use"
+      },
+      {
+        "id": "XPL_CO-013",
+        "description": "0°C to 70°C",
+        "comment": "Indoor use"
+      }
+    ]
+  },
+
+  {
+    "id": "XPL_CF-008",
+    "type": "CF",
+    "description": "Protection Class",
+    "parent": "CF",
+    "comment": "Electrical safety standard",
+    "children": [
+      {
+        "id": "XPL_CO-014",
+        "description": "IP20",
+        "comment": "Basic indoor use"
+      },
+      {
+        "id": "XPL_CO-015",
+        "description": "IP67",
+        "comment": "Waterproof & dustproof"
+      }
+    ]
+  },
+  {
+    "id": "XPL_CF-009",
+    "type": "CF",
+    "description": "Connector Type",
+    "parent": "CF",
+    "comment": "Physical connector formats",
+    "children": [
+      {
+        "id": "XPL_CO-016",
+        "description": "Type A",
+        "comment": "Standard USB"
+      },
+      { "id": "XPL_CO-017", "description": "Type C", "comment": "Modern USB" }
+    ]
+  },
+  {
+    "id": "XPL_CF-010",
+    "type": "CF",
+    "description": "Material",
+    "parent": "CF",
+    "comment": "Housing material type",
+    "children": [
+      {
+        "id": "XPL_CO-018",
+        "description": "Aluminum",
+        "comment": "Lightweight & durable"
+      },
+      {
+        "id": "XPL_CO-019",
+        "description": "Plastic",
+        "comment": "Cost-effective"
+      }
+    ]
+  },
+  {
+    "id": "XPL_CF-011",
+    "type": "CF",
+    "description": "Mounting Type",
+    "parent": "CF",
+    "comment": "How component is installed",
+    "children": [
+      {
+        "id": "XPL_CO-020",
+        "description": "Wall Mount",
+        "comment": "Fixed position"
+      },
+      {
+        "id": "XPL_CO-021",
+        "description": "DIN Rail",
+        "comment": "Industrial use"
+      }
+    ]
+  },
+  {
+    "id": "XPL_CF-012",
+    "type": "CF",
+    "description": "Communication Protocol",
+    "parent": "CF",
+    "comment": "Data exchange standards",
+    "children": [
+      {
+        "id": "XPL_CO-022",
+        "description": "Modbus",
+        "comment": "Industrial control"
+      },
+      { "id": "XPL_CO-023", "description": "CAN", "comment": "Vehicle systems" }
+    ]
+  },
+  {
+    "id": "XPL_CF-013",
+    "type": "CF",
+    "description": "Color Code",
+    "parent": "CF",
+    "comment": "Wire identification",
+    "children": [
+      { "id": "XPL_CO-024", "description": "Red", "comment": "Live wire" },
+      { "id": "XPL_CO-025", "description": "Black", "comment": "Neutral wire" }
+    ]
+  },
+  {
+    "id": "XPL_CF-014",
+    "type": "CF",
+    "description": "Operating System",
+    "parent": "CF",
+    "comment": "Compatible platforms",
+    "children": [
+      { "id": "XPL_CO-026", "description": "Linux", "comment": "Open-source" },
+      { "id": "XPL_CO-027", "description": "Windows", "comment": "Proprietary" }
+    ]
+  },
+  {
+    "id": "XPL_CF-015",
+    "type": "CF",
+    "description": "Interface Type",
+    "parent": "CF",
+    "comment": "Device interaction ports",
+    "children": [
+      {
+        "id": "XPL_CO-028",
+        "description": "Ethernet",
+        "comment": "Wired network"
+      },
+      {
+        "id": "XPL_CO-029",
+        "description": "Wi-Fi",
+        "comment": "Wireless connectivity"
+      }
+    ]
+  },
+  {
+    "id": "XPL_CF-016",
+    "type": "CF",
+    "description": "Input Method",
+    "parent": "CF",
+    "comment": "User interaction mode",
+    "children": [
+      {
+        "id": "XPL_CO-030",
+        "description": "Touch",
+        "comment": "Touchscreen support"
+      },
+      {
+        "id": "XPL_CO-031",
+        "description": "Button",
+        "comment": "Physical interface"
+      }
+    ]
+  },
+  {
+    "id": "XPL_CF-017",
+    "type": "CF",
+    "description": "Display Type",
+    "parent": "CF",
+    "comment": "Output interface format",
+    "children": [
+      {
+        "id": "XPL_CO-032",
+        "description": "LCD",
+        "comment": "Low power consumption"
+      },
+      { "id": "XPL_CO-033", "description": "OLED", "comment": "High contrast" }
+    ]
+  }
+]

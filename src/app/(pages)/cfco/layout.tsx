@@ -1,14 +1,47 @@
+"use client";
+
+import SubNav from "@/components/CommonSubNav";
+import CustomDropdown from "@/components/customDropdown";
+import CustomSearchBar from "@/components/CustomSearchBar";
+import Icon from "@/components/IconConfig";
+import Modal from "@/components/Modal/Modal";
+import { Box, Button } from "@mui/material";
+import React, { useState } from "react";
+
+const bioReactorOption = { value: "bio-reactor", label: "Bio Reactor" };
+const abOption = { value: "ab", label: "AB(Last upd.." };
+
 export default function CfcoLayout({
   children,
-  modal,
 }: {
   children: React.ReactNode;
-  modal?: React.ReactNode; // make modal optional
 }) {
+  const [modalOpen, setModalOpen] = useState(false);
+
   return (
-    <>
-      <main>{children}</main>
-      {modal && <aside>{modal}</aside>}
-    </>
+    <Box className="cfco-layout-container">
+      <SubNav
+        rightSection={
+          <Box className="cfco-subnav-right">
+            <Button
+              variant="contained"
+              startIcon={<Icon name="add" size={20} />}
+              onClick={() => setModalOpen(true)}
+              className="cfco-upload-btn"
+            >
+              Upload New Version
+            </Button>
+
+            <CustomSearchBar keyword="Identifier" />
+            <CustomDropdown defaultOption={bioReactorOption} width={140} />
+            <CustomDropdown defaultOption={abOption} width={120} />
+          </Box>
+        }
+      />
+
+      <main className="cfco-main-content">{children}</main>
+
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} />
+    </Box>
   );
 }
