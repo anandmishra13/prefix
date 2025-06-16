@@ -34,6 +34,8 @@ CREATE TABLE "order_histories" (
 	"decoded_order_data" jsonb NOT NULL,
 	"pax_major" varchar(255) NOT NULL,
 	"pax_minor" varchar(255) NOT NULL,
+	"pipeline_status" varchar(255) NOT NULL,
+	"pipeline_status_url" varchar(1000) NOT NULL,
 	"product_no" integer,
 	"unit_id" integer,
 	"data_server_area" varchar(255),

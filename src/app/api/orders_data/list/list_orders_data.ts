@@ -3,6 +3,10 @@ import { ListOrdersDataRequest } from "./models";
 import { REQUEST_METHODS } from "@/constants/common/enums/request_methods";
 import { xmlStringToJson } from "@/utils/api/xml_to_json";
 import { normalizeAttributes, NormalizeAttributesType } from "@/utils/api/normalize_attributes";
+import { ListOrderHistoriesRequest, ListOrderHistoriesRequestSchema } from "../../order_histories/list/models";
+import { ORDER_BY } from "@/constants/api/enums/orderBy";
+import { orderHistoriesColNames as OHCN } from "@/constants/api/constants/column_names";
+import { ExecuteListOrderHistories } from "../../order_histories/list/list_order_histories";
 
 interface Attr {
   name: string
@@ -18,6 +22,17 @@ interface TactonJSONData {
   list?: {
     resource?: ResourceItem[]
   }
+}
+
+interface OrderHistoryItem {
+  itemNumber: string,
+  createdAt: string,
+  submissionVersion: string
+}
+
+interface OrderHistoryResponse {
+  list: Array<OrderHistoryItem>
+  [key: string]: unknown
 }
 
 export const ExecuteListOrdersData = async (req: ListOrdersDataRequest): Promise<[object, number]> => {
@@ -78,10 +93,10 @@ const getData = async (queryString: string): Promise<object> => {
 
   const resJSON = await xmlStringToJson(resXML) as object;
 
-  return normalizeResDataAndAddSubVersions(resJSON);
+  return await normalizeResDataAndAddSubVersions(resJSON);
 }
 
-const normalizeResDataAndAddSubVersions = (data: TactonJSONData) => {
+const normalizeResDataAndAddSubVersions = async (data: TactonJSONData) => {
   let result = { list: data?.list?.resource || []};
   let itemNumbers: Array<string> = [];
 
@@ -90,9 +105,30 @@ const normalizeResDataAndAddSubVersions = (data: TactonJSONData) => {
     if(item.attributes?.itemNumber) itemNumbers.push(item.attributes.itemNumber);
   });
 
-  //todo
+  const req = getOrderHistoriesParsedParams(itemNumbers);
 
-  return [result, itemNumbers];
+  const [res, statusCode] = await ExecuteListOrderHistories(req);
+
+  if (statusCode === 200) {
+    const orderHistoryRes = res as OrderHistoryResponse;
+    const itemNumbersmp = mapItemNumbers(orderHistoryRes.list as Array<OrderHistoryItem>);
+
+    result.list.forEach((item) => {
+      if (
+        item.attributes &&
+        item.attributes.constructor === Object &&
+        OHCN.itemNumber in item.attributes &&
+        item.attributes.itemNumber
+      ) {
+        item.attributes.submissionVersion = itemNumbersmp[(item.attributes as Record<string, string | null>).itemNumber as string];
+      } else if (item.attributes && item.attributes.constructor === Object){
+        (item.attributes as Record<string, string | null>).submissionVersion = "00"; //todo
+      }
+    });
+
+  }
+
+  return result;
 }
 
 const getPaginationData = async (req: ListOrdersDataRequest) => {
@@ -100,4 +136,30 @@ const getPaginationData = async (req: ListOrdersDataRequest) => {
     page: req.page,
     pageLimit: req.pageLimit,
   }
+}
+
+const getOrderHistoriesParsedParams = (itemNumbers: Array<string>): ListOrderHistoriesRequest => {
+  const reqBody = {
+    filters: {itemNumbers: itemNumbers},
+    includeFields: { orderHistories: [OHCN.itemNumber, OHCN.submissionVersion, OHCN.createdAt] },
+    includeUserDetails: false,
+    includeProductTypeDetails: false,
+    includeLookupVersionDetails: false,
+    paginationDataRequired: false,
+    maxPageLimit: true,
+    orderBy: ORDER_BY.ASC,
+    sortBy: OHCN.createdAt,
+  }
+
+  return ListOrderHistoriesRequestSchema.parse(reqBody);
+}
+
+const mapItemNumbers = (list: Array<OrderHistoryItem>) => {
+  let mp: Record<string, string> = {};
+
+  list.forEach((historyItem) => {
+    mp[historyItem.itemNumber] = historyItem.submissionVersion;
+  });
+
+  return mp;
 }

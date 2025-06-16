@@ -107,6 +107,8 @@ export const orderHistories = pgTable(
     decodedOrderData: jsonb("decoded_order_data").notNull(),
     paxMajor: varchar("pax_major", { length: 255 }).notNull(),
     paxMinor: varchar("pax_minor", { length: 255 }).notNull(),
+    pipelineStatus: varchar("pipeline_status", {length: 255}).notNull(),
+    pipelineStatusUrl: varchar("pipeline_status_url", {length: 1000}).notNull(),
     productNo: integer("product_no"),
     unitId: integer("unit_id"),
     dataServerArea: varchar("data_server_area", { length: 255 }),

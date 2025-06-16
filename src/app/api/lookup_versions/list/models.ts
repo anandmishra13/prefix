@@ -8,7 +8,7 @@ const AllowedSortBy = z.enum([PRODUCT_TYPE_NAME, lookupVersionsColNames.versionN
 
 const includeFieldsSchema = z.object({
   lookupVersions: z.array(z.enum(Object.keys(lookupVersionsColNames) as [string, ...string[]])).optional().default([]),
-  productTypes: z.array(z.enum(Object.keys(productTypesColNames) as [string, ...string[]])).optional().default([productTypesColNames.id, productTypesColNames.name]),
+  productTypes: z.array(z.enum(Object.keys(productTypesColNames) as [string, ...string[]])).optional().default([productTypesColNames.id, productTypesColNames.name, productTypesColNames.isActive]),
   users: z.array(z.enum(Object.keys(usersColNames) as [string, ...string[]])).optional().default([usersColNames.id, usersColNames.name]),
 });
 
