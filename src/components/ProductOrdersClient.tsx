@@ -19,7 +19,7 @@ export default function ProductOrdersClient() {
     { id: "name", label: "Name" },
     { id: "finalizedAt", label: "Finalized At" },
     { id: "productType", label: "Product Type" },
-    { id: "version", label: "Submission Version" },
+    { id: "version", label: "Submission Version", align: "center" },
   ];
 
   return (

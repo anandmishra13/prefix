@@ -58,11 +58,11 @@ const getSelectFields = (req: ListUsersRequest) => {
 };
 
 const applyFiltersForData = (query: QueryType, reqFilters: ListUsersRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters()));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters)));
 };
 
 const applyFiltersForCount = (query: CountQueryType, reqFilters: ListUsersRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters()));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters)));
 };
 
 const applyDirectFilters = (reqFilters: ListUsersRequest['filters']): Array<SQL> => {
@@ -87,12 +87,6 @@ const applyIndirectIlikeFilters = (reqFilters: ListUsersRequest['filters']): Arr
             newFilters.push(ilike(column, `%${reqFilters[filter as keyof typeof reqFilters]}%`));
         }
     }
-
-    return newFilters;
-}
-
-const applyIndirectFilters = (): Array<SQL> => {
-    const newFilters: Array<SQL> = [];
 
     return newFilters;
 }

@@ -43,6 +43,7 @@ export const historyColumns: ColumnDefinition[] = [
   {
     id: "submissionVersion",
     label: "Submission Version",
+    align: "center",
   },
   {
     id: "actions",

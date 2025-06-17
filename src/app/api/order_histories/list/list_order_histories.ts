@@ -208,7 +208,7 @@ const getPaginationData = async (req: ListOrderHistoriesRequest) => {
     totalPages: 0
   }
 
-  const res = await applyFiltersForCount(getCountQuery(req), req.filters);
+  const res = await applyFiltersForCount(getCountQuery(), req.filters);
 
   paginationData.totalCount = (res[0]?.count ?? 0) as number;
   paginationData.totalPages = Math.ceil(paginationData.totalCount / req.pageLimit);
