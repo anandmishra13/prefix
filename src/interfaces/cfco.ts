@@ -6,7 +6,9 @@ export interface CFData {
   comment: string;
   children: {
     id: string;
+    type: string;
     description: string;
+    parent: string;
     comment: string;
   }[];
 }
