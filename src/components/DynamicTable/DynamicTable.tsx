@@ -63,8 +63,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                       key={col.id}
                       sx={{
                         ...tableCellStyle,
-                        textAlign:
-                          col.id === "submissionVersion" ? "center" : "left", // default to left if not specified
+                        textAlign: col.align ? "center" : "left", // default to left if not specified
                       }}
                     >
                       {col.render

@@ -42,18 +42,13 @@ export const historyColumns: ColumnDefinition[] = [
   {
     id: "submissionVersion",
     label: "Submission Version",
+    align: "center",
   },
   {
     id: "actions",
     label: "Action",
     render: (_, row) => (
-      <Box
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
-        gap={1}
-        height="100%"
-      >
+      <Box display="flex" alignItems="center" gap={1} height="100%">
         <Image
           src="/icons/clone.svg"
           alt="clone"
