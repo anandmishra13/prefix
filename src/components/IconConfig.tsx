@@ -1,5 +1,6 @@
 import React from 'react';
 
+
 const iconMap = {
   history: 'assets/icons/history.svg',
   info: 'assets/icons/Info.svg',
@@ -50,6 +51,7 @@ const Icon: React.FC<IconProps> = ({ name, size = 24, className = '', ...rest })
   }
 
   return (
+    /* eslint-disable @next/next/no-img-element */
     <img
       src={`/${src}`}
       width={size}

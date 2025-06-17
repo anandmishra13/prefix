@@ -1,4 +1,4 @@
-import { string, z } from "zod";
+import { z } from "zod";
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { lookupVersionsColNames, orderHistoriesColNames as OHCN, productTypesColNames, usersColNames } from "@/constants/api/constants/column_names";
 import { PRODUCT_TYPE_NAME, USER_NAME } from "@/constants/api/constants/indirect_filters_names";

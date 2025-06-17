@@ -26,6 +26,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
         const res = await fetch("https://jsonplaceholder.typicode.com/users");
         const data = await res.json();
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const apiOptions: Option[] = data.map((user: any) => ({
           value: user.id.toString(),
           label: user.name,

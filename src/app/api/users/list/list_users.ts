@@ -12,7 +12,7 @@ import { usersColNames } from '@/constants/api/constants/column_names';
 
 const DIRECT_FILTERS = [usersColNames.id, usersColNames.azureUserId, usersColNames.isActive];
 const INDIRECT_ILIKE_FILTERS = [usersColNames.name];
-const INDIRECT_FILTERS = []
+// const INDIRECT_FILTERS = []
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
@@ -38,6 +38,7 @@ const getQuery = (req: ListUsersRequest) => {
    return db.select(getSelectFields(req)).from(users).$dynamic();
 };
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const getCountQuery = (req: ListUsersRequest) => {
     return db.select({ count: count() }).from(users).$dynamic();
 };
@@ -67,7 +68,7 @@ const applyFiltersForCount = (query: CountQueryType, reqFilters: ListUsersReques
 };
 
 const applyDirectFilters = (reqFilters: ListUsersRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     for (const filter of DIRECT_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
@@ -80,7 +81,7 @@ const applyDirectFilters = (reqFilters: ListUsersRequest['filters']): Array<SQL>
 }
 
 const applyIndirectIlikeFilters = (reqFilters: ListUsersRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     for (const filter of INDIRECT_ILIKE_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
@@ -92,8 +93,9 @@ const applyIndirectIlikeFilters = (reqFilters: ListUsersRequest['filters']): Arr
     return newFilters;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const applyIndirectFilters = (reqFilters: ListUsersRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     return newFilters;
 }
@@ -115,7 +117,7 @@ const getData = async (query: QueryType) => {
 };
 
 const getPaginationData = async (req: ListUsersRequest) => {
-  let paginationData = {
+  const paginationData = {
     page: req.page,
     pageLimit: req.pageLimit,
     totalCount: 0,

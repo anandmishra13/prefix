@@ -12,7 +12,6 @@ import { productTypesColNames } from '@/constants/api/constants/column_names';
 
 const DIRECT_FILTERS = [productTypesColNames.id, productTypesColNames.isActive];
 const INDIRECT_ILIKE_FILTERS = [productTypesColNames.name];
-const OTHER_INDIRECT_FILTERS = [];
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
@@ -91,7 +90,7 @@ const applyFiltersForCount = (query: CountQueryType, reqFilters: ListProductType
 };
 
 const applyDirectFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     for (const filter of DIRECT_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
@@ -104,7 +103,7 @@ const applyDirectFilters = (reqFilters: ListProductTypesRequest['filters']): Arr
 }
 
 const applyIndirectIlikeFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     for (const filter of INDIRECT_ILIKE_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
@@ -116,8 +115,9 @@ const applyIndirectIlikeFilters = (reqFilters: ListProductTypesRequest['filters'
     return newFilters;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const applyIndirectFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     return newFilters;
 }
@@ -139,7 +139,7 @@ const getData = async (query: QueryType) => {
 };
 
 const getPaginationData = async (req: ListProductTypesRequest) => {
-  let paginationData = {
+  const paginationData = {
     page: req.page,
     pageLimit: req.pageLimit,
     totalCount: 0,

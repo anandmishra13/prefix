@@ -20,6 +20,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileURL, setFileURL] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [sheetData, setSheetData] = useState<any[]>([]);
   const [step, setStep] = useState<"upload" | "review">("upload");
   const [currentPage, setCurrentPage] = useState(1);
@@ -59,7 +60,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     let progress = 0;
     const interval = setInterval(() => {
       progress += 100 / (3000 / 100);
-      setUploadProgress(prev => {
+      setUploadProgress(() => {
         const next = Math.min(100, Math.round(progress));
         if (next >= 100) clearInterval(interval);
         return next;

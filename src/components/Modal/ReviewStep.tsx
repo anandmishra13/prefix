@@ -7,14 +7,15 @@ const ReviewStep = ({
   fileURL,
   sheetData,
   currentPage,
-  totalPages,
   onPrevPage,
   onNextPage,
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 }: any) => {
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredData = useMemo(() => {
     if (!searchQuery) return sheetData;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
     return sheetData.filter((row: any) =>
       Object.values(row).some((value) =>
         String(value).toLowerCase().includes(searchQuery.toLowerCase())
@@ -72,7 +73,9 @@ const ReviewStep = ({
             </tr>
           </thead>
           <tbody>
-            {paginatedData.map((row: any, idx: number) => (
+            {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            paginatedData.map((row: any, idx: number) => (
               <tr key={idx}>
                 {Object.entries(row).map(([key, value], i, arr) => (
                   <td
