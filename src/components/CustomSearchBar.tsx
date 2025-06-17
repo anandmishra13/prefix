@@ -2,19 +2,19 @@
 
 import React from "react";
 import { InputBase, Box } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import { styled } from "@mui/system";
 import Icon from "./IconConfig";
 
-const SearchContainer = styled(Box)(() => ({
+const SearchContainer = styled(Box)<{ customsx?: object }>(({ customsx }) => ({
   display: "flex",
   alignItems: "center",
   border: "1px solid #D0D5DD",
   borderRadius: 8,
   paddingLeft: "8px",
   backgroundColor: "white",
-  width: 200,
+  width: 170,
   height: 40,
+  ...(customsx || {}),
 }));
 
 const StyledInput = styled(InputBase)(() => ({
@@ -38,16 +38,20 @@ const StyledInput = styled(InputBase)(() => ({
 }));
 
 type CustomSearchBarProps = {
-  keyword?: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSearch?: (value: string) => void;
+  keyword?: string;
+  sx?: React.CSSProperties | object;
 };
 
 const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
-  keyword = "",
+  value,
+  onChange,
   onSearch,
+  keyword = "",
+  sx,
 }) => {
-  const [value, setValue] = React.useState("");
-
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && onSearch) {
       onSearch(value);
@@ -55,14 +59,14 @@ const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   const placeholderText = keyword ? `Search ${keyword}` : "Search";
-  console.log(keyword)
+
   return (
-    <SearchContainer>
+    <SearchContainer customsx={sx}>
       <Icon name="search" size={20} />
       <StyledInput
         placeholder={placeholderText}
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={onChange}
         onKeyPress={handleKeyPress}
         inputProps={{ "aria-label": `search-${keyword?.toLowerCase() || ""}` }}
       />

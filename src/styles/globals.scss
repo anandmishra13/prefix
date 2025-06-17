@@ -40,7 +40,7 @@
 }
 
 .custom-select-menu {
-  width: 200px !important;
+  width: 170px !important;
   max-height: 220px !important;
   overflow-y: auto !important;
   margin-top: 4px !important;
@@ -136,13 +136,12 @@
   justify-content: flex-end;
   gap: 10px;
   flex-wrap: wrap;
-  padding-right: 12px;
 }
 
 .product-order-main {
   flex: 1;
-  padding: 12px;
   overflow: hidden;
+  margin:0;
 }
 
 /* ===== CFRow Styles ===== */
@@ -173,12 +172,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 79%;
-  padding: 16px;
-  padding-left: 8px;
-  padding-right: 8px;
   position: fixed;
-  z-index: 9999;
+  width: calc(100% - 290px);
+  padding-left: 8px;
 }
 
 .subnav-right-section {
@@ -186,4 +182,14 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+
+.dynamic-table-wrapper {
+  width: 100%;
+  max-width: 100%;      
+  box-sizing: border-box; 
+}
+
+.cfco-layout-container{
+  padding-right: 18px !important;
 }

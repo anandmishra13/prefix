@@ -1,5 +1,6 @@
 "use client";
 
+import CommonLayout from "@/components/CommonLayout";
 import SubNav from "@/components/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
@@ -9,7 +10,7 @@ import { Box, Button } from "@mui/material";
 import React, { useState } from "react";
 
 const bioReactorOption = { value: "bio-reactor", label: "Bio Reactor" };
-const abOption = { value: "ab", label: "AB(Last upd.." };
+const abOption = { value: "ab", label: "AB(Last upd..)" };
 
 export default function CfcoLayout({
   children,
@@ -17,31 +18,39 @@ export default function CfcoLayout({
   children: React.ReactNode;
 }) {
   const [modalOpen, setModalOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState(""); // <-- Added state
 
   return (
-    <Box className="cfco-layout-container">
-      <SubNav
-        rightSection={
-          <Box className="cfco-subnav-right">
-            <Button
-              variant="contained"
-              startIcon={<Icon name="add" size={20} />}
-              onClick={() => setModalOpen(true)}
-              className="cfco-upload-btn"
-            >
-              Upload New Version
-            </Button>
+    <CommonLayout>
+      <Box className="cfco-layout-container">
+        <SubNav
+          rightSection={
+            <Box className="cfco-subnav-right">
+              <Button
+                variant="contained"
+                startIcon={<Icon name="add" size={20} />}
+                onClick={() => setModalOpen(true)}
+                className="cfco-upload-btn"
+              >
+                Upload New Version
+              </Button>
 
-            <CustomSearchBar keyword="Identifier" />
-            <CustomDropdown defaultOption={bioReactorOption} width={140} />
-            <CustomDropdown defaultOption={abOption} width={120} />
-          </Box>
-        }
-      />
+              <CustomSearchBar
+                keyword="Identifier"
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+              />
 
-      <main className="cfco-main-content">{children}</main>
+              <CustomDropdown defaultOption={bioReactorOption} width={140} />
+              <CustomDropdown defaultOption={abOption} width={120} />
+            </Box>
+          }
+        />
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} />
-    </Box>
+        <main className="cfco-main-content">{children}</main>
+
+        <Modal open={modalOpen} onClose={() => setModalOpen(false)} />
+      </Box>
+    </CommonLayout>
   );
 }

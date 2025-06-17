@@ -14,7 +14,7 @@ const DynamicBreadcrumbs: React.FC = () => {
   const breadcrumbLabels = getBreadcrumbLabels(pathname, breadcrumbMap);
 
   return (
-    <Breadcrumbs aria-label="breadcrumb" separator=">">
+    <Breadcrumbs aria-label="breadcrumb" separator={<Icon name="chevronRight" size={10} />}>
       {breadcrumbLabels.map((label, index) => {
         const isLast = index === breadcrumbLabels.length - 1;
 
@@ -39,7 +39,7 @@ const DynamicBreadcrumbs: React.FC = () => {
         const href = getHrefByIndex(index, breadcrumbLabels, breadcrumbMap);
 
         return isLast ? (
-          <Typography key={href} color="success.main" fontWeight={500} fontSize={14}>
+          <Typography key={href} color="#00886F" fontWeight={600} fontSize={14}>
             {label}
           </Typography>
         ) : (

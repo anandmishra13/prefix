@@ -29,7 +29,8 @@ const iconMap = {
   edit: 'assets/icons/edit.svg',
   ellipse: 'assets/icons/ellipse.svg',
   logo: 'assets/icons/logo.svg',
-  fileType: 'assets/icons/file-type.svg'
+  fileType: 'assets/icons/file-type.svg',
+  chevronRight: 'assets/icons/chevron-right.svg'
 } as const;
 
 export type IconName = keyof typeof iconMap;
