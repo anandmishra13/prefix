@@ -22,7 +22,10 @@ const SubNav: React.FC<SubNavProps> = ({ rightSection }) => {
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        padding: 2,
+        width: "79%",
+        px: 2,
+        position: "fixed",
+        zIndex: "9999",
       }}
     >
       {/* Left Section: Breadcrumbs */}
