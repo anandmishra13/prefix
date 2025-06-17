@@ -26,7 +26,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
         const res = await fetch("https://jsonplaceholder.typicode.com/users");
         const data = await res.json();
 
-        const apiOptions: Option[] = data.map((user: any) => ({
+        const apiOptions: Option[] = data.map((user: {id: number, name: string}) => ({
           value: user.id.toString(),
           label: user.name,
         }));

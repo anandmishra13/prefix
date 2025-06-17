@@ -135,7 +135,7 @@ const applyFiltersForCount = (query: CountQueryType, reqFilters: ListLookupEntri
 };
 
 const applyDirectFilters = (reqFilters: ListLookupEntriesRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     for (const filter of DIRECT_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
@@ -148,7 +148,7 @@ const applyDirectFilters = (reqFilters: ListLookupEntriesRequest['filters']): Ar
 }
 
 const applyIndirectIlikeFilters = (reqFilters: ListLookupEntriesRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     for (const filter of INDIRECT_ILIKE_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
@@ -161,7 +161,7 @@ const applyIndirectIlikeFilters = (reqFilters: ListLookupEntriesRequest['filters
 }
 
 const applyIndirectFilters = (reqFilters: ListLookupEntriesRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     if(OTHER_INDIRECT_FILTERS.includes(lookupVersionsColNames.uploadedByUserId) && lookupVersionsColNames.uploadedByUserId in reqFilters && reqFilters.uploadedByUserId !== undefined) {
         newFilters.push(eq(lookupVersionsColumnns.uploadedByUserId, reqFilters.uploadedByUserId));
@@ -231,7 +231,7 @@ const getData = async (query: QueryType) => {
 };
 
 const getPaginationData = async (req: ListLookupEntriesRequest) => {
-  let paginationData = {
+  const paginationData = {
     page: req.page,
     pageLimit: req.pageLimit,
     totalCount: 0,
