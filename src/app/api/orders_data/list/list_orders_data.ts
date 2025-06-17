@@ -97,8 +97,8 @@ const getData = async (queryString: string): Promise<object> => {
 }
 
 const normalizeResDataAndAddSubVersions = async (data: TactonJSONData) => {
-  let result = { list: data?.list?.resource || []};
-  let itemNumbers: Array<string> = [];
+  const result = { list: data?.list?.resource || []};
+  const itemNumbers: Array<string> = [];
 
   result.list.forEach((item) => {
     item.attributes = normalizeAttributes(item.attributes?.attribute as Attr[] || []) as NormalizeAttributesType;
@@ -155,7 +155,7 @@ const getOrderHistoriesParsedParams = (itemNumbers: Array<string>): ListOrderHis
 }
 
 const mapItemNumbers = (list: Array<OrderHistoryItem>) => {
-  let mp: Record<string, string> = {};
+  const mp: Record<string, string> = {};
 
   list.forEach((historyItem) => {
     mp[historyItem.itemNumber] = historyItem.submissionVersion;

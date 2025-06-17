@@ -51,7 +51,7 @@ const getQuery = (req: ListOrderHistoriesRequest) => {
   return query;
 };
 
-const getCountQuery = (req: ListOrderHistoriesRequest) => {
+const getCountQuery = () => {
   let query = db.select({ count: count() }).from(orderHistories).$dynamic();
 
   query = query.leftJoin(users, eq(users.id, orderHistories.createdByUserId));
@@ -128,7 +128,7 @@ const applyFiltersForCount = (query: CountQueryType, reqFilters: ListOrderHistor
 };
 
 const applyDirectFilters = (reqFilters: ListOrderHistoriesRequest['filters']): Array<SQL> => {
-  let newFilters: Array<SQL> = [];
+  const newFilters: Array<SQL> = [];
 
   for (const filter of DIRECT_FILTERS) {
     if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
@@ -141,7 +141,7 @@ const applyDirectFilters = (reqFilters: ListOrderHistoriesRequest['filters']): A
 }
 
 const applyIndirectIlikeFilters = (reqFilters: ListOrderHistoriesRequest['filters']): Array<SQL> => {
-  let newFilters: Array<SQL> = [];
+  const newFilters: Array<SQL> = [];
 
   for (const filter of INDIRECT_ILIKE_FILTERS) {
     if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
@@ -154,7 +154,7 @@ const applyIndirectIlikeFilters = (reqFilters: ListOrderHistoriesRequest['filter
 }
 
 const applyIndirectFilters = (reqFilters: ListOrderHistoriesRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     if (GLOBAL_SEARCH in reqFilters && OTHER_INDIRECT_FILTERS.includes(GLOBAL_SEARCH) && reqFilters.globalSearch !== undefined) {
       const searchString = `%${reqFilters.globalSearch}%`
@@ -201,14 +201,14 @@ const getData = async (query: QueryType) => {
 };
 
 const getPaginationData = async (req: ListOrderHistoriesRequest) => {
-  let paginationData = {
+  const paginationData = {
     page: req.page,
     pageLimit: req.pageLimit,
     totalCount: 0,
     totalPages: 0
   }
 
-  const res = await applyFiltersForCount(getCountQuery(req), req.filters);
+  const res = await applyFiltersForCount(getCountQuery(), req.filters);
 
   paginationData.totalCount = (res[0]?.count ?? 0) as number;
   paginationData.totalPages = Math.ceil(paginationData.totalCount / req.pageLimit);
