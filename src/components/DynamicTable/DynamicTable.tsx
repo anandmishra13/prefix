@@ -63,7 +63,13 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
               {data.map((row, index) => (
                 <TableRow key={index} hover sx={tableRowHoverStyle}>
                   {columns.map((col) => (
-                    <TableCell key={col.id} sx={tableCellStyle}>
+                    <TableCell
+                      key={col.id}
+                      sx={{
+                        ...tableCellStyle,
+                        textAlign: col.align ? "center" : "left", // default to left if not specified
+                      }}
+                    >
                       {col.render
                         ? col.render(row[col.id], row)
                         : String(row[col.id] ?? "-")}

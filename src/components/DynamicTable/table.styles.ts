@@ -18,13 +18,23 @@ export const tableHeaderStyle: SxProps<Theme> = {
 };
 
 export const tableCellStyle: SxProps<Theme> = {
-  padding: "6px 12px", // Reduced padding
-  fontSize: "14px",
-  fontWeight: 500,
-  color: "#000000",
-  borderBottom: "1px solid #EAECF0",
+  px: 2,
+  fontSize: "0.85rem",
+  verticalAlign: "middle",
+  width: 200,
   whiteSpace: "nowrap",
-  lineHeight: 1,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+};
+
+export const subTableCellStyle: SxProps<Theme> = {
+  px: 2,
+  fontSize: "0.85rem",
+  verticalAlign: "middle",
+  width: 200,
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
 };
 
 export const actionCellStyle: SxProps<Theme> = {
@@ -32,6 +42,8 @@ export const actionCellStyle: SxProps<Theme> = {
   textAlign: "center",
   borderBottom: "1px solid #EAECF0",
   lineHeight: 1,
+  display: "flex",
+  justifyContent: "center",
 };
 
 export const tableRowHoverStyle: SxProps<Theme> = {
