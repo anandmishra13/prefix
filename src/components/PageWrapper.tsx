@@ -14,10 +14,10 @@ export default function PageContentWrapper({
     <Box
       component="main"
       sx={{
-        mt: "3.5rem",
+        mt: "3rem",
         mb: "1rem",
         overflow: "auto",
-        p: 2,
+        p: 1,
         position: "relative",
       }}
     >

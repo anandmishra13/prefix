@@ -1,21 +1,52 @@
 import { SxProps, Theme } from "@mui/material";
 
+export const tablePaperStyle: SxProps<Theme> = {
+  border: "1px solid #e4e7ec",
+  borderRadius: "0.5rem",
+  boxShadow: "none",
+  backgroundColor: "#fff",
+};
+
 export const tableHeaderStyle: SxProps<Theme> = {
-  padding: "12px",
-  px: 2,
-  fontWeight: 600,
-  backgroundColor: "#f5f5f5",
+  padding: "12px 16px",
+  fontWeight: 500,
+  fontSize: "14px",
+  color: "#2B2F37", // darker text for header
+  backgroundColor: "#F9FAFB",
+  borderBottom: "1px solid #EAECF0",
+  whiteSpace: "nowrap",
 };
 
 export const tableCellStyle: SxProps<Theme> = {
-  padding: "9px",
-  px: 2,
-  fontSize: "0.85rem",
-  verticalAlign: "middle",
+  padding: "6px 12px", // Reduced padding
+  fontSize: "14px",
+  fontWeight: 500,
+  color: "#000000",
+  borderBottom: "1px solid #EAECF0",
+  whiteSpace: "nowrap",
+  lineHeight: 1,
 };
 
 export const actionCellStyle: SxProps<Theme> = {
-  padding: "5px",
-  display: "flex",
-  justifyContent: "center",
+  padding: "6px 12px", // Reduced from 12px
+  textAlign: "center",
+  borderBottom: "1px solid #EAECF0",
+  lineHeight: 1,
+};
+
+export const tableRowHoverStyle: SxProps<Theme> = {
+   "&:hover td": {
+    backgroundColor: "#F9FAFB" ,
+    cursor: "pointer",
+  },
+};
+
+export const paperStyle: SxProps<Theme> = {
+  border: "1px solid #EAECF0",
+  overflow: "hidden",
+  backgroundColor: "#FFFFFF",
+};
+
+export const tableContainerStyle: SxProps<Theme> = {
+  maxHeight: "calc(100vh - 10rem)",
 };

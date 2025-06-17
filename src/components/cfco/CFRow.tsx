@@ -16,13 +16,12 @@ import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
 import { CFData } from "@/interfaces/cfco";
 import { tableCellStyle } from "../DynamicTable/table.styles";
 
-export default function CFRow({
-  row,
-  forceOpen,
-}: {
+interface CFRowProps {
   row: CFData;
   forceOpen?: boolean;
-}) {
+}
+
+export default function CFRow({ row, forceOpen }: CFRowProps) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -33,9 +32,14 @@ export default function CFRow({
 
   return (
     <>
-      <TableRow hover>
+      <TableRow hover className="cfco-row">
         <TableCell sx={tableCellStyle}>
-          <IconButton size="small" onClick={() => setOpen(!open)}>
+          <IconButton
+            size="small"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-label="expand row"
+            aria-expanded={open}
+          >
             {open ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
           </IconButton>
         </TableCell>
@@ -46,11 +50,13 @@ export default function CFRow({
         <TableCell sx={tableCellStyle}>{row.comment}</TableCell>
       </TableRow>
 
-      <TableRow>
+      <TableRow className="cfco-row-collapse">
         <TableCell colSpan={6} sx={{ padding: 0 }}>
           <Collapse in={open} timeout="auto" unmountOnExit>
-            <Box sx={{ margin: 1 }}>
-              <Typography variant="subtitle2">CO Mappings</Typography>
+            <Box className="cfco-collapse-box">
+              <Typography variant="subtitle2" className="cfco-collapse-title">
+                CO Mappings
+              </Typography>
               <Table size="small">
                 <TableHead>
                   <TableRow>
@@ -60,11 +66,11 @@ export default function CFRow({
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {row.children.map((co) => (
-                    <TableRow key={co.id}>
-                      <TableCell>{co.id}</TableCell>
-                      <TableCell>{co.description}</TableCell>
-                      <TableCell>{co.comment}</TableCell>
+                  {row.children.map((child) => (
+                    <TableRow key={child.id}>
+                      <TableCell>{child.id}</TableCell>
+                      <TableCell>{child.description}</TableCell>
+                      <TableCell>{child.comment}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

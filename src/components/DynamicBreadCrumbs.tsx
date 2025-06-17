@@ -5,6 +5,7 @@ import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { Breadcrumbs, Link as MUILink, Typography, Box } from "@mui/material";
 import Image from "next/image";
+import Icon from '@/components/IconConfig';
 import { getBreadcrumbLabels, getHrefByIndex } from "@/utils/app/breadcrumbs";
 import { breadcrumbMap } from "@/app/lib/breadcrumbs/map";
 
@@ -13,7 +14,7 @@ const DynamicBreadcrumbs: React.FC = () => {
   const breadcrumbLabels = getBreadcrumbLabels(pathname, breadcrumbMap);
 
   return (
-    <Breadcrumbs aria-label="breadcrumb" separator=">">
+    <Breadcrumbs aria-label="breadcrumb" separator={<Icon name="chevronRight" size={10} />}>
       {breadcrumbLabels.map((label, index) => {
         const isLast = index === breadcrumbLabels.length - 1;
 
@@ -28,13 +29,8 @@ const DynamicBreadcrumbs: React.FC = () => {
               aria-label="Home"
             >
               <Box display="flex" alignItems="center">
-                <Image
-                  src="/icons/breadcrumb.svg"
-                  alt="Home"
-                  width={20}
-                  height={20}
-                  style={{ marginRight: 4 }}
-                />
+               
+               <Icon name="breadcrumb" size={20} />
               </Box>
             </MUILink>
           );
@@ -43,7 +39,7 @@ const DynamicBreadcrumbs: React.FC = () => {
         const href = getHrefByIndex(index, breadcrumbLabels, breadcrumbMap);
 
         return isLast ? (
-          <Typography key={href} color="success.main" fontWeight={500}>
+          <Typography key={href} color="#00886F" fontWeight={600} fontSize={14}>
             {label}
           </Typography>
         ) : (
