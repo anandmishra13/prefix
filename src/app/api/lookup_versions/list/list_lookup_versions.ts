@@ -13,7 +13,6 @@ import { lookupVersionsColNames } from '@/constants/api/constants/column_names';
 
 const DIRECT_FILTERS = [lookupVersionsColNames.id, lookupVersionsColNames.versionName, lookupVersionsColNames.uploadedByUserId, lookupVersionsColNames.productTypeId];
 const INDIRECT_ILIKE_FILTERS = [PRODUCT_TYPE_NAME, lookupVersionsColNames.remarks, lookupVersionsColNames.fileName];
-const INDIRECT_FILTERS = []
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
@@ -51,7 +50,7 @@ const getQuery = (req: ListLookupVersionsRequest) => {
   return query;
 };
 
-const getCountQuery = (req: ListLookupVersionsRequest) => {
+const getCountQuery = () => {
   let query = db.select({ count: count() }).from(lookupVersions).$dynamic();
   query = query.innerJoin(productTypes, eq(lookupVersions.productTypeId, productTypes.id));
 
@@ -103,15 +102,15 @@ const getSelectFields = (req: ListLookupVersionsRequest) => {
 };
 
 const applyFiltersForData = (query: QueryType, reqFilters: ListLookupVersionsRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters)));
 };
 
 const applyFiltersForCount = (query: CountQueryType, reqFilters: ListLookupVersionsRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters)));
 };
 
 const applyDirectFilters = (reqFilters: ListLookupVersionsRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     for (const filter of DIRECT_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
@@ -124,7 +123,7 @@ const applyDirectFilters = (reqFilters: ListLookupVersionsRequest['filters']): A
 }
 
 const applyIndirectIlikeFilters = (reqFilters: ListLookupVersionsRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
+    const newFilters: Array<SQL> = [];
 
     for (const filter of INDIRECT_ILIKE_FILTERS) {
         if (filter in reqFilters && reqFilters[filter as keyof typeof reqFilters] !== undefined) {
@@ -132,12 +131,6 @@ const applyIndirectIlikeFilters = (reqFilters: ListLookupVersionsRequest['filter
             newFilters.push(ilike(column, `%${reqFilters[filter as keyof typeof reqFilters]}%`));
         }
     }
-
-    return newFilters;
-}
-
-const applyIndirectFilters = (reqFilters: ListLookupVersionsRequest['filters']): Array<SQL> => {
-    let newFilters: Array<SQL> = [];
 
     return newFilters;
 }
@@ -163,14 +156,14 @@ const getData = async (query: QueryType) => {
 };
 
 const getPaginationData = async (req: ListLookupVersionsRequest) => {
-  let paginationData = {
+  const paginationData = {
     page: req.page,
     pageLimit: req.pageLimit,
     totalCount: 0,
     totalPages: 0
   }
 
-  const res = await applyFiltersForCount(getCountQuery(req), req.filters);
+  const res = await applyFiltersForCount(getCountQuery(), req.filters);
 
   paginationData.totalCount = (res[0]?.count ?? 0) as number;
   paginationData.totalPages = Math.ceil(paginationData.totalCount / req.pageLimit);

@@ -51,7 +51,6 @@ const getQuery = (req: ListOrderHistoriesRequest) => {
   return query;
 };
 
-// use (req: ListOrderHistoriesRequest) as paramter if required
 const getCountQuery = () => {
   let query = db.select({ count: count() }).from(orderHistories).$dynamic();
 

@@ -12,7 +12,6 @@ import { usersColNames } from '@/constants/api/constants/column_names';
 
 const DIRECT_FILTERS = [usersColNames.id, usersColNames.azureUserId, usersColNames.isActive];
 const INDIRECT_ILIKE_FILTERS = [usersColNames.name];
-// const INDIRECT_FILTERS = []
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
@@ -38,8 +37,7 @@ const getQuery = (req: ListUsersRequest) => {
    return db.select(getSelectFields(req)).from(users).$dynamic();
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const getCountQuery = (req: ListUsersRequest) => {
+const getCountQuery = () => {
     return db.select({ count: count() }).from(users).$dynamic();
 };
 
@@ -60,11 +58,11 @@ const getSelectFields = (req: ListUsersRequest) => {
 };
 
 const applyFiltersForData = (query: QueryType, reqFilters: ListUsersRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters)));
 };
 
 const applyFiltersForCount = (query: CountQueryType, reqFilters: ListUsersRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters)));
 };
 
 const applyDirectFilters = (reqFilters: ListUsersRequest['filters']): Array<SQL> => {
@@ -93,13 +91,6 @@ const applyIndirectIlikeFilters = (reqFilters: ListUsersRequest['filters']): Arr
     return newFilters;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const applyIndirectFilters = (reqFilters: ListUsersRequest['filters']): Array<SQL> => {
-    const newFilters: Array<SQL> = [];
-
-    return newFilters;
-}
-
 const applyPagination = (req: ListUsersRequest, query: QueryType) => {
     if (req.maxPageLimit) return query;
     
@@ -124,7 +115,7 @@ const getPaginationData = async (req: ListUsersRequest) => {
     totalPages: 0
   }
 
-  const res = await applyFiltersForCount(getCountQuery(req), req.filters);
+  const res = await applyFiltersForCount(getCountQuery(), req.filters);
 
   paginationData.totalCount = (res[0]?.count ?? 0) as number;
   paginationData.totalPages = Math.ceil(paginationData.totalCount / req.pageLimit);

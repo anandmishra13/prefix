@@ -82,11 +82,11 @@ const getSelectFields = (req: ListProductTypesRequest) => {
 };
 
 const applyFiltersForData = (query: QueryType, reqFilters: ListProductTypesRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters)));
 };
 
 const applyFiltersForCount = (query: CountQueryType, reqFilters: ListProductTypesRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters(reqFilters)));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters)));
 };
 
 const applyDirectFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
@@ -111,13 +111,6 @@ const applyIndirectIlikeFilters = (reqFilters: ListProductTypesRequest['filters'
             newFilters.push(ilike(column, `%${reqFilters[filter as keyof typeof reqFilters]}%`));
         }
     }
-
-    return newFilters;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const applyIndirectFilters = (reqFilters: ListProductTypesRequest['filters']): Array<SQL> => {
-    const newFilters: Array<SQL> = [];
 
     return newFilters;
 }
