@@ -41,7 +41,7 @@ const OTHER_INDIRECT_FILTERS = [
   lookupVersionsColNames.uploadedByUserId,
   lookupVersionsColNames.productTypeId,
 ];
-const x = [];
+const xa = [];
 
 const parentLookupEntries = aliasedTable(lookupEntries, "parentLookupEntries");
 const childLookupEntries = aliasedTable(lookupEntries, "childLookupEntries");
