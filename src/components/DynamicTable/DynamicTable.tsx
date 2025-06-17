@@ -44,7 +44,11 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
     <Box className="dynamic-table-wrapper" sx={{ width: "100%", overflowX: "auto" }}>
       <Paper elevation={0} sx={paperStyle}>
         <TableContainer sx={tableContainerStyle}>
-          <Table stickyHeader sx={{ minWidth: 800, width: "100%" }}>
+          <Table
+            stickyHeader
+            sx={{ minWidth: 800, width: "100%", tableLayout: "fixed" }}  
+          >
+
             <TableHead>
               <TableRow>
                 {columns.map((col) => (
@@ -64,24 +68,18 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
               {data.map((row, index) => (
                 <TableRow key={index} hover sx={tableRowHoverStyle}>
                   {columns.map((col) => (
-                    <TableCell
-                      key={col.id}
-                      sx={{
-                        ...tableCellStyle,
-                        textAlign: col.align ? "center" : "left", // default to left if not specified
-                      }}
-                    >
-                      {col.render
-                        ? col.render(row[col.id], row)
-                        : String(row[col.id] ?? "-")}
+                    <TableCell key={col.id} sx={tableCellStyle}>
+                      {col.render ? col.render(row[col.id], row) : String(row[col.id] ?? "-")}
                     </TableCell>
                   ))}
                   {showEditAction && onEdit && (
-                    <TableCell sx={{ ...actionCellStyle, width: "100px" }}>
+                    <TableCell sx={actionCellStyle}>
+                    <Box display="flex" justifyContent="center" alignItems="center">
                       <IconButton onClick={() => onEdit(String(row.id))}>
                         <Icon name="edit" size={16} />
                       </IconButton>
-                    </TableCell>
+                    </Box>
+                  </TableCell>
                   )}
                 </TableRow>
               ))}

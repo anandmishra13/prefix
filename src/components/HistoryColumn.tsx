@@ -51,7 +51,7 @@ export const historyColumns: ColumnDefinition[] = [
       <Box
         display="flex"
         alignItems="center"
-        justifyContent="center"
+        justifyContent="left"
         gap={1}
         height="100%"
       >
