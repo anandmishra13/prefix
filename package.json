@@ -12,7 +12,8 @@
     "type-check": "tsc --noEmit",
     "format-check": "prettier --check .",
     "migrate:generate": "drizzle-kit generate --config ./drizzle.config.ts",
-    "migrate:push": "drizzle-kit push --config ./drizzle.config.ts"
+    "migrate:push": "drizzle-kit push --config ./drizzle.config.ts",
+    "format-code": "prettier --write ."
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [

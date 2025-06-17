@@ -6,12 +6,17 @@ interface RequestOptions {
   authRequired?: boolean;
 }
 
-export async function tactonApiRequest(method: string, url: string, options: RequestOptions = {}){
-  const {body = null, headers = {}, authRequired = true } = options;  
+export async function tactonApiRequest(
+  method: string,
+  url: string,
+  options: RequestOptions = {},
+) {
+  const { body = null, headers = {}, authRequired = true } = options;
 
   const fetchHeaders: Record<string, string> = { ...headers };
 
-  if (authRequired) fetchHeaders['Authorization'] = `Bearer ${await getTactonAccessToken()}`;
+  if (authRequired)
+    fetchHeaders["Authorization"] = `Bearer ${await getTactonAccessToken()}`;
 
   const fetchOptions: RequestInit = {
     method,
@@ -29,7 +34,7 @@ export async function tactonApiRequest(method: string, url: string, options: Req
 
     return response;
   } catch (error) {
-    console.error('Tacton API Request Error:', error);
+    console.error("Tacton API Request Error:", error);
     throw error;
   }
 }

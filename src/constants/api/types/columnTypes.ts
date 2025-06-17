@@ -1,9 +1,9 @@
 import {
-    usersColumnns,
-    productTypesColumnns,
-    lookupVersionsColumnns,
-    lookupEntriesColumnns,
-    orderHistoriesColumnns
+  usersColumnns,
+  productTypesColumnns,
+  lookupVersionsColumnns,
+  lookupEntriesColumnns,
+  orderHistoriesColumnns,
 } from "@/db/columns";
 
 export type usersColumnsType = typeof usersColumnns;
