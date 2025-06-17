@@ -19,6 +19,11 @@
     border: 1px solid #D0D5DD !important;
   }
 }
+.dynamic-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
 
 .MuiSelect-select.custom-select-text {
   display: flex;

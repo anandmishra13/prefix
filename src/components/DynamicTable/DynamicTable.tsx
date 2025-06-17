@@ -35,17 +35,16 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
   showEditAction = true,
 }) => {
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
-
   const handleNext = () => {
     const maxPage = Math.ceil(totalItems / rowsPerPage) - 1;
     onPageChange(Math.min(page + 1, maxPage));
   };
 
   return (
-    <Box className="dynamic-table-wrapper">
+    <Box className="dynamic-table-wrapper" sx={{ width: "100%", overflowX: "auto" }}>
       <Paper elevation={0} sx={paperStyle}>
         <TableContainer sx={tableContainerStyle}>
-          <Table stickyHeader>
+          <Table stickyHeader sx={{ minWidth: 800, width: "100%" }}>
             <TableHead>
               <TableRow>
                 {columns.map((col) => (
@@ -54,7 +53,9 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                   </TableCell>
                 ))}
                 {showEditAction && (
-                  <TableCell sx={tableHeaderStyle}>Actions</TableCell>
+                  <TableCell sx={{ ...tableHeaderStyle, width: "100px", textAlign: "center" }}>
+                    Actions
+                  </TableCell>
                 )}
               </TableRow>
             </TableHead>
@@ -64,13 +65,11 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                 <TableRow key={index} hover sx={tableRowHoverStyle}>
                   {columns.map((col) => (
                     <TableCell key={col.id} sx={tableCellStyle}>
-                      {col.render
-                        ? col.render(row[col.id], row)
-                        : String(row[col.id] ?? "-")}
+                      {col.render ? col.render(row[col.id], row) : String(row[col.id] ?? "-")}
                     </TableCell>
                   ))}
                   {showEditAction && onEdit && (
-                    <TableCell sx={actionCellStyle}>
+                    <TableCell sx={{ ...actionCellStyle, width: "100px" }}>
                       <IconButton onClick={() => onEdit(String(row.id))}>
                         <Icon name="edit" size={16} />
                       </IconButton>
