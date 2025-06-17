@@ -10,6 +10,7 @@ const UploadStep = ({
   onBoxClick,
   onFileChange,
   onRemoveFile
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
 }: any) => (
   <>
     <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>

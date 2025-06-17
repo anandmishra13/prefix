@@ -1,6 +1,7 @@
 import { Box, Typography, IconButton } from "@mui/material";
 import Icon from "../IconConfig";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const FilePreview = ({ selectedFile, fileURL, uploadProgress, onRemoveFile }: any) => {
   const formatFileSize = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
 
