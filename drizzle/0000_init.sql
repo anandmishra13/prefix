@@ -34,6 +34,8 @@ CREATE TABLE "order_histories" (
 	"decoded_order_data" jsonb NOT NULL,
 	"pax_major" varchar(255) NOT NULL,
 	"pax_minor" varchar(255) NOT NULL,
+	"pipeline_status" varchar(255) NOT NULL,
+	"pipeline_status_url" varchar(1000) NOT NULL,
 	"product_no" integer,
 	"unit_id" integer,
 	"data_server_area" varchar(255),
@@ -71,5 +73,6 @@ ALTER TABLE "order_histories" ADD CONSTRAINT "order_histories_product_type_id_pr
 ALTER TABLE "order_histories" ADD CONSTRAINT "order_histories_lookup_version_id_lookup_versions_id_fk" FOREIGN KEY ("lookup_version_id") REFERENCES "public"."lookup_versions"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "order_histories" ADD CONSTRAINT "order_histories_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "product_types" ADD CONSTRAINT "product_types_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "lookup_entries_lookup_version_id_identifier_unique" ON "lookup_entries" USING btree ("lookup_version_id","identifier");--> statement-breakpoint
 CREATE UNIQUE INDEX "lookup_versions_product_type_id_version_name_unique" ON "lookup_versions" USING btree ("product_type_id","version_name");--> statement-breakpoint
 CREATE UNIQUE INDEX "order_histories_item_number_submission_version_unique" ON "order_histories" USING btree ("item_number","item_number_version","submission_version");

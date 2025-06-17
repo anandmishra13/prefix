@@ -12,12 +12,17 @@ import {
   TableBody,
   IconButton,
 } from "@mui/material";
+import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
+
 import { CFData, HeadCell } from "@/interfaces/cfco";
 import { sortBy } from "@/utils/app/table/sorting";
 import cfco from "@/dummy_data/cfco.json";
 import CFRow from "./cfco/CFRow";
-import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
-import { tableHeaderStyle } from "./DynamicTable/table.styles";
+import {
+  tableHeaderStyle,
+  tablePaperStyle,
+  tableContainerStyle,
+} from "./DynamicTable/table.styles";
 
 const headCells: HeadCell[] = [
   { id: "type", label: "Type" },
@@ -27,34 +32,31 @@ const headCells: HeadCell[] = [
   { id: "comment", label: "Comment" },
 ];
 
-export default function CFCOExpandableTable() {
+const CFCOExpandableTable = () => {
   const [orderBy, setOrderBy] = useState<keyof CFData>("id");
   const [order, setOrder] = useState<"asc" | "desc">("asc");
-  const [allExpanded, setAllExpanded] = useState<boolean>(false);
+  const [allExpanded, setAllExpanded] = useState(false);
 
   const handleSort = (property: keyof CFData) => {
     setOrder((prev) =>
-      orderBy === property && prev === "asc" ? "desc" : "asc",
+      orderBy === property && prev === "asc" ? "desc" : "asc"
     );
     setOrderBy(property);
   };
 
   const sortedData = useMemo(
     () => sortBy(cfco, orderBy, order),
-    [orderBy, order],
+    [orderBy, order]
   );
 
   return (
-    <Paper elevation={3}>
-      <TableContainer sx={{ height: "calc(100vh - 9.5rem)" }}>
+    <Paper elevation={0} sx={tablePaperStyle}>
+      <TableContainer sx={tableContainerStyle}>
         <Table stickyHeader>
           <TableHead>
             <TableRow>
-              <TableCell key={"expand"} sx={tableHeaderStyle}>
-                <IconButton
-                  size="small"
-                  onClick={() => setAllExpanded((prev) => !prev)}
-                >
+              <TableCell sx={tableHeaderStyle}>
+                <IconButton size="small" onClick={() => setAllExpanded((prev) => !prev)}>
                   {allExpanded ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                 </IconButton>
               </TableCell>
@@ -80,4 +82,6 @@ export default function CFCOExpandableTable() {
       </TableContainer>
     </Paper>
   );
-}
+};
+
+export default CFCOExpandableTable;

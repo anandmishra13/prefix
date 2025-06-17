@@ -57,17 +57,12 @@ export const lookupVersions = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => {
-    return {
-      uniqueProductVersion: uniqueIndex(
-        "lookup_versions_product_type_id_version_name_unique",
-      ).on(table.productTypeId, table.versionName),
-      onlyOneActiveVersionPerProduct: {
-        name: "lookup_versions_one_active_per_product",
-        sql: `UNIQUE (product_type_id) WHERE is_active IS TRUE`,
-      },
-    };
-  },
+  (table) => [
+       uniqueIndex("lookup_versions_product_type_id_version_name_unique").on(
+        table.productTypeId,
+        table.versionName
+      )
+  ]
 );
 
 export const lookupEntries = pgTable("lookup_entries", {
@@ -84,7 +79,14 @@ export const lookupEntries = pgTable("lookup_entries", {
   comment2: text("comment_2"),
   extraInfo: jsonb("extra_info"),
   isDisabled: boolean("is_disabled").notNull().default(false),
-});
+},
+(table) => [
+       uniqueIndex("lookup_entries_lookup_version_id_identifier_unique").on(
+        table.lookupVersionId,
+        table.identifier
+      )
+  ]
+);
 
 export const orderHistories = pgTable(
   "order_histories",
@@ -105,6 +107,8 @@ export const orderHistories = pgTable(
     decodedOrderData: jsonb("decoded_order_data").notNull(),
     paxMajor: varchar("pax_major", { length: 255 }).notNull(),
     paxMinor: varchar("pax_minor", { length: 255 }).notNull(),
+    pipelineStatus: varchar("pipeline_status", {length: 255}).notNull(),
+    pipelineStatusUrl: varchar("pipeline_status_url", {length: 1000}).notNull(),
     productNo: integer("product_no"),
     unitId: integer("unit_id"),
     dataServerArea: varchar("data_server_area", { length: 255 }),
@@ -119,11 +123,11 @@ export const orderHistories = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => {
-    return {
-      uniqueItemSubmission: uniqueIndex(
-        "order_histories_item_number_submission_version_unique",
-      ).on(table.itemNumber, table.itemNumberVersion, table.submissionVersion),
-    };
-  },
+  (table) => [
+    uniqueIndex("order_histories_item_number_submission_version_unique").on(
+      table.itemNumber,
+      table.itemNumberVersion,
+      table.submissionVersion
+    ),
+  ]
 );

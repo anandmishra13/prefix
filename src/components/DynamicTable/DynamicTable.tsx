@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import {
   Box,
   IconButton,
@@ -19,7 +18,11 @@ import {
   tableCellStyle,
   tableHeaderStyle,
   actionCellStyle,
+  tableContainerStyle,
+  tableRowHoverStyle,
+  paperStyle,
 } from "./table.styles";
+import Icon from "../IconConfig";
 
 const DynamicTable: React.FC<DynamicTableProps> = ({
   columns,
@@ -32,15 +35,16 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
   showEditAction = true,
 }) => {
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
+
   const handleNext = () => {
     const maxPage = Math.ceil(totalItems / rowsPerPage) - 1;
     onPageChange(Math.min(page + 1, maxPage));
   };
 
   return (
-    <Box>
-      <Paper elevation={3}>
-        <TableContainer sx={{ maxHeight: "calc(100vh - 13rem)" }}>
+    <Box className="dynamic-table-wrapper">
+      <Paper elevation={0} sx={paperStyle}>
+        <TableContainer sx={tableContainerStyle}>
           <Table stickyHeader>
             <TableHead>
               <TableRow>
@@ -57,7 +61,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
 
             <TableBody>
               {data.map((row, index) => (
-                <TableRow key={index} hover>
+                <TableRow key={index} hover sx={tableRowHoverStyle}>
                   {columns.map((col) => (
                     <TableCell
                       key={col.id}
@@ -74,12 +78,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                   {showEditAction && onEdit && (
                     <TableCell sx={actionCellStyle}>
                       <IconButton onClick={() => onEdit(String(row.id))}>
-                        <Image
-                          src="/icons/edit.svg"
-                          alt="edit"
-                          width={16}
-                          height={16}
-                        />
+                        <Icon name="edit" size={16} />
                       </IconButton>
                     </TableCell>
                   )}

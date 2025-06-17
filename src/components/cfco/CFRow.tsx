@@ -9,13 +9,12 @@ import {
   tableCellStyle,
 } from "../DynamicTable/table.styles";
 
-export default function CFRow({
-  row,
-  forceOpen,
-}: {
+interface CFRowProps {
   row: CFData;
   forceOpen?: boolean;
-}) {
+}
+
+export default function CFRow({ row, forceOpen }: CFRowProps) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {

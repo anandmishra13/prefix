@@ -60,7 +60,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               flexGrow: 1,
               p: 0,
               paddingTop: "1rem",
-              overflowY: "auto", // vertical scroll inside main content
               height: "100%",
             }}
           >

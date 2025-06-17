@@ -6,7 +6,7 @@ import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import { deepOrange } from "@mui/material/colors";
 import { KeyboardArrowDown } from "@mui/icons-material";
-import Image from "next/image";
+import Icon from "./IconConfig";
 
 export default function TopNavbar() {
   return (
@@ -31,33 +31,28 @@ export default function TopNavbar() {
           >
             {/* Left Section: Logo + Title */}
             <Box sx={{ display: "flex", alignItems: "center" }}>
-              <Image
-                src="/icons/logo.svg"
-                alt="Logo"
-                height={40}
-                width={120}
-                style={{ marginRight: 16 }}
-              />
+             <Icon name="logo" height={35}
+                width={120} />
             </Box>
 
             {/* Right Section: Notification + Avatar */}
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
               {/* Notification Icon */}
-              <Box
+              {/* <Box
                 component="img"
                 src="/icons/notification.svg"
                 alt="Notifications"
                 sx={{ height: 32 }}
-              />
+              /> */}
 
               {/* Vertical Divider */}
-              <Box
+              {/* <Box
                 sx={{
                   height: 32,
                   width: "1px",
                   backgroundColor: "grey",
                 }}
-              />
+              /> */}
 
               {/* Avatar + Down Arrow */}
               <Avatar sx={{ bgcolor: deepOrange[500] }}>N</Avatar>
