@@ -19,5 +19,5 @@ export enum INSTALLED_BASE_ATTRIBUTES {
   PRODUCT_FAMILY_FROM_ORIGIN_PRODUCT = "productFamilyFromOriginProduct",
   PRODUCT_TYPE = "productType",
   SOURCE = "source",
-  VERSION = "version"
+  VERSION = "version",
 }

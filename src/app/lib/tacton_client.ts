@@ -1,4 +1,6 @@
 import { getTactonAccessToken } from "@/utils/api/get_auth_token";
+import { deleteItemFromCache } from "./in_mem_cache";
+import { TACTON_TOKEN } from "@/constants/api/constants/tacton_access_token";
 
 interface RequestOptions {
   body?: string | null;
@@ -6,12 +8,17 @@ interface RequestOptions {
   authRequired?: boolean;
 }
 
-export async function tactonApiRequest(method: string, url: string, options: RequestOptions = {}){
-  const {body = null, headers = {}, authRequired = true } = options;  
+export async function tactonApiRequest(
+  method: string,
+  url: string,
+  options: RequestOptions = {},
+) {
+  const { body = null, headers = {}, authRequired = true } = options;
 
   const fetchHeaders: Record<string, string> = { ...headers };
 
-  if (authRequired) fetchHeaders['Authorization'] = `Bearer ${await getTactonAccessToken()}`;
+  if (authRequired)
+    fetchHeaders["Authorization"] = `Bearer ${await getTactonAccessToken()}`;
 
   const fetchOptions: RequestInit = {
     method,
@@ -21,7 +28,17 @@ export async function tactonApiRequest(method: string, url: string, options: Req
   if (body) fetchOptions.body = body;
 
   try {
-    const response = await fetch(url, fetchOptions);
+    let response = await fetch(url, fetchOptions);
+    if (response.status === 403) {
+      deleteItemFromCache(TACTON_TOKEN);
+
+      fetchHeaders["Authorization"] = `Bearer ${await getTactonAccessToken()}`;
+
+      fetchOptions.headers = fetchHeaders;
+
+      response = await fetch(url, fetchOptions);
+    }
+
     if (response.status !== 200) {
       const errorText = await response.text();
       throw new Error(errorText);
@@ -29,7 +46,7 @@ export async function tactonApiRequest(method: string, url: string, options: Req
 
     return response;
   } catch (error) {
-    console.error('Tacton API Request Error:', error);
+    console.error("Tacton API Request Error:", error);
     throw error;
   }
 }

@@ -4,7 +4,8 @@ import React from "react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { Breadcrumbs, Link as MUILink, Typography, Box } from "@mui/material";
-import Icon from '@/components/IconConfig';
+// import Image from "next/image";
+import Icon from "@/components/IconConfig";
 import { getBreadcrumbLabels, getHrefByIndex } from "@/utils/app/breadcrumbs";
 import { breadcrumbMap } from "@/app/lib/breadcrumbs/map";
 
@@ -13,7 +14,10 @@ const DynamicBreadcrumbs: React.FC = () => {
   const breadcrumbLabels = getBreadcrumbLabels(pathname, breadcrumbMap);
 
   return (
-    <Breadcrumbs aria-label="breadcrumb" separator={<Icon name="chevronRight" size={10} />}>
+    <Breadcrumbs
+      aria-label="breadcrumb"
+      separator={<Icon name="chevronRight" size={10} />}
+    >
       {breadcrumbLabels.map((label, index) => {
         const isLast = index === breadcrumbLabels.length - 1;
 
@@ -28,8 +32,7 @@ const DynamicBreadcrumbs: React.FC = () => {
               aria-label="Home"
             >
               <Box display="flex" alignItems="center">
-               
-               <Icon name="breadcrumb" size={20} />
+                <Icon name="breadcrumb" size={20} />
               </Box>
             </MUILink>
           );
