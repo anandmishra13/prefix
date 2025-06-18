@@ -1,15 +1,30 @@
 import { z } from "zod";
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { LOOKUP_ENTRY_TYPES } from "@/constants/api/enums/lookup_entry_types";
-import { lookupEntriesColNames, lookupVersionsColNames } from "@/constants/api/constants/column_names";
+import {
+  lookupEntriesColNames,
+  lookupVersionsColNames,
+} from "@/constants/api/constants/column_names";
 
 const AllowedOrderBy = z.enum([ORDER_BY.ASC, ORDER_BY.DESC]);
-const AllowedSortBy = z.enum([lookupEntriesColNames.identifier, lookupVersionsColNames.createdAt]);
+const AllowedSortBy = z.enum([
+  lookupEntriesColNames.identifier,
+  lookupVersionsColNames.createdAt,
+]);
 
 const includeFieldsSchema = z.object({
-  lookupEntries: z.array(z.enum(Object.keys(lookupEntriesColNames) as [string, ...string[]])).optional().default([]),
-  availableIdentifiers: z.array(z.enum(Object.keys(lookupEntriesColNames) as [string, ...string[]])).optional().default([]),
-  lookupVersions: z.array(z.enum(Object.keys(lookupVersionsColNames) as [string, ...string[]])).optional().default([lookupVersionsColNames.id, lookupVersionsColNames.versionName])
+  lookupEntries: z
+    .array(z.enum(Object.keys(lookupEntriesColNames) as [string, ...string[]]))
+    .optional()
+    .default([]),
+  availableIdentifiers: z
+    .array(z.enum(Object.keys(lookupEntriesColNames) as [string, ...string[]]))
+    .optional()
+    .default([]),
+  lookupVersions: z
+    .array(z.enum(Object.keys(lookupVersionsColNames) as [string, ...string[]]))
+    .optional()
+    .default([lookupVersionsColNames.id, lookupVersionsColNames.versionName]),
 });
 
 const FiltersSchema = z.object({
@@ -36,4 +51,6 @@ export const ListLookupEntriesRequestSchema = z.object({
   page: z.number().int().min(1).default(1),
 });
 
-export type ListLookupEntriesRequest = z.infer<typeof ListLookupEntriesRequestSchema>;
+export type ListLookupEntriesRequest = z.infer<
+  typeof ListLookupEntriesRequestSchema
+>;

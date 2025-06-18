@@ -11,12 +11,12 @@
   align-items: center;
 
   .MuiOutlinedInput-notchedOutline {
-    border: 1px solid #D0D5DD !important;
+    border: 1px solid #d0d5dd !important;
   }
 
   &:hover .MuiOutlinedInput-notchedOutline,
   &.Mui-focused .MuiOutlinedInput-notchedOutline {
-    border: 1px solid #D0D5DD !important;
+    border: 1px solid #d0d5dd !important;
   }
 }
 
@@ -141,7 +141,7 @@
 .product-order-main {
   flex: 1;
   overflow: hidden;
-  margin:0;
+  margin: 0;
 }
 
 /* ===== CFRow Styles ===== */
@@ -186,10 +186,10 @@
 
 .dynamic-table-wrapper {
   width: 100%;
-  max-width: 100%;      
-  box-sizing: border-box; 
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
-.cfco-layout-container{
+.cfco-layout-container {
   padding-right: 18px !important;
 }

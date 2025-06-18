@@ -1,15 +1,36 @@
 import { z } from "zod";
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { PRODUCT_TYPE_NAME } from "@/constants/api/constants/indirect_filters_names";
-import { lookupVersionsColNames, productTypesColNames, usersColNames } from "@/constants/api/constants/column_names";
+import {
+  lookupVersionsColNames,
+  productTypesColNames,
+  usersColNames,
+} from "@/constants/api/constants/column_names";
 
 const AllowedOrderBy = z.enum([ORDER_BY.ASC, ORDER_BY.DESC]);
-const AllowedSortBy = z.enum([PRODUCT_TYPE_NAME, lookupVersionsColNames.versionName, lookupVersionsColNames.createdAt]);
+const AllowedSortBy = z.enum([
+  PRODUCT_TYPE_NAME,
+  lookupVersionsColNames.versionName,
+  lookupVersionsColNames.createdAt,
+]);
 
 const includeFieldsSchema = z.object({
-  lookupVersions: z.array(z.enum(Object.keys(lookupVersionsColNames) as [string, ...string[]])).optional().default([]),
-  productTypes: z.array(z.enum(Object.keys(productTypesColNames) as [string, ...string[]])).optional().default([productTypesColNames.id, productTypesColNames.name, productTypesColNames.isActive]),
-  users: z.array(z.enum(Object.keys(usersColNames) as [string, ...string[]])).optional().default([usersColNames.id, usersColNames.name]),
+  lookupVersions: z
+    .array(z.enum(Object.keys(lookupVersionsColNames) as [string, ...string[]]))
+    .optional()
+    .default([]),
+  productTypes: z
+    .array(z.enum(Object.keys(productTypesColNames) as [string, ...string[]]))
+    .optional()
+    .default([
+      productTypesColNames.id,
+      productTypesColNames.name,
+      productTypesColNames.isActive,
+    ]),
+  users: z
+    .array(z.enum(Object.keys(usersColNames) as [string, ...string[]]))
+    .optional()
+    .default([usersColNames.id, usersColNames.name]),
 });
 
 const FiltersSchema = z.object({
@@ -34,4 +55,6 @@ export const ListLookupVersionsRequestSchema = z.object({
   page: z.number().int().min(1).default(1),
 });
 
-export type ListLookupVersionsRequest = z.infer<typeof ListLookupVersionsRequestSchema>;
+export type ListLookupVersionsRequest = z.infer<
+  typeof ListLookupVersionsRequestSchema
+>;

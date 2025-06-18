@@ -1,7 +1,7 @@
 // components/historyColumns.tsx
 import { ColumnDefinition } from "@/interfaces/table";
 import Chip from "@mui/material/Chip";
-import Image from "next/image";
+// import Image from "next/image";
 import { Box } from "@mui/material";
 import Icon from "./IconConfig";
 
@@ -43,6 +43,7 @@ export const historyColumns: ColumnDefinition[] = [
   {
     id: "submissionVersion",
     label: "Submission Version",
+    align: "center",
   },
   {
     id: "actions",
@@ -55,8 +56,18 @@ export const historyColumns: ColumnDefinition[] = [
         gap={1}
         height="100%"
       >
-      <Icon name="clone" size={16} style={{ cursor: "pointer" }} onClick={() => alert("Clone " + row.orderIdVersion)} />
-      <Icon name="view" size={16} style={{ cursor: "pointer" }} onClick={() => alert("View " + row.orderIdVersion)} />
+        <Icon
+          name="clone"
+          size={16}
+          style={{ cursor: "pointer" }}
+          onClick={() => alert("Clone " + row.orderIdVersion)}
+        />
+        <Icon
+          name="view"
+          size={16}
+          style={{ cursor: "pointer" }}
+          onClick={() => alert("View " + row.orderIdVersion)}
+        />
       </Box>
     ),
   },
