@@ -31,8 +31,7 @@ export default function TopNavbar() {
           >
             {/* Left Section: Logo + Title */}
             <Box sx={{ display: "flex", alignItems: "center" }}>
-             <Icon name="logo" height={35}
-                width={120} />
+              <Icon name="logo" height={35} width={120} />
             </Box>
 
             {/* Right Section: Notification + Avatar */}

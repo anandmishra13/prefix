@@ -1,13 +1,25 @@
 import { z } from "zod";
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
-import {productTypesColNames, usersColNames} from "@/constants/api/constants/column_names";
+import {
+  productTypesColNames,
+  usersColNames,
+} from "@/constants/api/constants/column_names";
 
-const AllowedSortBy = z.enum([productTypesColNames.name, productTypesColNames.updatedAt]);
+const AllowedSortBy = z.enum([
+  productTypesColNames.name,
+  productTypesColNames.updatedAt,
+]);
 const AllowedOrderBy = z.enum([ORDER_BY.ASC, ORDER_BY.DESC]);
 
 const includeFieldsSchema = z.object({
-  productTypes: z.array(z.enum(Object.keys(productTypesColNames) as [string, ...string[]])).optional().default([]),
-  users: z.array(z.enum(Object.keys(usersColNames) as [string, ...string[]])).optional().default([usersColNames.id, usersColNames.name]),
+  productTypes: z
+    .array(z.enum(Object.keys(productTypesColNames) as [string, ...string[]]))
+    .optional()
+    .default([]),
+  users: z
+    .array(z.enum(Object.keys(usersColNames) as [string, ...string[]]))
+    .optional()
+    .default([usersColNames.id, usersColNames.name]),
 });
 
 const FiltersSchema = z.object({
@@ -17,7 +29,7 @@ const FiltersSchema = z.object({
 });
 
 export const ListProductTypesRequestSchema = z.object({
-  filters: FiltersSchema.default({isActive: true}),
+  filters: FiltersSchema.default({ isActive: true }),
   includeFields: includeFieldsSchema.strict().default({}),
   includeUserDetails: z.boolean().default(false),
   orderBy: AllowedOrderBy.default(ORDER_BY.ASC),
@@ -27,4 +39,6 @@ export const ListProductTypesRequestSchema = z.object({
   page: z.number().int().min(1).default(1),
 });
 
-export type ListProductTypesRequest = z.infer<typeof ListProductTypesRequestSchema>;
+export type ListProductTypesRequest = z.infer<
+  typeof ListProductTypesRequestSchema
+>;

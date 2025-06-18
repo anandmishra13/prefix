@@ -5,7 +5,9 @@ import { INSTALLED_BASE_ATTRIBUTES as IBA } from "@/constants/api/enums/tacton_a
 
 const AllowedOrderBy = z.enum([ORDER_BY.ASC, ORDER_BY.DESC]);
 const AllowedSortBy = z.enum([IBA.ITEM_NUMBER]);
-const AllowedExcludeFields = z.enum(INSTALLED_BASE_ATTRIBUTES_LIST as [string, ...string[]]);
+const AllowedExcludeFields = z.enum(
+  INSTALLED_BASE_ATTRIBUTES_LIST as [string, ...string[]],
+);
 
 const FiltersSchema = z.object({
   productTypeCode: z.string(),
@@ -14,14 +16,16 @@ const FiltersSchema = z.object({
 
 export const ProcessedFilterSchema = FiltersSchema.transform(
   ({ productTypeCode, ...rest }) => ({
-    originProduct:   productTypeCode,
-    ...rest
-  })
+    originProduct: productTypeCode,
+    ...rest,
+  }),
 );
 
 export const ListOrdersDataRequestSchema = z.object({
   filters: ProcessedFilterSchema,
-  excludeFields: z.array(AllowedExcludeFields).default([IBA.CONFIGURATION_STRING, IBA.CONFIGURATION_STRING_AS_JSON]),
+  excludeFields: z
+    .array(AllowedExcludeFields)
+    .default([IBA.CONFIGURATION_STRING, IBA.CONFIGURATION_STRING_AS_JSON]),
   orderBy: z.string(AllowedOrderBy).default(ORDER_BY.ASC),
   sortBy: z.string(AllowedSortBy).default(IBA.ITEM_NUMBER),
   pageLimit: z.number().int().min(1).default(10),

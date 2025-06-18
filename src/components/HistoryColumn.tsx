@@ -55,8 +55,18 @@ export const historyColumns: ColumnDefinition[] = [
         gap={1}
         height="100%"
       >
-      <Icon name="clone" size={16} style={{ cursor: "pointer" }} onClick={() => alert("Clone " + row.orderIdVersion)} />
-      <Icon name="view" size={16} style={{ cursor: "pointer" }} onClick={() => alert("View " + row.orderIdVersion)} />
+        <Icon
+          name="clone"
+          size={16}
+          style={{ cursor: "pointer" }}
+          onClick={() => alert("Clone " + row.orderIdVersion)}
+        />
+        <Icon
+          name="view"
+          size={16}
+          style={{ cursor: "pointer" }}
+          onClick={() => alert("View " + row.orderIdVersion)}
+        />
       </Box>
     ),
   },

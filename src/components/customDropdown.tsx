@@ -51,7 +51,9 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
       <Select
         value={value}
         onChange={handleChange}
-        input={<OutlinedInput notched={false} classes={{ root: "custom-select" }} />}
+        input={
+          <OutlinedInput notched={false} classes={{ root: "custom-select" }} />
+        }
         IconComponent={() => <ExpandMoreIcon className="custom-select-icon" />}
         displayEmpty
         inputProps={{

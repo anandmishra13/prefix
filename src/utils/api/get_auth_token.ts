@@ -8,13 +8,17 @@ export const getTactonAccessToken = async () => {
     let accessToken: string | null | undefined = getItemFromCache(TACTON_TOKEN);
     if(accessToken) return accessToken;
 
-    const res = await tactonApiRequest(REQUEST_METHODS.POST, `${process.env.TACTON_BASE_URL}/oauth2/token`, {
-      body: getFormData().toString(),
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
+    const res = await tactonApiRequest(
+      REQUEST_METHODS.POST,
+      `${process.env.TACTON_BASE_URL}/oauth2/token`,
+      {
+        body: getFormData().toString(),
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        authRequired: false,
       },
-      authRequired: false,
-    });
+    );
 
     const parsedJSON = await res.json();
     accessToken = parsedJSON.access_token as string;
@@ -22,17 +26,17 @@ export const getTactonAccessToken = async () => {
     setItemInCache(TACTON_TOKEN, accessToken)
 
     return accessToken;
-  }catch (error) {
+  } catch (error) {
     console.error(error);
     //todo: if tacton is down or think of different scenarios
   }
-}
+};
 
 const getFormData = () => {
   return new URLSearchParams({
-    grant_type:    process.env.TACTON_GRANT_TYPE!,
-    client_id:     process.env.TACTON_CLIENT_ID!,
+    grant_type: process.env.TACTON_GRANT_TYPE!,
+    client_id: process.env.TACTON_CLIENT_ID!,
     client_secret: process.env.TACTON_CLIENT_SECRET!,
     refresh_token: process.env.TACTON_REFRESH_TOKEN!,
   });
-}
+};

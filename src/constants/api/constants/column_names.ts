@@ -1,4 +1,10 @@
-import { productTypesColumnns, lookupEntriesColumnns, lookupVersionsColumnns, usersColumnns, orderHistoriesColumnns } from "@/db/columns";
+import {
+  productTypesColumnns,
+  lookupEntriesColumnns,
+  lookupVersionsColumnns,
+  usersColumnns,
+  orderHistoriesColumnns,
+} from "@/db/columns";
 import { createKeyMap } from "@/utils/api/create_key_map";
 
 export const productTypesColNames = createKeyMap(productTypesColumnns);
