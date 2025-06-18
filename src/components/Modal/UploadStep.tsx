@@ -1,8 +1,19 @@
+import React from "react";
 import { Box, Typography } from "@mui/material";
 import FilePreview from "./FilePreview";
 import Icon from "../IconConfig";
 
-const UploadStep = ({
+interface UploadStepProps {
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  selectedFile: File | null;
+  uploadProgress: number | null;
+  fileURL: string;
+  onBoxClick: () => void;
+  onFileChange: React.ChangeEventHandler<HTMLInputElement>;
+  onRemoveFile: () => void;
+}
+
+const UploadStep: React.FC<UploadStepProps> = ({
   fileInputRef,
   selectedFile,
   uploadProgress,
@@ -10,8 +21,7 @@ const UploadStep = ({
   onBoxClick,
   onFileChange,
   onRemoveFile,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-}: any) => (
+}) => (
   <>
     <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
       Upload the file and review the changes.
@@ -38,16 +48,14 @@ const UploadStep = ({
       }}
     >
       <Icon name="uploadCloud" size={40} />
-      <Box
-        sx={{ display: "flex", justifyContent: "center", gap: "4px", mt: 1 }}
-      >
+      <Box sx={{ display: "flex", justifyContent: "center", gap: "4px", mt: 1 }}>
         <Typography sx={{ fontWeight: 600, color: "#00886F" }}>
           Click to upload
         </Typography>
         <Typography
-          sx={{ display: "flex", alignItems: "center" }}
           variant="body2"
           color="textSecondary"
+          sx={{ display: "flex", alignItems: "center" }}
         >
           or drag and drop
         </Typography>

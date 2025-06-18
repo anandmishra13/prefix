@@ -3,8 +3,11 @@ import { Box, Typography, IconButton } from "@mui/material";
 import Icon from "../IconConfig";
 
 interface FilePreviewProps {
-  selectedFile: File;
-  fileURL: string;
+  selectedFile: {
+    name: string;
+    size: number;
+  };
+  fileURL?: string;
   uploadProgress: number | null;
   onRemoveFile: () => void;
 }
@@ -30,23 +33,12 @@ const FilePreview: React.FC<FilePreviewProps> = ({
         gap: 1,
       }}
     >
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Icon name="fileType" size={30} />
           <Box>
             <Typography
-              sx={{
-                fontWeight: 500,
-                color: "#00886F",
-                textDecoration: "underline",
-                cursor: "pointer",
-              }}
+              sx={{ fontWeight: 500, color: "#00886F", textDecoration: "underline", cursor: "pointer" }}
               onClick={() => fileURL && window.open(fileURL, "_blank")}
             >
               {selectedFile.name}
@@ -64,14 +56,7 @@ const FilePreview: React.FC<FilePreviewProps> = ({
       </Box>
 
       {uploadProgress !== null && uploadProgress < 100 && (
-        <Box
-          sx={{
-            height: 6,
-            backgroundColor: "#E0E0E0",
-            borderRadius: "4px",
-            width: "100%",
-          }}
-        >
+        <Box sx={{ height: 6, backgroundColor: "#E0E0E0", borderRadius: "4px", width: "100%" }}>
           <Box
             sx={{
               height: "100%",

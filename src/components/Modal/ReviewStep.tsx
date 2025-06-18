@@ -2,28 +2,41 @@ import React, { useState, useMemo } from "react";
 import { Box, Typography, Button } from "@mui/material";
 import CustomSearchBar from "../CustomSearchBar";
 
-const ReviewStep = ({
+// Reuse RowData type from Modal or redefine here
+type RowData = Record<string, string | number>;
+
+interface ReviewStepProps {
+  selectedFile: File | null;
+  fileURL: string | null;
+  sheetData: RowData[];
+  paginatedData: RowData[];     
+  currentPage: number;
+  totalPages: number;           
+  onPrevPage: () => void;
+  onNextPage: () => void;
+}
+
+const ReviewStep: React.FC<ReviewStepProps> = ({
   selectedFile,
   fileURL,
   sheetData,
   currentPage,
   onPrevPage,
   onNextPage,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-}: any) => {
-  const [searchQuery, setSearchQuery] = useState("");
+}) => {
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const filteredData = useMemo(() => {
+  const filteredData = useMemo<RowData[]>(() => {
     if (!searchQuery) return sheetData;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return sheetData.filter((row: any) =>
+    const query = searchQuery.toLowerCase();
+    return sheetData.filter((row) =>
       Object.values(row).some((value) =>
-        String(value).toLowerCase().includes(searchQuery.toLowerCase()),
-      ),
+        String(value).toLowerCase().includes(query)
+      )
     );
   }, [searchQuery, sheetData]);
 
-  const paginatedData = useMemo(() => {
+  const paginatedData = useMemo<RowData[]>(() => {
     const start = (currentPage - 1) * 10;
     return filteredData.slice(start, start + 10);
   }, [filteredData, currentPage]);
@@ -32,7 +45,11 @@ const ReviewStep = ({
 
   return (
     <>
-      <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
+      <Typography
+        variant="body2"
+        color="textSecondary"
+        sx={{ mb: 2 }}
+      >
         Review Changes in Version:&nbsp;
         <b
           style={{
@@ -49,15 +66,11 @@ const ReviewStep = ({
       </Typography>
 
       <CustomSearchBar
-        sx={{
-          height: 32,
-          minHeight: 32,
-          width: 160,
-          marginBottom: 16,
-          marginRight: 14,
-        }}
+        sx={{ height: 32, minHeight: 32, width: 160, mb: 2, mr: 2 }}
         value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          setSearchQuery(e.target.value)
+        }
       />
 
       <Box sx={{ overflowX: "auto" }}>
@@ -70,32 +83,30 @@ const ReviewStep = ({
         >
           <thead>
             <tr style={{ backgroundColor: "#F5F5F5" }}>
-              {Object.keys(sheetData[0]).map((key: string) => (
-                <th key={key} style={{ textAlign: "left", padding: 10 }}>
-                  {key}
-                </th>
-              ))}
+              {sheetData.length > 0 &&
+                Object.keys(sheetData[0]).map((key) => (
+                  <th key={key} style={{ textAlign: "left", padding: 10 }}>
+                    {key}
+                  </th>
+                ))}
             </tr>
           </thead>
           <tbody>
-            {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              paginatedData.map((row: any, idx: number) => (
-                <tr key={idx}>
-                  {Object.entries(row).map(([key, value], i, arr) => (
-                    <td
-                      key={key}
-                      style={{
-                        padding: 12,
-                        color: i === arr.length - 1 ? "#047B00" : "inherit",
-                      }}
-                    >
-                      {String(value ?? "")}
-                    </td>
-                  ))}
-                </tr>
-              ))
-            }
+            {paginatedData.map((row, idx) => (
+              <tr key={idx}>
+                {Object.entries(row).map(([key, value], i, arr) => (
+                  <td
+                    key={key}
+                    style={{
+                      padding: 12,
+                      color: i === arr.length - 1 ? "#047B00" : "inherit",
+                    }}
+                  >
+                    {String(value ?? "")}
+                  </td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </table>
       </Box>

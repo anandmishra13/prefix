@@ -1,11 +1,7 @@
 "use client";
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  IconButton,
+  Dialog, DialogTitle, DialogContent, DialogActions, Button,
+  IconButton
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useRef, useState } from "react";
@@ -14,18 +10,18 @@ import UploadStep from "./UploadStep";
 import ReviewStep from "./ReviewStep";
 import CustomSnackbar from "../CustomSnackbar";
 
+type RowData = Record<string, string | number>;
 interface ModalProps {
   open: boolean;
   onClose: () => void;
 }
 
 const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null!);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [fileURL, setFileURL] = useState<string | null>(null);
+  const [fileURL, setFileURL] = useState<string>('');
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [sheetData, setSheetData] = useState<any[]>([]);
+  const [sheetData, setSheetData] = useState<RowData[]>([]);
   const [step, setStep] = useState<"upload" | "review">("upload");
   const [currentPage, setCurrentPage] = useState(1);
   const [showSnackbar, setShowSnackbar] = useState(false);
@@ -48,18 +44,14 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
       const data = new Uint8Array(event.target?.result as ArrayBuffer);
       const workbook = XLSX.read(data, { type: "array" });
       const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-      const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as (
-        | string
-        | number
-        | null
-      )[][];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as (string | number | null)[][];
       const headers = jsonData[0] as string[];
       const rows = jsonData.slice(1);
-      const structured = rows.map((row) =>
+      const structured = rows.map(row =>
         headers.reduce((obj: Record<string, string | number>, key, i) => {
           obj[key] = row[i] ?? "";
           return obj;
-        }, {}),
+        }, {})
       );
       setSheetData(structured);
     };
@@ -80,7 +72,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     setSelectedFile(null);
     setUploadProgress(null);
     setSheetData([]);
-    setFileURL(null);
+    setFileURL('');
     setStep("upload");
     setCurrentPage(1);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -94,31 +86,16 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
   };
 
   const totalPages = Math.ceil(sheetData.length / entriesPerPage);
-  const paginatedData = sheetData.slice(
-    (currentPage - 1) * entriesPerPage,
-    currentPage * entriesPerPage,
-  );
+  const paginatedData = sheetData.slice((currentPage - 1) * entriesPerPage, currentPage * entriesPerPage);
 
   return (
     <>
-      <Dialog
-        open={open}
-        onClose={onClose}
-        maxWidth="sm"
-        fullWidth
+      <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth
         BackdropProps={{ sx: { backgroundColor: "#D9D9D96B" } }}
       >
-        <DialogTitle
-          sx={{
-            fontWeight: 600,
-            display: "flex",
-            justifyContent: "space-between",
-          }}
-        >
+        <DialogTitle sx={{ fontWeight: 600, display: "flex", justifyContent: "space-between" }}>
           Upload New Version
-          <IconButton onClick={onClose} size="small">
-            <CloseIcon />
-          </IconButton>
+          <IconButton onClick={onClose} size="small"><CloseIcon /></IconButton>
         </DialogTitle>
 
         <DialogContent>
@@ -140,68 +117,33 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
               paginatedData={paginatedData}
               currentPage={currentPage}
               totalPages={totalPages}
-              onPrevPage={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-              onNextPage={() =>
-                setCurrentPage((p) => Math.min(p + 1, totalPages))
-              }
+              onPrevPage={() => setCurrentPage(p => Math.max(p - 1, 1))}
+              onNextPage={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
             />
           )}
         </DialogContent>
 
-        <DialogActions
-          sx={{ justifyContent: "flex-end", paddingBottom: "30px", mt: 2 }}
-        >
+        <DialogActions sx={{ justifyContent: "flex-end", paddingBottom: "30px", mt: 2 }}>
           {step === "upload" ? (
             <>
-              <Button
-                onClick={onClose}
-                variant="outlined"
-                sx={{
-                  textTransform: "none",
-                  color: "#00886F",
-                  borderColor: "#00886F",
-                }}
-              >
+              <Button onClick={onClose} variant="outlined" sx={{ textTransform: "none", color: "#00886F", borderColor: "#00886F" }}>
                 Cancel
               </Button>
               <Button
                 onClick={handleNext}
                 disabled={!selectedFile || uploadProgress !== 100}
                 variant="contained"
-                sx={{
-                  textTransform: "none",
-                  backgroundColor:
-                    selectedFile && uploadProgress === 100
-                      ? "#00886F"
-                      : "#D3D3D3",
-                  color: "#FFF",
-                }}
+                sx={{ textTransform: "none", backgroundColor: selectedFile && uploadProgress === 100 ? "#00886F" : "#D3D3D3", color: "#FFF" }}
               >
                 Next
               </Button>
             </>
           ) : (
             <>
-              <Button
-                onClick={handleBack}
-                variant="outlined"
-                sx={{
-                  textTransform: "none",
-                  color: "#00886F",
-                  borderColor: "#00886F",
-                }}
-              >
+              <Button onClick={handleBack} variant="outlined" sx={{ textTransform: "none", color: "#00886F", borderColor: "#00886F" }}>
                 Back
               </Button>
-              <Button
-                onClick={handleUpload}
-                variant="contained"
-                sx={{
-                  textTransform: "none",
-                  backgroundColor: "#00886F",
-                  color: "#FFF",
-                }}
-              >
+              <Button onClick={handleUpload} variant="contained" sx={{ textTransform: "none", backgroundColor: "#00886F", color: "#FFF" }}>
                 Upload
               </Button>
             </>

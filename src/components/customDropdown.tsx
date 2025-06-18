@@ -26,8 +26,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
         const res = await fetch("https://jsonplaceholder.typicode.com/users");
         const data = await res.json();
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const apiOptions: Option[] = data.map((user: any) => ({
+        const apiOptions: Option[] = data.map((user: {id: number, name: string}) => ({
           value: user.id.toString(),
           label: user.name,
         }));
@@ -51,9 +50,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
       <Select
         value={value}
         onChange={handleChange}
-        input={
-          <OutlinedInput notched={false} classes={{ root: "custom-select" }} />
-        }
+        input={<OutlinedInput notched={false} classes={{ root: "custom-select" }} />}
         IconComponent={() => <ExpandMoreIcon className="custom-select-icon" />}
         displayEmpty
         inputProps={{
