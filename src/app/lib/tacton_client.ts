@@ -1,4 +1,6 @@
 import { getTactonAccessToken } from "@/utils/api/get_auth_token";
+import { deleteItemFromCache } from "./in_mem_cache";
+import { TACTON_TOKEN } from "@/constants/api/constants/tacton_access_token";
 
 interface RequestOptions {
   body?: string | null;
@@ -21,7 +23,17 @@ export async function tactonApiRequest(method: string, url: string, options: Req
   if (body) fetchOptions.body = body;
 
   try {
-    const response = await fetch(url, fetchOptions);
+    let response = await fetch(url, fetchOptions);
+    if(response.status === 403) {
+      deleteItemFromCache(TACTON_TOKEN);
+
+      fetchHeaders['Authorization'] = `Bearer ${await getTactonAccessToken()}`;
+
+      fetchOptions.headers = fetchHeaders;
+
+      response = await fetch(url, fetchOptions);
+    }
+
     if (response.status !== 200) {
       const errorText = await response.text();
       throw new Error(errorText);
