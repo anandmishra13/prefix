@@ -17,9 +17,9 @@ interface ModalProps {
 }
 
 const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null!);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [fileURL, setFileURL] = useState<string | null>(null);
+  const [fileURL, setFileURL] = useState<string>('');
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [sheetData, setSheetData] = useState<RowData[]>([]);
   const [step, setStep] = useState<"upload" | "review">("upload");
@@ -60,7 +60,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     let progress = 0;
     const interval = setInterval(() => {
       progress += 100 / (3000 / 100);
-      setUploadProgress(prev => {
+      setUploadProgress(() => {
         const next = Math.min(100, Math.round(progress));
         if (next >= 100) clearInterval(interval);
         return next;
@@ -72,7 +72,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     setSelectedFile(null);
     setUploadProgress(null);
     setSheetData([]);
-    setFileURL(null);
+    setFileURL('');
     setStep("upload");
     setCurrentPage(1);
     if (fileInputRef.current) fileInputRef.current.value = "";

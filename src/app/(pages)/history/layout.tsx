@@ -6,12 +6,7 @@ import SubNav from "@/components/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 
-export default function HistoryLayout({
-  children,
-}: {
-  children: React.ReactNode;
-  modal?: React.ReactNode; 
-}) {
+export default function HistoryLayout({ children }: { children: React.ReactNode }) {
   const [searchValue, setSearchValue] = useState("");
   const bioReactorOption = { value: "bio-reactor", label: "Bio Reactor" };
 

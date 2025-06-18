@@ -13,10 +13,6 @@ import { lookupVersionsColNames } from '@/constants/api/constants/column_names';
 
 const DIRECT_FILTERS = [lookupVersionsColNames.id, lookupVersionsColNames.versionName, lookupVersionsColNames.uploadedByUserId, lookupVersionsColNames.productTypeId];
 const INDIRECT_ILIKE_FILTERS = [PRODUCT_TYPE_NAME, lookupVersionsColNames.remarks, lookupVersionsColNames.fileName];
-<<<<<<< HEAD
-// const INDIRECT_FILTERS = []
-=======
->>>>>>> dev
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
@@ -106,11 +102,11 @@ const getSelectFields = (req: ListLookupVersionsRequest) => {
 };
 
 const applyFiltersForData = (query: QueryType, reqFilters: ListLookupVersionsRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters)));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters()));
 };
 
 const applyFiltersForCount = (query: CountQueryType, reqFilters: ListLookupVersionsRequest['filters']) => {
-  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters)));
+  return query.where(and(...applyDirectFilters(reqFilters), ...applyIndirectIlikeFilters(reqFilters), ...applyIndirectFilters()));
 };
 
 const applyDirectFilters = (reqFilters: ListLookupVersionsRequest['filters']): Array<SQL> => {
@@ -139,15 +135,12 @@ const applyIndirectIlikeFilters = (reqFilters: ListLookupVersionsRequest['filter
     return newFilters;
 }
 
-<<<<<<< HEAD
-const applyIndirectFilters = (reqFilters: ListLookupVersionsRequest['filters']): Array<SQL> => {
+const applyIndirectFilters = (): Array<SQL> => {
     const newFilters: Array<SQL> = [];
 
     return newFilters;
 }
 
-=======
->>>>>>> dev
 const applyPagination = (req: ListLookupVersionsRequest, query: QueryType) => {
     if (req.maxPageLimit) return query;
     
