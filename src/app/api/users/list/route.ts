@@ -1,26 +1,32 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { ListUsersRequestSchema } from './models';
-import { ExecuteListUsers } from './list_users';
+import { NextRequest, NextResponse } from "next/server";
+import { ListUsersRequestSchema } from "./models";
+import { ExecuteListUsers } from "./list_users";
 
 export async function GET(request: NextRequest) {
-    try {
-        const { searchParams } = new URL(request.url);
-        
-        const parsedParams = JSON.parse(decodeURIComponent(searchParams.get('data')!));
+  try {
+    const { searchParams } = new URL(request.url);
 
-        const reqJson = ListUsersRequestSchema.parse(parsedParams);
+    const parsedParams = JSON.parse(
+      decodeURIComponent(searchParams.get("data")!),
+    );
 
-        const [res, statusCode] = await ExecuteListUsers(reqJson);
+    const reqJson = ListUsersRequestSchema.parse(parsedParams);
 
-        return NextResponse.json(res, { status: statusCode });
-    }catch (error) {
-        const message = 'Error fetching Users data!';
+    const [res, statusCode] = await ExecuteListUsers(reqJson);
 
-        console.error(message, error);
-        
-        return NextResponse.json(
-            { message: message, error: error, traceback: error instanceof Error ? error.stack : null },
-            { status: 400 }
-        );
-    }
+    return NextResponse.json(res, { status: statusCode });
+  } catch (error) {
+    const message = "Error fetching Users data!";
+
+    console.error(message, error);
+
+    return NextResponse.json(
+      {
+        message: message,
+        error: error,
+        traceback: error instanceof Error ? error.stack : null,
+      },
+      { status: 400 },
+    );
+  }
 }

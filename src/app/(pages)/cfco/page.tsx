@@ -15,8 +15,8 @@ import React from "react";
 
 export default function Cfco() {
   return (
-       <PageContentWrapper>
-        <CFCOExpandableTable />
-      </PageContentWrapper>
+    <PageContentWrapper>
+      <CFCOExpandableTable />
+    </PageContentWrapper>
   );
 }

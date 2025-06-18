@@ -76,48 +76,47 @@ export default function SideNavbar() {
       >
         {navItems.map(({ label, href, icon, disabled }) => {
           const listItem = (
-           <ListItemButton
-            key={label}
-            component={!disabled ? Link : "div"} // Prevent navigation
-            href={!disabled ? href : undefined}
-            selected={pathname === href}
-            disabled={disabled}
-            sx={{
-              padding: "4px",
-              borderRadius: "8px",
-              color: disabled ? "#B0B0B0" : "#475466", // Slightly dimmed
-              fontSize: "14px",
-              cursor: disabled ? "not-allowed" : "pointer",
-              pointerEvents: disabled ? "none" : "auto", // Prevent interaction
-              opacity: disabled ? 0.9 : 1, // Still visible but muted
-              "&:hover": {
-                backgroundColor: disabled ? "transparent" : "#E6F3F1",
-              },
-            }}
-          >
-  <ListItemIcon
-    sx={{
-      minWidth: "36px",
-      color: disabled ? "#B0B0B0" : "#475466",
-    }}
-  >
-    {icon}
-  </ListItemIcon>
-  <ListItemText
-    primary={
-      <Typography
-        sx={{
-          color: disabled ? "#B0B0B0" : "#475466",
-          fontWeight: pathname === href ? 600 : 500,
-          fontSize: "14px",
-        }}
-      >
-        {label}
-      </Typography>
-    }
-  />
-</ListItemButton>
-
+            <ListItemButton
+              key={label}
+              component={!disabled ? Link : "div"} // Prevent navigation
+              href={!disabled ? href : undefined}
+              selected={pathname === href}
+              disabled={disabled}
+              sx={{
+                padding: "4px",
+                borderRadius: "8px",
+                color: disabled ? "#B0B0B0" : "#475466", // Slightly dimmed
+                fontSize: "14px",
+                cursor: disabled ? "not-allowed" : "pointer",
+                pointerEvents: disabled ? "none" : "auto", // Prevent interaction
+                opacity: disabled ? 0.9 : 1, // Still visible but muted
+                "&:hover": {
+                  backgroundColor: disabled ? "transparent" : "#E6F3F1",
+                },
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  minWidth: "36px",
+                  color: disabled ? "#B0B0B0" : "#475466",
+                }}
+              >
+                {icon}
+              </ListItemIcon>
+              <ListItemText
+                primary={
+                  <Typography
+                    sx={{
+                      color: disabled ? "#B0B0B0" : "#475466",
+                      fontWeight: pathname === href ? 600 : 500,
+                      fontSize: "14px",
+                    }}
+                  >
+                    {label}
+                  </Typography>
+                }
+              />
+            </ListItemButton>
           );
 
           return disabled ? (

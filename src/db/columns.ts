@@ -1,4 +1,10 @@
-import { users, productTypes, lookupVersions, lookupEntries, orderHistories } from "@/db/schema";
+import {
+  users,
+  productTypes,
+  lookupVersions,
+  lookupEntries,
+  orderHistories,
+} from "@/db/schema";
 import { getTableColumns } from "drizzle-orm";
 
 export const usersColumnns = getTableColumns(users);
