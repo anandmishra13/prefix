@@ -29,10 +29,10 @@ export async function tactonApiRequest(
 
   try {
     let response = await fetch(url, fetchOptions);
-    if(response.status === 403) {
+    if (response.status === 403) {
       deleteItemFromCache(TACTON_TOKEN);
 
-      fetchHeaders['Authorization'] = `Bearer ${await getTactonAccessToken()}`;
+      fetchHeaders["Authorization"] = `Bearer ${await getTactonAccessToken()}`;
 
       fetchOptions.headers = fetchHeaders;
 

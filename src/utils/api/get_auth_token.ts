@@ -6,7 +6,7 @@ import { REQUEST_METHODS } from "@/constants/common/enums/request_methods";
 export const getTactonAccessToken = async () => {
   try {
     let accessToken: string | null | undefined = getItemFromCache(TACTON_TOKEN);
-    if(accessToken) return accessToken;
+    if (accessToken) return accessToken;
 
     const res = await tactonApiRequest(
       REQUEST_METHODS.POST,
@@ -23,7 +23,7 @@ export const getTactonAccessToken = async () => {
     const parsedJSON = await res.json();
     accessToken = parsedJSON.access_token as string;
 
-    setItemInCache(TACTON_TOKEN, accessToken)
+    setItemInCache(TACTON_TOKEN, accessToken);
 
     return accessToken;
   } catch (error) {
