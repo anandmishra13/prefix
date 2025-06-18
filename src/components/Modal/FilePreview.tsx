@@ -3,8 +3,11 @@ import { Box, Typography, IconButton } from "@mui/material";
 import Icon from "../IconConfig";
 
 interface FilePreviewProps {
-  selectedFile: File;
-  fileURL: string;
+  selectedFile: {
+    name: string;
+    size: number;
+  };
+  fileURL?: string;
   uploadProgress: number | null;
   onRemoveFile: () => void;
 }

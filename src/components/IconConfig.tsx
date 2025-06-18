@@ -1,4 +1,5 @@
 import React from "react";
+import Image, { ImageProps } from "next/image";
 
 const iconMap = {
   history: "assets/icons/history.svg",
@@ -35,16 +36,21 @@ const iconMap = {
 
 export type IconName = keyof typeof iconMap;
 
-interface IconProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+interface IconProps
+  extends Omit<ImageProps, "src" | "width" | "height" | "alt"> {
   name: IconName;
   size?: number;
+  width?: number;
+  height?: number;
   className?: string;
+  alt?: string;
 }
 
 const Icon: React.FC<IconProps> = ({
   name,
   size = 24,
   className = "",
+  alt,
   ...rest
 }) => {
   const src = iconMap[name];
@@ -55,12 +61,11 @@ const Icon: React.FC<IconProps> = ({
   }
 
   return (
-    /* eslint-disable @next/next/no-img-element */
-    <img
+    <Image
       src={`/${src}`}
       width={size}
       height={size}
-      alt={name}
+      alt={alt ?? name}
       className={className}
       {...rest}
     />

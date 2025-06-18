@@ -151,6 +151,7 @@ const applyFiltersForData = (
     and(
       ...applyDirectFilters(reqFilters),
       ...applyIndirectIlikeFilters(reqFilters),
+      ...applyIndirectFilters(),
     ),
   );
 };
@@ -163,6 +164,7 @@ const applyFiltersForCount = (
     and(
       ...applyDirectFilters(reqFilters),
       ...applyIndirectIlikeFilters(reqFilters),
+      ...applyIndirectFilters(),
     ),
   );
 };
@@ -205,6 +207,12 @@ const applyIndirectIlikeFilters = (
       );
     }
   }
+
+  return newFilters;
+};
+
+const applyIndirectFilters = (): Array<SQL> => {
+  const newFilters: Array<SQL> = [];
 
   return newFilters;
 };

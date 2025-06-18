@@ -6,14 +6,12 @@ import SubNav from "@/components/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import Icon from "@/components/IconConfig";
-
 import { Box } from "@mui/material";
 
 export default function ProductOrderLayout({
   children,
 }: {
   children: React.ReactNode;
-  modal?: React.ReactNode;
 }) {
   const [searchValue, setSearchValue] = useState("");
   const bioReactorOption = { value: "bio-reactor", label: "Bio Reactor" };

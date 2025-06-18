@@ -14,18 +14,18 @@ import UploadStep from "./UploadStep";
 import ReviewStep from "./ReviewStep";
 import CustomSnackbar from "../CustomSnackbar";
 
+type RowData = Record<string, string | number>;
 interface ModalProps {
   open: boolean;
   onClose: () => void;
 }
 
 const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null!);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [fileURL, setFileURL] = useState<string | null>(null);
+  const [fileURL, setFileURL] = useState<string>("");
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [sheetData, setSheetData] = useState<any[]>([]);
+  const [sheetData, setSheetData] = useState<RowData[]>([]);
   const [step, setStep] = useState<"upload" | "review">("upload");
   const [currentPage, setCurrentPage] = useState(1);
   const [showSnackbar, setShowSnackbar] = useState(false);
@@ -80,7 +80,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     setSelectedFile(null);
     setUploadProgress(null);
     setSheetData([]);
-    setFileURL(null);
+    setFileURL("");
     setStep("upload");
     setCurrentPage(1);
     if (fileInputRef.current) fileInputRef.current.value = "";

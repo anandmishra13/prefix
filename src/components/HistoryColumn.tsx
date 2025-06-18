@@ -1,6 +1,7 @@
 // components/historyColumns.tsx
 import { ColumnDefinition } from "@/interfaces/table";
 import Chip from "@mui/material/Chip";
+// import Image from "next/image";
 import { Box } from "@mui/material";
 import Icon from "./IconConfig";
 
