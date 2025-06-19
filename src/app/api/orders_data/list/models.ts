@@ -12,11 +12,12 @@ const AllowedExcludeFields = z.enum(
 const FiltersSchema = z.object({
   productTypeCode: z.string(),
   itemNumber: z.string().optional(),
+  version: z.string().optional(),
 });
 
 export const ProcessedFilterSchema = FiltersSchema.transform(
   ({ productTypeCode, ...rest }) => ({
-    originProduct: productTypeCode,
+    productFamilyFromOriginProduct: productTypeCode,
     ...rest,
   }),
 );
@@ -26,7 +27,8 @@ export const ListOrdersDataRequestSchema = z.object({
   excludeFields: z
     .array(AllowedExcludeFields)
     .default([IBA.CONFIGURATION_STRING, IBA.CONFIGURATION_STRING_AS_JSON]),
-  orderBy: z.string(AllowedOrderBy).default(ORDER_BY.ASC),
+  includeResourceDetails: z.boolean().default(false),
+  orderBy: z.string(AllowedOrderBy).default(ORDER_BY.DESC),
   sortBy: z.string(AllowedSortBy).default(IBA.ITEM_NUMBER),
   pageLimit: z.number().int().min(1).default(10),
   page: z.number().int().min(1).default(1),

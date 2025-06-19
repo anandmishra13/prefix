@@ -41,14 +41,16 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
   };
 
   return (
-    <Box className="dynamic-table-wrapper" sx={{ width: "100%", overflowX: "auto" }}>
+    <Box
+      className="dynamic-table-wrapper"
+      sx={{ width: "100%", overflowX: "auto" }}
+    >
       <Paper elevation={0} sx={paperStyle}>
         <TableContainer sx={tableContainerStyle}>
           <Table
             stickyHeader
-            sx={{ minWidth: 800, width: "100%", tableLayout: "fixed" }}  
+            sx={{ minWidth: 800, width: "100%", tableLayout: "fixed" }}
           >
-
             <TableHead>
               <TableRow>
                 {columns.map((col) => (
@@ -57,7 +59,13 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                   </TableCell>
                 ))}
                 {showEditAction && (
-                  <TableCell sx={{ ...tableHeaderStyle, width: "100px", textAlign: "center" }}>
+                  <TableCell
+                    sx={{
+                      ...tableHeaderStyle,
+                      width: "100px",
+                      textAlign: "center",
+                    }}
+                  >
                     Actions
                   </TableCell>
                 )}
@@ -69,17 +77,23 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                 <TableRow key={index} hover sx={tableRowHoverStyle}>
                   {columns.map((col) => (
                     <TableCell key={col.id} sx={tableCellStyle}>
-                      {col.render ? col.render(row[col.id], row) : String(row[col.id] ?? "-")}
+                      {col.render
+                        ? col.render(row[col.id], row)
+                        : String(row[col.id] ?? "-")}
                     </TableCell>
                   ))}
                   {showEditAction && onEdit && (
                     <TableCell sx={actionCellStyle}>
-                    <Box display="flex" justifyContent="center" alignItems="center">
-                      <IconButton onClick={() => onEdit(String(row.id))}>
-                        <Icon name="edit" size={16} />
-                      </IconButton>
-                    </Box>
-                  </TableCell>
+                      <Box
+                        display="flex"
+                        justifyContent="center"
+                        alignItems="center"
+                      >
+                        <IconButton onClick={() => onEdit(String(row.id))}>
+                          <Icon name="edit" size={16} />
+                        </IconButton>
+                      </Box>
+                    </TableCell>
                   )}
                 </TableRow>
               ))}
