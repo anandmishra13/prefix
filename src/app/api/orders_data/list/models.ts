@@ -12,7 +12,7 @@ const AllowedExcludeFields = z.enum(
 const FiltersSchema = z.object({
   productTypeCode: z.string(),
   itemNumber: z.string().optional(),
-  version: z.string().optional()
+  version: z.string().optional(),
 });
 
 export const ProcessedFilterSchema = FiltersSchema.transform(

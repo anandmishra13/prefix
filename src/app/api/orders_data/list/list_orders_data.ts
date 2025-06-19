@@ -100,7 +100,10 @@ const applyPagination = (
   return `${queryString}&limit=${req.pageLimit}&offset=${req.pageLimit * (req.page - 1)}`;
 };
 
-const getData = async (req: ListOrdersDataRequest, queryString: string): Promise<object> => {
+const getData = async (
+  req: ListOrdersDataRequest,
+  queryString: string,
+): Promise<object> => {
   const url = `${process.env.TACTON_BASE_URL}/${process.env.TACTON_API_VERSION}/InstalledBase/list${queryString}`;
 
   const res = await tactonApiRequest(REQUEST_METHODS.GET, url, {
@@ -113,15 +116,22 @@ const getData = async (req: ListOrdersDataRequest, queryString: string): Promise
 
   const resJSON = (await xmlStringToJson(resXML)) as object;
 
-  return await normalizeResDataAndAddSubVersions(resJSON, req.includeResourceDetails);
+  return await normalizeResDataAndAddSubVersions(
+    resJSON,
+    req.includeResourceDetails,
+  );
 };
 
-const normalizeResDataAndAddSubVersions = async (data: TactonJSONData, includeResourceDetails: boolean) => {
-  const rawData: Array<ResourceItem> | ResourceItem  = data?.list?.resource || [];
+const normalizeResDataAndAddSubVersions = async (
+  data: TactonJSONData,
+  includeResourceDetails: boolean,
+) => {
+  const rawData: Array<ResourceItem> | ResourceItem =
+    data?.list?.resource || [];
   const result: { list: Array<ResourceItem> } = { list: [] };
   const itemNumbers: Array<string> = [];
 
-  if (!Array.isArray(rawData)){
+  if (!Array.isArray(rawData)) {
     result.list = [rawData];
   } else {
     result.list = rawData;
@@ -135,7 +145,7 @@ const normalizeResDataAndAddSubVersions = async (data: TactonJSONData, includeRe
       itemNumbers.push(item.attributes.itemNumber);
   });
 
-  if(!includeResourceDetails){
+  if (!includeResourceDetails) {
     result.list = result.list.map(({ id, attributes }) => ({ id, attributes }));
   }
 
@@ -162,7 +172,8 @@ const normalizeResDataAndAddSubVersions = async (data: TactonJSONData, includeRe
               .itemNumber as string
           ] || BASE_SUBM_VERSION;
       } else if (item.attributes && item.attributes.constructor === Object) {
-        (item.attributes as Record<string, string | null>).submissionVersion = BASE_SUBM_VERSION;
+        (item.attributes as Record<string, string | null>).submissionVersion =
+          BASE_SUBM_VERSION;
       }
     });
   }
