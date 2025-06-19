@@ -1,15 +1,15 @@
 export type RowData = Record<string, unknown>;
 
-export interface ColumnDefinition {
+export interface ColumnDefinition<T = RowData> {
   id: string;
   label: string;
   align?: string;
-  render?: (value: unknown, row: RowData) => React.ReactNode;
+ render?: (value: unknown, row: T) => React.ReactNode;
 }
 
-export interface DynamicTableProps {
-  columns: ColumnDefinition[];
-  data: RowData[];
+export interface DynamicTableProps<T = RowData> {
+  columns: ColumnDefinition<T>[];
+  data: T[];
   onEdit?: (id: string) => void;
   page: number;
   rowsPerPage: number;
@@ -17,3 +17,4 @@ export interface DynamicTableProps {
   onPageChange: (newPage: number) => void;
   showEditAction?: boolean;
 }
+

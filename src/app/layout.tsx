@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import TopNavbar from "@/components/TopNavbar";
 import SideNavbar from "@/components/SideNavbar";
 import { Box, Toolbar } from "@mui/material";
+import { ProductTypeProvider } from "@/context/ProductTypeContext";
 
 const drawerWidth = 240;
 
@@ -65,7 +66,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             {/* Add toolbar spacer if TopNavbar uses MUI Toolbar height */}
             <Toolbar variant="dense" />
-            {children}
+            <ProductTypeProvider>
+              {children}
+            </ProductTypeProvider>
           </Box>
         </Box>
       </body>

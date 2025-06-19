@@ -4,9 +4,9 @@ import ProductOrdersClient from "@/components/ProductOrdersClient";
 export default function ProductOrder() {
   return (
     <>
-      <PageContentWrapper>
+    <PageContentWrapper>
         <ProductOrdersClient />
-      </PageContentWrapper>
+    </PageContentWrapper>
     </>
   );
 }
