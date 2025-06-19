@@ -46,7 +46,6 @@ export const actionCellStyle: SxProps<Theme> = {
   whiteSpace: "nowrap",
 };
 
-
 export const tableRowHoverStyle: SxProps<Theme> = {
   "&:hover td": {
     backgroundColor: "#F9FAFB",
