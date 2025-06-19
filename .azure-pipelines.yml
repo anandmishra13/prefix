@@ -1,0 +1,45 @@
+trigger:
+  branches:
+    include:
+      - main
+
+variables:
+  imageName: 'webconfiguratordev'
+  tag: '$(Build.BuildId)'
+
+stages:
+  - stage: BuildAndPush
+    displayName: Build & Push Docker Image
+    jobs:
+      - job: Build
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - task: Docker@2
+            displayName: Build and Push to ACR
+            inputs:
+              command: buildAndPush
+              repository: $(imageName)
+              dockerfile: 'Dockerfile'
+              containerRegistry: 'ACR-Connection'
+              tags: |
+                $(tag)
+
+  - stage: Deploy
+    displayName: Deploy to App Service
+    dependsOn: BuildAndPush
+    jobs:
+      - deployment: DeployWebApp
+        environment: 'production'
+        pool:
+          vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebAppContainer@1
+                  displayName: Deploy Container to Web App
+                  inputs:
+                    azureSubscription: 'Azure-Subscription-Conn'
+                    appName: 'web-configurator-dev'
+                    containers: 'webconfiguratordev.azurecr.io/$(imageName):$(tag)'
