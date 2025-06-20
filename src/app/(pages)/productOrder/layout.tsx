@@ -31,9 +31,9 @@ export default function ProductOrderLayout({
               <Box className="product-order-subnav-right">
                 <Icon name="refresh" size={20} />
                 <CustomDropdown
-                defaultOption={bioReactorOption.value}
-                allOptions={dropDownOptions}
-              />
+                  defaultOption={bioReactorOption.value}
+                  allOptions={dropDownOptions}
+                />
                 <CustomSearchBar
                   keyword="Order ID"
                   value={searchValue}
@@ -42,7 +42,7 @@ export default function ProductOrderLayout({
               </Box>
             }
           />
-          <main className="product-order-main">{children}</main>
+          <main className=" main-content">{children}</main>
         </Box>
       </CommonLayout>
     </ProductTypeProvider>

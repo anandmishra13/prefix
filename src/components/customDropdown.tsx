@@ -27,8 +27,13 @@ interface ApiProductType {
   productTypeCode?: string;
 }
 
-const CustomDropdown: React.FC<CustomDropdownProps> = ({ style, width = 200, originProduct,  allOptions, defaultOption }) => {
- 
+const CustomDropdown: React.FC<CustomDropdownProps> = ({
+  style,
+  width = 200,
+  originProduct,
+  allOptions,
+  defaultOption,
+}) => {
   const defaultOptionObj = {
     label: toLabel(defaultOption),
     value: defaultOption,

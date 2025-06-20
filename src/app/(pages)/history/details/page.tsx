@@ -36,7 +36,7 @@ const HistoryDetailsPage = () => {
         display="flex"
         flexDirection="column"
         gap={2}
-        overflow="auto"
+        overflow="hidden"
         mb={"5%"}
       >
         {/* Product Summary */}

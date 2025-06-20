@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             display: "flex",
             flexGrow: 1,
             height: 0, // important: lets flexGrow control height instead of default min-height
-            overflowY: "auto",
+            overflowY: "hidden",
           }}
         >
           {/* Sidebar */}
@@ -66,9 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             {/* Add toolbar spacer if TopNavbar uses MUI Toolbar height */}
             <Toolbar variant="dense" />
-            <ProductTypeProvider>
-              {children}
-            </ProductTypeProvider>
+            <ProductTypeProvider>{children}</ProductTypeProvider>
           </Box>
         </Box>
       </body>
