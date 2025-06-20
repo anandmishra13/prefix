@@ -13,7 +13,7 @@ export default function HistoryLayout({
   modal?: React.ReactNode; 
 }) {
   const [searchValue, setSearchValue] = useState("");
-
+const bioReactorOption = { value: "bio-reactor", label: "Bio Reactor" };
   return (
     <CommonLayout>
       <SubNav

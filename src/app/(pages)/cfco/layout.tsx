@@ -32,7 +32,7 @@ export default function CfcoLayout({
                 onClick={() => setModalOpen(true)}
                 className="cfco-upload-btn"
               >
-                Upload New Verpssion
+                Upload New Version
               </Button>
 
               <CustomSearchBar
