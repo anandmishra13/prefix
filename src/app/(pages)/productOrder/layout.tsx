@@ -14,7 +14,6 @@ export default function ProductOrderLayout({
   children,
 }: {
   children: React.ReactNode;
-  modal?: React.ReactNode;
 }) {
   const [searchValue, setSearchValue] = useState("");
   const bioReactorOption = { value: "bio-reactor", label: "Bio Reactor" };

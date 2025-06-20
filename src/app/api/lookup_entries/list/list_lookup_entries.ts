@@ -23,8 +23,12 @@ import {
 import {
   lookupEntriesColNames,
   lookupVersionsColNames,
+  productTypesColNames,
 } from "@/constants/api/constants/column_names";
 import { MULTIPLE_IDENTIFIERS } from "@/constants/api/constants/indirect_filters_names";
+import { ORDER_BY } from "@/constants/api/enums/orderBy";
+import { ExecuteListLookupVersions } from "../../lookup_versions/list/list_lookup_versions";
+import { ListLookupVersionsRequestSchema } from "../../lookup_versions/list/models";
 
 const DIRECT_FILTERS = [
   lookupEntriesColNames.id,
@@ -56,10 +60,24 @@ type LookupEntriesSelection = SelectedFieldsFor<
   lookupVersionDetails?: SelectedFieldsFor<typeof lookupVersionsColumnns>;
 };
 
+interface LookupVersionResponse {
+  list: Array<{
+    id: string;
+    versionName: string;
+    [key: string]: unknown;
+  }>;
+  [key: string]: unknown;
+}
+
 export const ExecuteListProductEntries = async (
   req: ListLookupEntriesRequest,
 ): Promise<[object, number]> => {
   let query = getQuery(req);
+
+  if (req.getLatestVersionData)
+    req.filters.lookupVersionId = await getLatestLookupVersion(
+      req.filters.productTypeId as string,
+    );
 
   query = applyFiltersForData(query, req.filters);
 
@@ -74,6 +92,35 @@ export const ExecuteListProductEntries = async (
   const paginationData = await getPaginationData(req);
 
   return [{ ...result, ...paginationData }, 200];
+};
+
+const getLatestLookupVersion = async (productTypeId: string) => {
+  const payload = {
+    filters: {
+      productTypeId: productTypeId,
+    },
+    includeFields: {
+      lookupVersions: [
+        lookupVersionsColNames.id,
+        lookupVersionsColNames.versionName,
+      ],
+      productTypes: [productTypesColNames.id],
+    },
+    orderBy: ORDER_BY.DESC,
+    sortBy: lookupVersionsColNames.createdAt,
+    includeProductTypeDetails: true,
+    includeUserDetails: false,
+    page: 1,
+    pageLimit: 1,
+  };
+
+  const [res] = (await ExecuteListLookupVersions(
+    ListLookupVersionsRequestSchema.parse(payload),
+  )) as [LookupVersionResponse, number];
+
+  if (res.list.length === 0) throw new Error("Invalid Product Type!");
+
+  return res.list[0].id;
 };
 
 const getQuery = (req: ListLookupEntriesRequest) => {
@@ -220,7 +267,7 @@ const applyFiltersForCount = (
 const applyDirectFilters = (
   reqFilters: ListLookupEntriesRequest["filters"],
 ): Array<SQL> => {
-  let newFilters: Array<SQL> = [];
+  const newFilters: Array<SQL> = [];
 
   for (const filter of DIRECT_FILTERS) {
     if (
@@ -241,7 +288,7 @@ const applyDirectFilters = (
 const applyIndirectIlikeFilters = (
   reqFilters: ListLookupEntriesRequest["filters"],
 ): Array<SQL> => {
-  let newFilters: Array<SQL> = [];
+  const newFilters: Array<SQL> = [];
 
   for (const filter of INDIRECT_ILIKE_FILTERS) {
     if (
@@ -262,7 +309,7 @@ const applyIndirectIlikeFilters = (
 const applyIndirectFilters = (
   reqFilters: ListLookupEntriesRequest["filters"],
 ): Array<SQL> => {
-  let newFilters: Array<SQL> = [];
+  const newFilters: Array<SQL> = [];
 
   if (
     OTHER_INDIRECT_FILTERS.includes(lookupVersionsColNames.uploadedByUserId) &&
@@ -370,7 +417,7 @@ const getData = async (query: QueryType) => {
 };
 
 const getPaginationData = async (req: ListLookupEntriesRequest) => {
-  let paginationData = {
+  const paginationData = {
     page: req.page,
     pageLimit: req.pageLimit,
     totalCount: 0,

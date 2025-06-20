@@ -15,7 +15,6 @@ import { productTypesColNames } from "@/constants/api/constants/column_names";
 
 const DIRECT_FILTERS = [productTypesColNames.id, productTypesColNames.isActive];
 const INDIRECT_ILIKE_FILTERS = [productTypesColNames.name];
-const OTHER_INDIRECT_FILTERS = [];
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
@@ -108,7 +107,6 @@ const applyFiltersForData = (
     and(
       ...applyDirectFilters(reqFilters),
       ...applyIndirectIlikeFilters(reqFilters),
-      ...applyIndirectFilters(reqFilters),
     ),
   );
 };
@@ -121,7 +119,6 @@ const applyFiltersForCount = (
     and(
       ...applyDirectFilters(reqFilters),
       ...applyIndirectIlikeFilters(reqFilters),
-      ...applyIndirectFilters(reqFilters),
     ),
   );
 };
@@ -129,7 +126,7 @@ const applyFiltersForCount = (
 const applyDirectFilters = (
   reqFilters: ListProductTypesRequest["filters"],
 ): Array<SQL> => {
-  let newFilters: Array<SQL> = [];
+  const newFilters: Array<SQL> = [];
 
   for (const filter of DIRECT_FILTERS) {
     if (
@@ -150,7 +147,7 @@ const applyDirectFilters = (
 const applyIndirectIlikeFilters = (
   reqFilters: ListProductTypesRequest["filters"],
 ): Array<SQL> => {
-  let newFilters: Array<SQL> = [];
+  const newFilters: Array<SQL> = [];
 
   for (const filter of INDIRECT_ILIKE_FILTERS) {
     if (
@@ -164,14 +161,6 @@ const applyIndirectIlikeFilters = (
       );
     }
   }
-
-  return newFilters;
-};
-
-const applyIndirectFilters = (
-  reqFilters: ListProductTypesRequest["filters"],
-): Array<SQL> => {
-  let newFilters: Array<SQL> = [];
 
   return newFilters;
 };
@@ -200,7 +189,7 @@ const getData = async (query: QueryType) => {
 };
 
 const getPaginationData = async (req: ListProductTypesRequest) => {
-  let paginationData = {
+  const paginationData = {
     page: req.page,
     pageLimit: req.pageLimit,
     totalCount: 0,

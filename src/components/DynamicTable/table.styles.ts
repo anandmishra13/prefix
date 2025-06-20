@@ -38,12 +38,12 @@ export const subTableCellStyle: SxProps<Theme> = {
 };
 
 export const actionCellStyle: SxProps<Theme> = {
-  padding: "6px 12px", // Reduced from 12px
+  padding: "6px 12px",
   textAlign: "center",
   borderBottom: "1px solid #EAECF0",
-  lineHeight: 1,
-  display: "flex",
-  justifyContent: "center",
+  verticalAlign: "middle",
+  width: "100px",
+  whiteSpace: "nowrap",
 };
 
 export const tableRowHoverStyle: SxProps<Theme> = {

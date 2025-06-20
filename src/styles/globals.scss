@@ -11,12 +11,18 @@
 
   .MuiOutlinedInput-notchedOutline {
     border: 1px solid #d0d5dd !important;
+    border: 1px solid #d0d5dd !important;
   }
 
   &:hover .MuiOutlinedInput-notchedOutline,
   &.Mui-focused .MuiOutlinedInput-notchedOutline {
     border: 1px solid #d0d5dd !important;
+    border: 1px solid #d0d5dd !important;
   }
+}
+.dynamic-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
 }
 
 .MuiSelect-select.custom-select-text {

@@ -39,17 +39,29 @@ const FiltersSchema = z.object({
   description: z.string().optional(),
 });
 
-export const ListLookupEntriesRequestSchema = z.object({
-  filters: FiltersSchema.optional().default({}),
-  includeFields: includeFieldsSchema.strict().default({}),
-  includeLookupVersionInfo: z.boolean().default(true),
-  showMapping: z.boolean().default(true),
-  orderBy: AllowedOrderBy.default(ORDER_BY.ASC),
-  sortBy: AllowedSortBy.default(lookupEntriesColNames.identifier),
-  maxPageLimit: z.boolean().default(false),
-  pageLimit: z.number().int().min(1).default(10),
-  page: z.number().int().min(1).default(1),
-});
+export const ListLookupEntriesRequestSchema = z
+  .object({
+    filters: FiltersSchema.optional().default({}),
+    includeFields: includeFieldsSchema.strict().default({}),
+    getLatestVersionData: z.boolean().default(true),
+    includeLookupVersionInfo: z.boolean().default(true),
+    showMapping: z.boolean().default(true),
+    orderBy: AllowedOrderBy.default(ORDER_BY.ASC),
+    sortBy: AllowedSortBy.default(lookupEntriesColNames.identifier),
+    maxPageLimit: z.boolean().default(false),
+    pageLimit: z.number().int().min(1).default(10),
+    page: z.number().int().min(1).default(1),
+  })
+  .superRefine((data, ctx) => {
+    console.log(data.getLatestVersionData, data.filters.productTypeId);
+    if (data.getLatestVersionData && !data.filters.productTypeId) {
+      ctx.addIssue({
+        path: ["filters", "productTypeId"],
+        code: z.ZodIssueCode.custom,
+        message: "productTypeId is required when getLatestVersion is true",
+      });
+    }
+  });
 
 export type ListLookupEntriesRequest = z.infer<
   typeof ListLookupEntriesRequestSchema

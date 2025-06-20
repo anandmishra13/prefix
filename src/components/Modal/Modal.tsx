@@ -6,6 +6,12 @@ import {
   DialogActions,
   Button,
   IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  IconButton,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useRef, useState } from "react";
@@ -14,17 +20,18 @@ import UploadStep from "./UploadStep";
 import ReviewStep from "./ReviewStep";
 import CustomSnackbar from "../CustomSnackbar";
 
+type RowData = Record<string, string | number>;
 interface ModalProps {
   open: boolean;
   onClose: () => void;
 }
 
 const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null!);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [fileURL, setFileURL] = useState<string | null>(null);
+  const [fileURL, setFileURL] = useState<string>("");
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  const [sheetData, setSheetData] = useState<any[]>([]);
+  const [sheetData, setSheetData] = useState<RowData[]>([]);
   const [step, setStep] = useState<"upload" | "review">("upload");
   const [currentPage, setCurrentPage] = useState(1);
   const [showSnackbar, setShowSnackbar] = useState(false);
@@ -67,7 +74,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     let progress = 0;
     const interval = setInterval(() => {
       progress += 100 / (3000 / 100);
-      setUploadProgress((prev) => {
+      setUploadProgress(() => {
         const next = Math.min(100, Math.round(progress));
         if (next >= 100) clearInterval(interval);
         return next;
@@ -79,7 +86,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     setSelectedFile(null);
     setUploadProgress(null);
     setSheetData([]);
-    setFileURL(null);
+    setFileURL("");
     setStep("upload");
     setCurrentPage(1);
     if (fileInputRef.current) fileInputRef.current.value = "";
