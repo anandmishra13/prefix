@@ -6,7 +6,7 @@ import { ColumnDefinition, RowData } from "@/interfaces/table";
 import { useProductType } from "@/context/ProductTypeContext";
 
 interface ProductOrder extends RowData {
-  version: string;
+  itemNumber: string;
   productType: string;
   finalizedDate: string;
   submissionVersion: string;
@@ -16,7 +16,7 @@ interface ProductOrder extends RowData {
 interface ApiOrder {
   id: string;
   attributes?: {
-    version?: string;
+    itemNumber?: string;
     productType?: string;
     finalizedDate?: string;
     submissionVersion?: string;
@@ -55,7 +55,7 @@ export default function ProductOrdersClient() {
         const list: ProductOrder[] = ((json?.list as ApiOrder[]) || []).map(
           (item) => ({
             id: item.id,
-            version: item.attributes?.version || "",
+            itemNumber: item.attributes?.itemNumber|| "",
             productType: item.attributes?.productType || "",
             finalizedDate: item.attributes?.finalizedDate || "",
             submissionVersion: item.attributes?.submissionVersion || "00",
@@ -78,9 +78,9 @@ export default function ProductOrdersClient() {
   const columns = useMemo<ColumnDefinition<ProductOrder>[]>(
     () => [
       {
-        id: "version",
-        label: "Order ID (Version)",
-        render: (_, row) => row.version,
+        id: "itemNumber",
+        label: "Order ID (itemNumber)",
+        render: (_, row) => row.itemNumber,
       },
       {
         id: "productType",
@@ -100,6 +100,7 @@ export default function ProductOrdersClient() {
       {
         id: "submissionVersion",
         label: "Submission Version",
+        align: "center",
         render: (_, row) => row.submissionVersion,
       },
     ],

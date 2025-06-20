@@ -35,7 +35,7 @@ function TableRowComponent<T extends RowData>({ row, columns, onEdit, showEditAc
   return (
     <TableRow hover>
       {columns.map((col) => (
-        <TableCell key={col.id} sx={tableCellStyle}>
+        <TableCell key={col.id} sx={tableCellStyle} align={col.align as 'left' | 'center' | 'right' }>
           {col.render ? col.render(row[col.id], row) : String(row[col.id] ?? "-")}
         </TableCell>
       ))}
@@ -85,7 +85,7 @@ const DynamicTable = <T extends RowData>({
             <TableHead>
               <TableRow>
                 {columns.map((col) => (
-                  <TableCell key={col.id} sx={tableHeaderStyle}>
+                  <TableCell key={col.id} sx={tableHeaderStyle} align={col.align as 'left' | 'center' | 'right' }>
                     {col.label}
                   </TableCell>
                 ))}
