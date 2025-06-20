@@ -16,7 +16,7 @@ const SystemFields: React.FC<Props> = ({ systemFields, onChange, mode }) => {
   return (
     <Box display="flex" flexWrap="wrap" flexDirection={"column"} gap={1}>
       {systemFields.map((field) => (
-        <>
+        <Box key={field.key}>
           <Box
             key={field.key}
             sx={{
@@ -69,7 +69,7 @@ const SystemFields: React.FC<Props> = ({ systemFields, onChange, mode }) => {
             </Box>
           </Box>
           <Divider />
-        </>
+        </Box>
       ))}
     </Box>
   );

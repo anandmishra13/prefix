@@ -1,6 +1,7 @@
 // components/historyColumns.tsx
 import { ColumnDefinition } from "@/interfaces/table";
 import Chip from "@mui/material/Chip";
+import HistoryActionButtons from "./HistoryActionButtons";
 // import HistoryActionButtons from "./HistoryActionButtons";
 
 export const historyColumns: ColumnDefinition[] = [
