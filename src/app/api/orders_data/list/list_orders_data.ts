@@ -13,6 +13,7 @@ import {
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { orderHistoriesColNames as OHCN } from "@/constants/api/constants/column_names";
 import { ExecuteListOrderHistories } from "../../order_histories/list/list_order_histories";
+import { BASE_SUBM_VERSION } from "@/constants/api/constants/base_submission_version";
 
 interface Attr {
   name: string;
@@ -54,7 +55,7 @@ export const ExecuteListOrdersData = async (
 
   queryString = applyPagination(req, queryString);
 
-  const result = await getData(queryString);
+  const result = await getData(req, queryString);
 
   const paginationData = await getPaginationData(req);
 
@@ -99,7 +100,10 @@ const applyPagination = (
   return `${queryString}&limit=${req.pageLimit}&offset=${req.pageLimit * (req.page - 1)}`;
 };
 
-const getData = async (queryString: string): Promise<object> => {
+const getData = async (
+  req: ListOrdersDataRequest,
+  queryString: string,
+): Promise<object> => {
   const url = `${process.env.TACTON_BASE_URL}/${process.env.TACTON_API_VERSION}/InstalledBase/list${queryString}`;
 
   const res = await tactonApiRequest(REQUEST_METHODS.GET, url, {
@@ -112,12 +116,26 @@ const getData = async (queryString: string): Promise<object> => {
 
   const resJSON = (await xmlStringToJson(resXML)) as object;
 
-  return await normalizeResDataAndAddSubVersions(resJSON);
+  return await normalizeResDataAndAddSubVersions(
+    resJSON,
+    req.includeResourceDetails,
+  );
 };
 
-const normalizeResDataAndAddSubVersions = async (data: TactonJSONData) => {
-  const result = { list: data?.list?.resource || [] };
+const normalizeResDataAndAddSubVersions = async (
+  data: TactonJSONData,
+  includeResourceDetails: boolean,
+) => {
+  const rawData: Array<ResourceItem> | ResourceItem =
+    data?.list?.resource || [];
+  const result: { list: Array<ResourceItem> } = { list: [] };
   const itemNumbers: Array<string> = [];
+
+  if (!Array.isArray(rawData)) {
+    result.list = [rawData];
+  } else {
+    result.list = rawData;
+  }
 
   result.list.forEach((item) => {
     item.attributes = normalizeAttributes(
@@ -126,6 +144,10 @@ const normalizeResDataAndAddSubVersions = async (data: TactonJSONData) => {
     if (item.attributes?.itemNumber)
       itemNumbers.push(item.attributes.itemNumber);
   });
+
+  if (!includeResourceDetails) {
+    result.list = result.list.map(({ id, attributes }) => ({ id, attributes }));
+  }
 
   const req = getOrderHistoriesParsedParams(itemNumbers);
 
@@ -148,10 +170,10 @@ const normalizeResDataAndAddSubVersions = async (data: TactonJSONData) => {
           itemNumbersmp[
             (item.attributes as Record<string, string | null>)
               .itemNumber as string
-          ];
+          ] || BASE_SUBM_VERSION;
       } else if (item.attributes && item.attributes.constructor === Object) {
         (item.attributes as Record<string, string | null>).submissionVersion =
-          "00"; //todo
+          BASE_SUBM_VERSION;
       }
     });
   }

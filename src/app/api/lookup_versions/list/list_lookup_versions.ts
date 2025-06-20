@@ -15,7 +15,11 @@ import {
 import { ListLookupVersionsRequest } from "./models";
 import { getDrizzleOrder } from "@/utils/api/drizzleOrder";
 import type { OrderByType } from "@/constants/api/types/orderByType";
-import { PRODUCT_TYPE_NAME, PRODUCT_TYPE_CODE, ACTIVE_PRODUCT_TYPE } from "@/constants/api/constants/indirect_filters_names";
+import {
+  PRODUCT_TYPE_NAME,
+  PRODUCT_TYPE_CODE,
+  ACTIVE_PRODUCT_TYPE,
+} from "@/constants/api/constants/indirect_filters_names";
 import { SelectedFieldsFor } from "@/constants/api/types/select_fields_for_type";
 import { lookupVersionsColNames } from "@/constants/api/constants/column_names";
 
@@ -31,10 +35,7 @@ const INDIRECT_ILIKE_FILTERS = [
   lookupVersionsColNames.fileName,
 ];
 
-const OTHER_INDIRECT_FILTERS = [
-  PRODUCT_TYPE_CODE,
-  ACTIVE_PRODUCT_TYPE
-]
+const OTHER_INDIRECT_FILTERS = [PRODUCT_TYPE_CODE, ACTIVE_PRODUCT_TYPE];
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
@@ -216,17 +217,17 @@ const applyIndirectIlikeFilters = (
   return newFilters;
 };
 
-const applyIndirectFilters = (reqFilters: ListLookupVersionsRequest["filters"]): Array<SQL> => {
+const applyIndirectFilters = (
+  reqFilters: ListLookupVersionsRequest["filters"],
+): Array<SQL> => {
   const newFilters: Array<SQL> = [];
 
   if (
     OTHER_INDIRECT_FILTERS.includes(ACTIVE_PRODUCT_TYPE) &&
     reqFilters[ACTIVE_PRODUCT_TYPE] !== undefined
-    ) {
-      newFilters.push(
-        eq(productTypes.isActive, reqFilters[ACTIVE_PRODUCT_TYPE]),
-      );
-    }
+  ) {
+    newFilters.push(eq(productTypes.isActive, reqFilters[ACTIVE_PRODUCT_TYPE]));
+  }
 
   if (
     OTHER_INDIRECT_FILTERS.includes(PRODUCT_TYPE_CODE) &&

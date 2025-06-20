@@ -13,7 +13,11 @@ import type {
 import { SelectedFieldsFor } from "@/constants/api/types/select_fields_for_type";
 import { productTypesColNames } from "@/constants/api/constants/column_names";
 
-const DIRECT_FILTERS = [productTypesColNames.id, productTypesColNames.isActive];
+const DIRECT_FILTERS = [
+  productTypesColNames.id,
+  productTypesColNames.isActive,
+  productTypesColNames.productTypeCode,
+];
 const INDIRECT_ILIKE_FILTERS = [productTypesColNames.name];
 
 type QueryType = ReturnType<typeof getQuery>;
