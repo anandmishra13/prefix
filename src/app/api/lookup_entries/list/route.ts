@@ -1,26 +1,32 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { ListLookupEntriesRequestSchema } from './models';
-import { ExecuteListProductEntries } from './list_lookup_entries';
+import { NextRequest, NextResponse } from "next/server";
+import { ListLookupEntriesRequestSchema } from "./models";
+import { ExecuteListProductEntries } from "./list_lookup_entries";
 
 export async function GET(request: NextRequest) {
-    try {
-        const { searchParams } = new URL(request.url);
-        
-        const parsedParams = JSON.parse(decodeURIComponent(searchParams.get('data')!));
+  try {
+    const { searchParams } = new URL(request.url);
 
-        const reqJson = ListLookupEntriesRequestSchema.parse(parsedParams);
+    const parsedParams = JSON.parse(
+      decodeURIComponent(searchParams.get("data")!),
+    );
 
-        const [res, statusCode] = await ExecuteListProductEntries(reqJson);
+    const reqJson = ListLookupEntriesRequestSchema.parse(parsedParams);
 
-        return NextResponse.json(res, { status: statusCode });
-    }catch (error) {
-        const message = `Error fetching CF-CO's!`;
+    const [res, statusCode] = await ExecuteListProductEntries(reqJson);
 
-        console.error(message, error);
-        
-        return NextResponse.json(
-            { message: message, error: error, traceback: error instanceof Error ? error.stack : null },
-            { status: 400 }
-        );
-    }
+    return NextResponse.json(res, { status: statusCode });
+  } catch (error) {
+    const message = `Error fetching CF-CO's!`;
+
+    console.error(message, error);
+
+    return NextResponse.json(
+      {
+        message: message,
+        error: error,
+        traceback: error instanceof Error ? error.stack : null,
+      },
+      { status: 400 },
+    );
+  }
 }

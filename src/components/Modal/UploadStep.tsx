@@ -9,7 +9,7 @@ const UploadStep = ({
   fileURL,
   onBoxClick,
   onFileChange,
-  onRemoveFile
+  onRemoveFile,
 }: any) => (
   <>
     <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
@@ -24,16 +24,36 @@ const UploadStep = ({
       onChange={onFileChange}
     />
 
-    <Box onClick={onBoxClick} sx={{
-      border: "1px solid #E0E0E0", borderRadius: "8px", padding: "20px", textAlign: "center", mt: 2,
-      cursor: "pointer", "&:hover": { backgroundColor: "#F7FBFA", border: "1px solid #00886F" }
-    }}>
+    <Box
+      onClick={onBoxClick}
+      sx={{
+        border: "1px solid #E0E0E0",
+        borderRadius: "8px",
+        padding: "20px",
+        textAlign: "center",
+        mt: 2,
+        cursor: "pointer",
+        "&:hover": { backgroundColor: "#F7FBFA", border: "1px solid #00886F" },
+      }}
+    >
       <Icon name="uploadCloud" size={40} />
-      <Box sx={{ display: "flex", justifyContent: "center", gap: "4px", mt: 1 }}>
-        <Typography sx={{ fontWeight: 600, color: "#00886F" }}>Click to upload</Typography>
-        <Typography sx={{ display: "flex", alignItems: "center"}} variant="body2" color="textSecondary">or drag and drop</Typography>
+      <Box
+        sx={{ display: "flex", justifyContent: "center", gap: "4px", mt: 1 }}
+      >
+        <Typography sx={{ fontWeight: 600, color: "#00886F" }}>
+          Click to upload
+        </Typography>
+        <Typography
+          sx={{ display: "flex", alignItems: "center" }}
+          variant="body2"
+          color="textSecondary"
+        >
+          or drag and drop
+        </Typography>
       </Box>
-      <Typography variant="caption" color="textSecondary" sx={{ mt: 1 }}>XLSX as a format.</Typography>
+      <Typography variant="caption" color="textSecondary" sx={{ mt: 1 }}>
+        XLSX as a format.
+      </Typography>
     </Box>
 
     {selectedFile && (

@@ -17,8 +17,8 @@ const ReviewStep = ({
     if (!searchQuery) return sheetData;
     return sheetData.filter((row: any) =>
       Object.values(row).some((value) =>
-        String(value).toLowerCase().includes(searchQuery.toLowerCase())
-      )
+        String(value).toLowerCase().includes(searchQuery.toLowerCase()),
+      ),
     );
   }, [searchQuery, sheetData]);
 
@@ -48,11 +48,16 @@ const ReviewStep = ({
       </Typography>
 
       <CustomSearchBar
-      sx={{ height: 32, minHeight: 32, width: 160, marginBottom: 16, marginRight:14}}
-      value={searchQuery}
-      onChange={(e) => setSearchQuery(e.target.value)}
-    />
-
+        sx={{
+          height: 32,
+          minHeight: 32,
+          width: 160,
+          marginBottom: 16,
+          marginRight: 14,
+        }}
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+      />
 
       <Box sx={{ overflowX: "auto" }}>
         <table

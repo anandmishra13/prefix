@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             display: "flex",
             flexGrow: 1,
             height: 0, // important: lets flexGrow control height instead of default min-height
-            overflow: "hidden", // prevent horizontal scroll
+            overflowY: "auto",
           }}
         >
           {/* Sidebar */}

@@ -77,7 +77,12 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                   ))}
                   {showEditAction && onEdit && (
                     <TableCell sx={actionCellStyle}>
-                      <IconButton onClick={() => onEdit(String(row.id))}>
+                      <IconButton
+                        onClick={() => {
+                          console.log("Clicked Edit", row.id);
+                          onEdit(String(row.id));
+                        }}
+                      >
                         <Icon name="edit" size={16} />
                       </IconButton>
                     </TableCell>

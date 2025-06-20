@@ -47,8 +47,8 @@ export const actionCellStyle: SxProps<Theme> = {
 };
 
 export const tableRowHoverStyle: SxProps<Theme> = {
-   "&:hover td": {
-    backgroundColor: "#F9FAFB" ,
+  "&:hover td": {
+    backgroundColor: "#F9FAFB",
     cursor: "pointer",
   },
 };

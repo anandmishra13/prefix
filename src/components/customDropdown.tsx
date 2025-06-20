@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   FormControl,
   Select,
@@ -11,35 +11,24 @@ import {
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { CustomDropdownProps, Option } from "@/interfaces/dropDown";
 import "@/styles/globals.scss";
+import { toLabel } from "@/utils/app/fontformatters/tolabel";
 
 const CustomDropdown: React.FC<CustomDropdownProps> = ({
   defaultOption,
+  allOptions,
   style,
   width = 200,
 }) => {
-  const [value, setValue] = useState<string>(defaultOption.value);
-  const [options, setOptions] = useState<Option[]>([]);
+  const defaultOptionObj = {
+    label: toLabel(defaultOption),
+    value: defaultOption,
+  };
 
-  useEffect(() => {
-    const fetchOptions = async () => {
-      try {
-        const res = await fetch("https://jsonplaceholder.typicode.com/users");
-        const data = await res.json();
-
-        const apiOptions: Option[] = data.map((user: any) => ({
-          value: user.id.toString(),
-          label: user.name,
-        }));
-
-        setOptions([defaultOption, ...apiOptions]);
-        setValue(defaultOption.value);
-      } catch (error) {
-        console.error("Error fetching options:", error);
-      }
-    };
-
-    fetchOptions();
-  }, [defaultOption]);
+  const [value, setValue] = useState<string>(defaultOption);
+  const [options, setOptions] = useState<Option[]>([
+    defaultOptionObj,
+    ...allOptions,
+  ]);
 
   const handleChange = (event: SelectChangeEvent<string>) => {
     setValue(event.target.value);
@@ -50,7 +39,9 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
       <Select
         value={value}
         onChange={handleChange}
-        input={<OutlinedInput notched={false} classes={{ root: "custom-select" }} />}
+        input={
+          <OutlinedInput notched={false} classes={{ root: "custom-select" }} />
+        }
         IconComponent={() => <ExpandMoreIcon className="custom-select-icon" />}
         displayEmpty
         inputProps={{

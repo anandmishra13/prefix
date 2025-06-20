@@ -4,4 +4,4 @@ const removeItem = <T>(arr: Array<T>, value: T): Array<T> => {
     arr.splice(index, 1);
   }
   return arr;
-}
+};

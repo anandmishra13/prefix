@@ -6,6 +6,7 @@ import SubNav from "@/components/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import Icon from "@/components/IconConfig";
+import dropdownOptions from "@/dummy_data/dropdown_options.json";
 
 import { Box } from "@mui/material";
 
@@ -17,7 +18,7 @@ export default function ProductOrderLayout({
 }) {
   const [searchValue, setSearchValue] = useState("");
   const bioReactorOption = { value: "bio-reactor", label: "Bio Reactor" };
-
+  const dropDownOptions = dropdownOptions;
   return (
     <CommonLayout>
       <Box className="product-order-layout">
@@ -25,7 +26,10 @@ export default function ProductOrderLayout({
           rightSection={
             <Box className="product-order-subnav-right">
               <Icon name="refresh" size={20} />
-              <CustomDropdown defaultOption={bioReactorOption} />
+              <CustomDropdown
+                defaultOption={bioReactorOption.value}
+                allOptions={dropDownOptions}
+              />
               <CustomSearchBar
                 keyword="Order ID"
                 value={searchValue}

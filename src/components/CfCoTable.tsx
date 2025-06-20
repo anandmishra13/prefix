@@ -39,14 +39,14 @@ const CFCOExpandableTable = () => {
 
   const handleSort = (property: keyof CFData) => {
     setOrder((prev) =>
-      orderBy === property && prev === "asc" ? "desc" : "asc"
+      orderBy === property && prev === "asc" ? "desc" : "asc",
     );
     setOrderBy(property);
   };
 
   const sortedData = useMemo(
     () => sortBy(cfco, orderBy, order),
-    [orderBy, order]
+    [orderBy, order],
   );
 
   return (
@@ -56,7 +56,10 @@ const CFCOExpandableTable = () => {
           <TableHead>
             <TableRow>
               <TableCell sx={tableHeaderStyle}>
-                <IconButton size="small" onClick={() => setAllExpanded((prev) => !prev)}>
+                <IconButton
+                  size="small"
+                  onClick={() => setAllExpanded((prev) => !prev)}
+                >
                   {allExpanded ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                 </IconButton>
               </TableCell>
