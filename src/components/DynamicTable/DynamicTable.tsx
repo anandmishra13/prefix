@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@mui/material";
 import PaginationControls from "@/components/PaginationControl";
-import { DynamicTableProps, RowData, ColumnDefinition } from "@/interfaces/table";
+import { DynamicTableProps, RowData, ColumnDefinition, MemoizedTableRowProps } from "@/interfaces/table";
 import {
   tableCellStyle,
   tableHeaderStyle,
@@ -23,13 +23,6 @@ import {
   paperStyle,
 } from "./table.styles";
 import Icon from "../IconConfig";
-
-interface MemoizedTableRowProps<T extends RowData> {
-  row: T;
-  columns: ColumnDefinition<T>[];
-  onEdit?: (id: string) => void;
-  showEditAction: boolean;
-}
 
 function TableRowComponent<T extends RowData>({ row, columns, onEdit, showEditAction }: MemoizedTableRowProps<T>) {
   return (

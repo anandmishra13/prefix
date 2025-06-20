@@ -2,27 +2,8 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
-import { ColumnDefinition, RowData } from "@/interfaces/table";
+import { ColumnDefinition, RowData, ProductOrder, ApiOrder } from "@/interfaces/table";
 import { useProductType } from "@/context/ProductTypeContext";
-
-interface ProductOrder extends RowData {
-  itemNumber: string;
-  productType: string;
-  finalizedDate: string;
-  submissionVersion: string;
-  productFamilyFromOriginProduct: string
-}
-
-interface ApiOrder {
-  id: string;
-  attributes?: {
-    itemNumber?: string;
-    productType?: string;
-    finalizedDate?: string;
-    submissionVersion?: string;
-    productFamilyFromOriginProduct?: string;
-  };
-}
 
 export default function ProductOrdersClient() {
   const { productTypeCode } = useProductType();
