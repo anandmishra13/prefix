@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FormControl,
   Select,
@@ -9,16 +9,26 @@ import {
   SelectChangeEvent,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { CustomDropdownProps, Option } from "@/interfaces/dropDown";
 import "@/styles/globals.scss";
+import { useProductType } from "@/context/ProductTypeContext";
 import { toLabel } from "@/utils/app/fontformatters/tolabel";
+import { CustomDropdownProps } from "@/interfaces/dropDown";
 
-const CustomDropdown: React.FC<CustomDropdownProps> = ({
-  defaultOption,
-  allOptions,
-  style,
-  width = 200,
-}) => {
+interface Option {
+  value: string;
+  label: string;
+  productTypeCode?: string;
+}
+
+interface ApiProductType {
+  id: string;
+  name: string;
+  isActive?: boolean;
+  productTypeCode?: string;
+}
+
+const CustomDropdown: React.FC<CustomDropdownProps> = ({ style, width = 200, originProduct,  allOptions, defaultOption }) => {
+ 
   const defaultOptionObj = {
     label: toLabel(defaultOption),
     value: defaultOption,
@@ -29,9 +39,58 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
     defaultOptionObj,
     ...allOptions,
   ]);
+  const { setProductTypeCode } = useProductType();
+
+  useEffect(() => {
+    const fetchOptions = async () => {
+      try {
+        const requestBody = {
+          filters: { productTypeCode: originProduct },
+          includeFields: {
+            productTypes: ["id", "name", "isActive", "productTypeCode"],
+            users: ["name", "azureUserId"],
+          },
+          sortBy: "updatedAt",
+          orderBy: "desc",
+          includeUserDetails: true,
+          maxPageLimit: true,
+          pageLimit: 1,
+          page: 1,
+        };
+
+        const encodedData = encodeURIComponent(JSON.stringify(requestBody));
+        const res = await fetch(`/api/product_types/list?data=${encodedData}`);
+        const responseData = await res.json();
+
+        if (!res.ok) throw new Error("Failed to fetch product types");
+
+        const productTypes: ApiProductType[] = responseData?.list || [];
+
+        const apiOptions: Option[] = productTypes.map((type) => ({
+          value: type.id,
+          label: type.name,
+          productTypeCode: type.productTypeCode,
+        }));
+
+        setOptions(apiOptions);
+        if (apiOptions.length > 0) {
+          setValue(apiOptions[0].value);
+          setProductTypeCode(apiOptions[0].productTypeCode || "");
+        }
+      } catch (error) {
+        console.error("Error fetching product types:", error);
+      }
+    };
+
+    fetchOptions();
+  }, [originProduct, setProductTypeCode]);
 
   const handleChange = (event: SelectChangeEvent<string>) => {
-    setValue(event.target.value);
+    const selected = options.find((opt) => opt.value === event.target.value);
+    if (selected) {
+      setValue(selected.value);
+      setProductTypeCode(selected.productTypeCode || "");
+    }
   };
 
   return (
@@ -43,9 +102,8 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
           <OutlinedInput notched={false} classes={{ root: "custom-select" }} />
         }
         IconComponent={() => <ExpandMoreIcon className="custom-select-icon" />}
-        displayEmpty
         inputProps={{
-          "aria-label": "Select Item",
+          "aria-label": "Select Product Type",
           classes: { root: "custom-select-text" },
         }}
         MenuProps={{

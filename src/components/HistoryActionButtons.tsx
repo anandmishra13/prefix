@@ -13,7 +13,6 @@ const HistoryActionButtons: React.FC<Props> = ({ orderIdVersion }) => {
   const router = useRouter();
 
   const handleView = () => {
-    console.log("first");
     router.push(`/history/details`);
   };
 
