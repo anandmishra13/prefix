@@ -1,4 +1,3 @@
-// ProductOrderLayout.tsx
 "use client";
 
 import React, { useState } from "react";
@@ -14,10 +13,8 @@ import { ProductTypeProvider } from "@/context/ProductTypeContext";
 
 export default function ProductOrderLayout({
   children,
-  modal,
 }: {
   children: React.ReactNode;
-  modal?: React.ReactNode;
 }) {
   const [searchValue, setSearchValue] = useState("");
   const bioReactorOption = { value: "bio-reactor", label: "Bio Reactor" };

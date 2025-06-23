@@ -23,7 +23,6 @@ import {
   tableHeaderStyle,
   actionCellStyle,
   tableContainerStyle,
-  tableRowHoverStyle,
   paperStyle,
 } from "./table.styles";
 import Icon from "../IconConfig";

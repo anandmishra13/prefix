@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
 import { ColumnDefinition, RowData } from "@/interfaces/table";
 import { useProductType } from "@/context/ProductTypeContext";
@@ -35,6 +35,7 @@ export default function ProductOrdersClient() {
   const router = useRouter();
 
   const handleEdit = (id: string) => {
+    console.log("ID is required for future purpose", id);
     router.push("productOrder/edit");
   };
 
