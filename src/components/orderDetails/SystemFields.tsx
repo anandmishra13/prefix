@@ -47,7 +47,7 @@ const SystemFields: React.FC<Props> = ({ systemFields, onChange, mode }) => {
                 </Typography>
               ) : field.options ? (
                 <CustomDropdown
-                  width={"100%"}
+                  width={100}
                   defaultOption={field.value}
                   allOptions={field.options}
                 />
