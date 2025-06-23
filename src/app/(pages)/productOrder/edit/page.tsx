@@ -27,7 +27,7 @@ const EditProductOrderPage = () => {
     setSystemFields(dummyData.systemFields);
     setPaxVersion(dummyData.paxVersion);
     setLoading(false);
-  }, []);
+  }, [dummyData.orderDetails, dummyData.paxVersion, dummyData.systemFields]);
 
   const handleFieldChange = (key: string, newValue: string) => {
     setOrderFields((prev) =>
