@@ -18,7 +18,8 @@ export default function ProductOrdersClient() {
 
   const router = useRouter();
 
-  const handleEdit = () => {
+  const handleEdit = (id: string) => {
+    console.log("ID is required for future purpose", id);
     router.push("productOrder/edit");
   };
 

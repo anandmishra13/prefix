@@ -8,6 +8,6 @@ export interface CustomDropdownProps {
   allOptions: Option[];
   style?: React.CSSProperties;
   originProduct?: string;
-  width?: number;
+  width?: number | string;
   productTypeCode?: string;
 }
