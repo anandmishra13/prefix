@@ -26,7 +26,7 @@ export default function HistoryPageClient() {
               "itemNumberVersion",
               "pipelineStatus",
               "productTypeId",
-              // "orderName"
+              "orderName",
             ],
             users: ["name"],
           },
@@ -51,13 +51,12 @@ export default function HistoryPageClient() {
         if (!response.ok) throw new Error("Failed to fetch product orders");
 
         const json = await response.json();
-        console.log("json", json);
 
         const list = json?.list || [];
         const transformedData: HistoryData[] = list.map(
           (item: HistoryData) => ({
             orderIdVersion: `${item.itemNumber} (${item.itemNumberVersion})`,
-            name: "--",
+            name: item?.orderName ?? "--",
             updatedBy: item?.userDetails?.name || "--",
             status:
               STATUS_LABEL[item?.pipelineStatus as keyof typeof STATUS_LABEL] ||

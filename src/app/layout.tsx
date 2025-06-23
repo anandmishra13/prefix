@@ -4,7 +4,7 @@ import { ReactNode } from "react";
 import TopNavbar from "@/components/TopNavbar";
 import SideNavbar from "@/components/SideNavbar";
 import { Box, Toolbar } from "@mui/material";
-import { ProductTypeProvider } from "@/context/ProductTypeContext";
+import Providers from "./providers";
 
 const drawerWidth = 240;
 
@@ -21,54 +21,56 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           overflow: "hidden", // prevent body scroll and horizontal scroll
         }}
       >
-        {/* Top Navbar */}
-        <Box
-          component="header"
-          sx={{
-            flexShrink: 0, // don't shrink
-            background: "#FFFFF",
-          }}
-        >
-          <TopNavbar />
-        </Box>
-
-        {/* Main content area: sidebar + main */}
-        <Box
-          component="main"
-          sx={{
-            zIndex: 9,
-            display: "flex",
-            flexGrow: 1,
-            height: 0, // important: lets flexGrow control height instead of default min-height
-            overflowY: "hidden",
-          }}
-        >
-          {/* Sidebar */}
+        <Providers>
+          {/* Top Navbar */}
           <Box
+            component="header"
             sx={{
-              width: drawerWidth,
-              flexShrink: 0,
-              borderRight: "1px solid #ddd", // optional border
-              overflowY: "auto", // sidebar can scroll vertically if needed
+              flexShrink: 0, // don't shrink
+              background: "#FFFFF",
             }}
           >
-            <SideNavbar />
+            <TopNavbar />
           </Box>
 
-          {/* Page content */}
+          {/* Main content area: sidebar + main */}
           <Box
+            component="main"
             sx={{
+              zIndex: 9,
+              display: "flex",
               flexGrow: 1,
-              p: 0,
-              paddingTop: "1rem",
-              height: "100%",
+              height: 0, // important: lets flexGrow control height instead of default min-height
+              overflow: "hidden", // prevent horizontal scroll
             }}
           >
-            {/* Add toolbar spacer if TopNavbar uses MUI Toolbar height */}
-            <Toolbar variant="dense" />
-            <ProductTypeProvider>{children}</ProductTypeProvider>
+            {/* Sidebar */}
+            <Box
+              sx={{
+                width: drawerWidth,
+                flexShrink: 0,
+                borderRight: "1px solid #ddd", // optional border
+                overflowY: "auto", // sidebar can scroll vertically if needed
+              }}
+            >
+              <SideNavbar />
+            </Box>
+
+            {/* Page content */}
+            <Box
+              sx={{
+                flexGrow: 1,
+                p: 0,
+                paddingTop: "1rem",
+                height: "100%",
+              }}
+            >
+              {/* Add toolbar spacer if TopNavbar uses MUI Toolbar height */}
+              <Toolbar variant="dense" />
+              {children}
+            </Box>
           </Box>
-        </Box>
+        </Providers>
       </body>
     </html>
   );

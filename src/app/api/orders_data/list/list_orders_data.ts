@@ -13,7 +13,7 @@ import {
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { orderHistoriesColNames as OHCN } from "@/constants/api/constants/column_names";
 import { ExecuteListOrderHistories } from "../../order_histories/list/list_order_histories";
-import { BASE_SUBM_VERSION } from "@/constants/api/constants/base_submission_version";
+import { BASE_SUBM_VERSION } from "@/constants/api/constants/submission_versions";
 
 interface Attr {
   name: string;

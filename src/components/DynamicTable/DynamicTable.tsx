@@ -71,6 +71,10 @@ const MemoizedTableRow = React.memo(
   TableRowComponent,
 ) as typeof TableRowComponent;
 
+interface DynamicTablePropsWithHide<T> extends DynamicTableProps<T> {
+  hidePageNumber?: boolean;
+}
+
 const DynamicTable = <T extends RowData>({
   columns,
   data,
@@ -80,10 +84,11 @@ const DynamicTable = <T extends RowData>({
   totalItems,
   onPageChange,
   showEditAction = true,
+  hidePageNumber = false,
   loading,
-}: DynamicTableProps<T>) => {
+}: DynamicTablePropsWithHide<T>) => {
+  console.log("columns", columns);
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
-
   const handleNext = () => {
     const maxPage = Math.ceil(totalItems / rowsPerPage) - 1;
     onPageChange(Math.min(page + 1, maxPage));
@@ -105,8 +110,8 @@ const DynamicTable = <T extends RowData>({
                 {columns.map((col) => (
                   <TableCell
                     key={col.id}
-                    sx={tableHeaderStyle}
-                    align={col.align as "left" | "center" | "right"}
+                    sx={{ ...tableHeaderStyle, fontWeight: "bold" }}
+                    align={col.align as "left" | "center" | "right" | undefined}
                   >
                     {col.label}
                   </TableCell>
@@ -117,6 +122,7 @@ const DynamicTable = <T extends RowData>({
                       ...tableHeaderStyle,
                       width: "100px",
                       textAlign: "center",
+                      fontWeight: "bold",
                     }}
                   >
                     Actions
@@ -128,7 +134,13 @@ const DynamicTable = <T extends RowData>({
               <TableBody>
                 {[...Array(10)].map((_, index) => (
                   <TableRow key={index}>
-                    <TableCell colSpan={columns.length}>
+                    <TableCell
+                      colSpan={
+                        columns.length == 5
+                          ? columns.length + 1
+                          : columns.length
+                      }
+                    >
                       <Skeleton
                         variant="rectangular"
                         height="1.4rem"
@@ -162,7 +174,6 @@ const DynamicTable = <T extends RowData>({
             )}
           </Table>
         </TableContainer>
-
         {!loading && data.length > 0 ? (
           <PaginationControls
             page={page}
@@ -170,6 +181,7 @@ const DynamicTable = <T extends RowData>({
             totalItems={totalItems}
             onPrevious={handlePrevious}
             onNext={handleNext}
+            hidePageNumber={hidePageNumber}
           />
         ) : (
           ""
@@ -180,5 +192,5 @@ const DynamicTable = <T extends RowData>({
 };
 
 export default DynamicTable as <T extends RowData>(
-  props: DynamicTableProps<T>,
+  props: DynamicTablePropsWithHide<T>,
 ) => JSX.Element;
