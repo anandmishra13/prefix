@@ -69,7 +69,7 @@ interface LookupVersionResponse {
   [key: string]: unknown;
 }
 
-export const ExecuteListProductEntries = async (
+export const ExecuteListLookEntries = async (
   req: ListLookupEntriesRequest,
 ): Promise<[object, number]> => {
   let query = getQuery(req);
@@ -131,7 +131,13 @@ const getQuery = (req: ListLookupEntriesRequest) => {
   if (req.showMapping) {
     query = query.leftJoin(
       childLookupEntries,
-      eq(parentLookupEntries.identifier, childLookupEntries.parent),
+      and(
+        eq(parentLookupEntries.identifier, childLookupEntries.parent),
+        eq(
+          parentLookupEntries.lookupVersionId,
+          childLookupEntries.lookupVersionId,
+        ),
+      ),
     );
   }
 

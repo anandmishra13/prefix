@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ListLookupEntriesRequestSchema } from "./models";
-import { ExecuteListProductEntries } from "./list_lookup_entries";
+import { ExecuteListLookEntries } from "./list_lookup_entries";
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
     const reqJson = ListLookupEntriesRequestSchema.parse(parsedParams);
 
-    const [res, statusCode] = await ExecuteListProductEntries(reqJson);
+    const [res, statusCode] = await ExecuteListLookEntries(reqJson);
 
     return NextResponse.json(res, { status: statusCode });
   } catch (error) {
