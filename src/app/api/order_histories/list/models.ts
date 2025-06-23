@@ -49,6 +49,8 @@ const FiltersSchema = z.object({
   productTypeId: z.string().uuid().optional(),
   id: z.string().uuid().optional(),
   itemNumber: z.string().optional(),
+  itemNumberVersion: z.string().optional(),
+  submissionVersion: z.string().optional(),
   lookupVersionId: z.string().uuid().optional(),
   createdByUserId: z.string().uuid().optional(),
   paxMajor: z.number().optional(),

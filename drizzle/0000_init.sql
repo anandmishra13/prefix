@@ -15,7 +15,7 @@ CREATE TABLE "lookup_entries" (
 CREATE TABLE "lookup_versions" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"product_type_id" uuid NOT NULL,
-	"version_name" varchar(2) NOT NULL,
+	"version_name" varchar(10) NOT NULL,
 	"uploaded_by_user_id" uuid NOT NULL,
 	"remarks" text,
 	"file_name" varchar(255),

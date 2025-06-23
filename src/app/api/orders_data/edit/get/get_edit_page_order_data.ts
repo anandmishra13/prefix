@@ -18,7 +18,7 @@ import { ListProductTypesRequestSchema } from "@/app/api/product_types/list/mode
 import { LOOKUP_ENTRY_TYPES } from "@/constants/api/enums/lookup_entry_types";
 import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
-import { BASE_SUBM_VERSION } from "@/constants/api/constants/base_submission_version";
+import { BASE_SUBM_VERSION } from "@/constants/api/constants/submission_versions";
 
 interface ListProductTypesResponse {
   list: Array<{

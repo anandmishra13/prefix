@@ -39,6 +39,8 @@ import {
 const DIRECT_FILTERS = [
   OHCN.productTypeId,
   OHCN.itemNumber,
+  OHCN.itemNumberVersion,
+  OHCN.submissionVersion,
   OHCN.id,
   OHCN.lookupVersionId,
   OHCN.createdByUserId,

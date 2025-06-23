@@ -46,7 +46,7 @@ export const lookupVersions = pgTable(
     productTypeId: uuid("product_type_id")
       .notNull()
       .references(() => productTypes.id),
-    versionName: varchar("version_name", { length: 2 }).notNull(),
+    versionName: varchar("version_name", { length: 10 }).notNull(),
     uploadedByUserId: uuid("uploaded_by_user_id")
       .notNull()
       .references(() => users.id),
