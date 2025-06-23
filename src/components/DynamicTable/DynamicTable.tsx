@@ -86,7 +86,6 @@ const DynamicTable = <T extends RowData>({
   hidePageNumber = false,
 }: DynamicTablePropsWithHide<T>) => {
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
-
   const handleNext = () => {
     const maxPage = Math.ceil(totalItems / rowsPerPage) - 1;
     onPageChange(Math.min(page + 1, maxPage));

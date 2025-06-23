@@ -53,7 +53,6 @@ export const ListLookupEntriesRequestSchema = z
     page: z.number().int().min(1).default(1),
   })
   .superRefine((data, ctx) => {
-    console.log(data.getLatestVersionData, data.filters.productTypeId);
     if (data.getLatestVersionData && !data.filters.productTypeId) {
       ctx.addIssue({
         path: ["filters", "productTypeId"],

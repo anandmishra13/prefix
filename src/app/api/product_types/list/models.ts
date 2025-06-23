@@ -24,6 +24,7 @@ const includeFieldsSchema = z.object({
 
 const FiltersSchema = z.object({
   name: z.string().optional(),
+  productTypeCode: z.string().optional(),
   id: z.string().uuid().optional(),
   isActive: z.boolean().default(true),
 });
