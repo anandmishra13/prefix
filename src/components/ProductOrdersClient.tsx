@@ -1,32 +1,16 @@
 "use client";
 
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
-import { ColumnDefinition, RowData, ProductOrder, ApiOrder } from "@/interfaces/table";
-import { useProductType } from "@/context/ProductTypeContext";
+import { ColumnDefinition, ProductOrder, ApiOrder } from "@/interfaces/table";
 import { useRouter } from "next/navigation";
-
-interface ProductOrder extends RowData {
-  itemNumber: string;
-  productType: string;
-  finalizedDate: string;
-  submissionVersion: string;
-  productFamilyFromOriginProduct: string;
-}
-
-interface ApiOrder {
-  id: string;
-  attributes?: {
-    itemNumber?: string;
-    productType?: string;
-    finalizedDate?: string;
-    submissionVersion?: string;
-    productFamilyFromOriginProduct?: string;
-  };
-}
+import { useAppSelector } from "@/app/hooks/reduxHooks";
+import { formatDateMMDDYYYY } from "@/utils/formatters";
 
 export default function ProductOrdersClient() {
-  const { productTypeCode } = useProductType();
+  const { productTypeCode, productTypeName } = useAppSelector(
+    (state) => state.productType,
+  );
   const [page, setPage] = useState(1);
   const [data, setData] = useState<ProductOrder[]>([]);
   const rowsPerPage = 10;
@@ -34,7 +18,7 @@ export default function ProductOrdersClient() {
 
   const router = useRouter();
 
-  const handleEdit = (id: string) => {
+  const handleEdit = () => {
     router.push("productOrder/edit");
   };
 
@@ -70,7 +54,6 @@ export default function ProductOrdersClient() {
               item.attributes?.productFamilyFromOriginProduct || "",
           }),
         );
-        console.log(list);
         setData(list);
         setTotalItems(json.totalCount || list.length);
       } catch (err) {
@@ -87,32 +70,34 @@ export default function ProductOrdersClient() {
     () => [
       {
         id: "itemNumber",
-        label: "Order ID (itemNumber)",
-        render: (_, row) => row.itemNumber,
+        label: "Order ID (Version)",
+        render: (_: unknown, row: ProductOrder) =>
+          `${row.itemNumber} (${row.submissionVersion})`,
       },
       {
         id: "productType",
-        label: "Product Type",
-        render: (_, row) => row.productType,
+        label: "Product Name",
+        render: (_: unknown, row: ProductOrder) => row.productType,
       },
       {
         id: "finalizedDate",
         label: "Finalized At",
-        render: (_, row) => row.finalizedDate,
+        render: (_: unknown, row: ProductOrder) =>
+          formatDateMMDDYYYY(row.finalizedDate),
       },
       {
         id: "productFamily",
-        label: "Product Family",
-        render: (_, row) => row.productFamilyFromOriginProduct,
+        label: "Product Type",
+        render: () => productTypeName,
       },
       {
         id: "submissionVersion",
         label: "Submission Version",
         align: "center",
-        render: (_, row) => row.submissionVersion,
+        render: (_: unknown, row: ProductOrder) => row.submissionVersion,
       },
     ],
-    [],
+    [productTypeName],
   );
 
   const memoizedData = useMemo(() => data, [data]);

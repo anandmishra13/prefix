@@ -10,9 +10,13 @@ import {
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import "@/styles/globals.scss";
-import { useProductType } from "@/context/ProductTypeContext";
 import { toLabel } from "@/utils/app/fontformatters/tolabel";
 import { CustomDropdownProps } from "@/interfaces/dropDown";
+import { useAppDispatch } from "@/app/hooks/reduxHooks";
+import {
+  setProductTypeCode,
+  setProductTypeName,
+} from "@/features/productType/productTypeSlice";
 
 interface Option {
   value: string;
@@ -44,7 +48,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
     defaultOptionObj,
     ...allOptions,
   ]);
-  const { setProductTypeCode } = useProductType();
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     const fetchOptions = async () => {
@@ -80,7 +84,8 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
         setOptions(apiOptions);
         if (apiOptions.length > 0) {
           setValue(apiOptions[0].value);
-          setProductTypeCode(apiOptions[0].productTypeCode || "");
+          dispatch(setProductTypeCode(apiOptions[0].productTypeCode || ""));
+          dispatch(setProductTypeName(apiOptions[0].label || ""));
         }
       } catch (error) {
         console.error("Error fetching product types:", error);
@@ -88,13 +93,14 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
     };
 
     fetchOptions();
-  }, [originProduct, setProductTypeCode]);
+  }, [originProduct, dispatch]);
 
   const handleChange = (event: SelectChangeEvent<string>) => {
     const selected = options.find((opt) => opt.value === event.target.value);
     if (selected) {
       setValue(selected.value);
-      setProductTypeCode(selected.productTypeCode || "");
+      dispatch(setProductTypeCode(selected.productTypeCode || ""));
+      dispatch(setProductTypeName(selected.label || ""));
     }
   };
 
