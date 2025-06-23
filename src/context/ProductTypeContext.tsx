@@ -6,7 +6,9 @@ type ProductTypeContextType = {
   setProductTypeCode: (code: string) => void;
 };
 
-const ProductTypeContext = createContext<ProductTypeContextType | undefined>(undefined);
+const ProductTypeContext = createContext<ProductTypeContextType | undefined>(
+  undefined,
+);
 
 export const useProductType = () => {
   const context = useContext(ProductTypeContext);
@@ -20,8 +22,10 @@ export const ProductTypeProvider = ({ children }: { children: ReactNode }) => {
   const [productTypeCode, setProductTypeCode] = useState<string>("");
 
   return (
-    <ProductTypeContext.Provider value={{ productTypeCode, setProductTypeCode }}>
+    <ProductTypeContext.Provider
+      value={{ productTypeCode, setProductTypeCode }}
+    >
       {children}
     </ProductTypeContext.Provider>
   );
-}; 
+};

@@ -55,7 +55,7 @@ export default function CfcoLayout({
           }
         />
 
-        <main className="cfco-main-content">{children}</main>
+        <main className="main-content">{children}</main>
 
         <Modal open={modalOpen} onClose={() => setModalOpen(false)} />
       </Box>

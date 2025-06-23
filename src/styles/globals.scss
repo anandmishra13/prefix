@@ -25,6 +25,14 @@
   overflow-x: auto;
 }
 
+//MAIN LAYOUT
+
+.main-content {
+  height: calc(100vh - 3rem);
+  overflow: auto;
+  margin-top: 3rem;
+}
+
 .MuiSelect-select.custom-select-text {
   display: flex;
   align-items: center;

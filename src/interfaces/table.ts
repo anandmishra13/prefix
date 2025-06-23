@@ -4,7 +4,7 @@ export interface ColumnDefinition<T = RowData> {
   id: string;
   label: string;
   align?: string;
- render?: (value: unknown, row: T) => React.ReactNode;
+  render?: (value: unknown, row: T) => React.ReactNode;
 }
 
 export interface DynamicTableProps<T = RowData> {
@@ -17,4 +17,3 @@ export interface DynamicTableProps<T = RowData> {
   onPageChange: (newPage: number) => void;
   showEditAction?: boolean;
 }
-

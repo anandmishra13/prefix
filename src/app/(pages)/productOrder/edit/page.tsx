@@ -63,7 +63,7 @@ const EditProductOrderPage = () => {
           display="flex"
           flexDirection="column"
           gap={4}
-          overflow={"auto"}
+          overflow={"hidden"}
           mb={"10%"}
         >
           {/* Product Summary */}
