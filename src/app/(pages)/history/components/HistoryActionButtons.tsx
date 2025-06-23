@@ -3,7 +3,7 @@
 
 import { useRouter } from "next/navigation";
 import { Box } from "@mui/material";
-import Icon from "./IconConfig";
+import Icon from "../../../../components/IconConfig";
 
 interface Props {
   orderIdVersion: string;

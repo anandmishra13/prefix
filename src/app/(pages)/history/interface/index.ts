@@ -1,4 +1,8 @@
-import { RowData } from "./table";
+import { RowData } from "@/interfaces/table";
+
+export interface HistoryTableProps {
+  search: string;
+}
 
 export interface HistoryData extends RowData {
   itemNumber: string;
