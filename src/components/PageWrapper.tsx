@@ -14,9 +14,9 @@ export default function PageContentWrapper({
     <Box
       component="main"
       sx={{
-        mt: "3rem",
+        // mt: "3rem",
         mb: "1rem",
-        overflow: "auto",
+        overflow: "hidden",
         p: 1,
         position: "relative",
       }}

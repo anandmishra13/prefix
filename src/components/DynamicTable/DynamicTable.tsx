@@ -13,7 +13,11 @@ import {
   TableRow,
 } from "@mui/material";
 import PaginationControls from "@/components/PaginationControl";
-import { DynamicTableProps, RowData, ColumnDefinition, MemoizedTableRowProps } from "@/interfaces/table";
+import {
+  DynamicTableProps,
+  RowData,
+  ColumnDefinition,
+} from "@/interfaces/table";
 import {
   tableCellStyle,
   tableHeaderStyle,
@@ -24,12 +28,30 @@ import {
 } from "./table.styles";
 import Icon from "../IconConfig";
 
-function TableRowComponent<T extends RowData>({ row, columns, onEdit, showEditAction }: MemoizedTableRowProps<T>) {
+interface MemoizedTableRowProps<T extends RowData> {
+  row: T;
+  columns: ColumnDefinition<T>[];
+  onEdit?: (id: string) => void;
+  showEditAction: boolean;
+}
+
+function TableRowComponent<T extends RowData>({
+  row,
+  columns,
+  onEdit,
+  showEditAction,
+}: MemoizedTableRowProps<T>) {
   return (
     <TableRow hover>
       {columns.map((col) => (
-        <TableCell key={col.id} sx={tableCellStyle} align={col.align as 'left' | 'center' | 'right' }>
-          {col.render ? col.render(row[col.id], row) : String(row[col.id] ?? "-")}
+        <TableCell
+          key={col.id}
+          sx={tableCellStyle}
+          align={col.align as "left" | "center" | "right"}
+        >
+          {col.render
+            ? col.render(row[col.id], row)
+            : String(row[col.id] ?? "-")}
         </TableCell>
       ))}
       {showEditAction && onEdit && (
@@ -45,7 +67,9 @@ function TableRowComponent<T extends RowData>({ row, columns, onEdit, showEditAc
   );
 }
 
-const MemoizedTableRow = React.memo(TableRowComponent) as typeof TableRowComponent;
+const MemoizedTableRow = React.memo(
+  TableRowComponent,
+) as typeof TableRowComponent;
 
 const DynamicTable = <T extends RowData>({
   columns,
@@ -56,7 +80,7 @@ const DynamicTable = <T extends RowData>({
   totalItems,
   onPageChange,
   showEditAction = true,
-}: DynamicTableProps<T>) => { 
+}: DynamicTableProps<T>) => {
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
 
   const handleNext = () => {
@@ -78,7 +102,11 @@ const DynamicTable = <T extends RowData>({
             <TableHead>
               <TableRow>
                 {columns.map((col) => (
-                  <TableCell key={col.id} sx={tableHeaderStyle} align={col.align as 'left' | 'center' | 'right' }>
+                  <TableCell
+                    key={col.id}
+                    sx={tableHeaderStyle}
+                    align={col.align as "left" | "center" | "right"}
+                  >
                     {col.label}
                   </TableCell>
                 ))}
@@ -122,5 +150,6 @@ const DynamicTable = <T extends RowData>({
   );
 };
 
-export default DynamicTable as <T extends RowData>(props: DynamicTableProps<T>) => JSX.Element;
-
+export default DynamicTable as <T extends RowData>(
+  props: DynamicTableProps<T>,
+) => JSX.Element;

@@ -11,6 +11,8 @@ import {
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import "@/styles/globals.scss";
 import { useProductType } from "@/context/ProductTypeContext";
+import { toLabel } from "@/utils/app/fontformatters/tolabel";
+import { CustomDropdownProps } from "@/interfaces/dropDown";
 
 interface Option {
   value: string;
@@ -25,13 +27,23 @@ interface ApiProductType {
   productTypeCode?: string;
 }
 
-const CustomDropdown: React.FC<{
-  style?: React.CSSProperties;
-  width?: number;
-  originProduct?: string;
-}> = ({ style, width = 200, originProduct }) => {
-  const [value, setValue] = useState<string>("");
-  const [options, setOptions] = useState<Option[]>([]);
+const CustomDropdown: React.FC<CustomDropdownProps> = ({
+  style,
+  width = 200,
+  originProduct,
+  allOptions,
+  defaultOption,
+}) => {
+  const defaultOptionObj = {
+    label: toLabel(defaultOption),
+    value: defaultOption,
+  };
+
+  const [value, setValue] = useState<string>(defaultOption);
+  const [options, setOptions] = useState<Option[]>([
+    defaultOptionObj,
+    ...allOptions,
+  ]);
   const { setProductTypeCode } = useProductType();
 
   useEffect(() => {
