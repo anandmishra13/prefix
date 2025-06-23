@@ -1,7 +1,12 @@
-//EXAMPLE OF REUSABLE INTERFACE
+export type FieldItem = {
+  label: string;
+  key: string;
+  original?: string;
+  submitted?: string;
+  visibleIn?: string;
+};
 
-export interface Order {
-  id: string;
-  date: string;
-  amount: number;
+export interface Props {
+  productDetails: FieldItem[];
+  mode: string;
 }

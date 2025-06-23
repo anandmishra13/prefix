@@ -13,23 +13,23 @@ const SearchContainer = styled(Box)<{ customsx?: object }>(({ customsx }) => ({
   paddingLeft: "8px",
   backgroundColor: "white",
   width: 170,
-  height: 40,
+  height: 32,
   ...(customsx || {}),
 }));
 
 const StyledInput = styled(InputBase)(() => ({
   marginLeft: 8,
   flex: 1,
-  fontSize: "16px",
+  fontSize: "12px",
   fontFamily: '"Inter", sans-serif',
   fontWeight: 500,
-  lineHeight: "24px",
+  lineHeight: "16px",
   "& input": {
     color: "#667085",
     fontFamily: '"Inter", sans-serif',
     fontWeight: 500,
-    fontSize: "14px",
-    lineHeight: "24px",
+    fontSize: "12px",
+    lineHeight: "16px",
     "&::placeholder": {
       color: "#667085",
       opacity: 1,
@@ -62,7 +62,7 @@ const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   return (
     <SearchContainer customsx={sx}>
-      <Icon name="search" size={20} />
+      <Icon name="search" size={15} />
       <StyledInput
         placeholder={placeholderText}
         value={value}

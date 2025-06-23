@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo, useCallback } from "react";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
 import { ColumnDefinition, RowData } from "@/interfaces/table";
 import { useProductType } from "@/context/ProductTypeContext";
+import { useRouter } from "next/navigation";
 
 interface ProductOrder extends RowData {
   itemNumber: string;
@@ -30,6 +31,12 @@ export default function ProductOrdersClient() {
   const [data, setData] = useState<ProductOrder[]>([]);
   const rowsPerPage = 10;
   const [totalItems, setTotalItems] = useState(0);
+
+    const router = useRouter();
+
+  const handleEdit = (id: string) => {
+    router.push("productOrder/edit");
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -109,15 +116,13 @@ export default function ProductOrdersClient() {
 
   const memoizedData = useMemo(() => data, [data]);
 
-  const handleEdit = useCallback((id: string) => {
-    console.log("Edit", id);
-  }, []);
+
 
   return (
     <DynamicTable
       columns={columns}
       data={memoizedData}
-      onEdit={handleEdit}
+      onEdit={(id) => handleEdit(id)}
       page={page}
       rowsPerPage={rowsPerPage}
       totalItems={totalItems}
