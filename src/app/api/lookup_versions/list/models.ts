@@ -39,6 +39,8 @@ const FiltersSchema = z.object({
   uploadedByUserId: z.string().uuid().optional(),
   productTypeId: z.string().uuid().optional(),
   productTypeName: z.string().optional(),
+  productTypeIsActive: z.boolean().default(true),
+  productTypeCode: z.string().optional(),
   fileName: z.string().optional(),
   remarks: z.string().optional(),
 });

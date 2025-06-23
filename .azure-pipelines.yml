@@ -1,45 +1,24 @@
 trigger:
-  branches:
-    include:
-      - test
+  - test                          
+
+pool:
+  vmImage: ubuntu-latest         
 
 variables:
-  imageName: "webconfiguratordev"
-  tag: "$(Build.BuildId)"
+  - group: web-configurator-dev-vg            
+  - name: imageName
+    value: $(ACR_REGISTRY)/webconfiguratordev:$(Build.BuildId)
+  - name: imageNameLatest
+    value: $(ACR_REGISTRY)/webconfiguratordev:latest
 
-stages:
-  - stage: BuildAndPush
-    displayName: Build & Push Docker Image
-    jobs:
-      - job: Build
-        pool:
-          vmImage: "ubuntu-latest"
-        steps:
-          - task: Docker@2
-            displayName: Build and Push to ACR
-            inputs:
-              command: buildAndPush
-              repository: $(imageName)
-              dockerfile: "Dockerfile"
-              containerRegistry: "ACR-Connection"
-              tags: |
-                $(tag)
-
-  - stage: Deploy
-    displayName: Deploy to App Service
-    dependsOn: BuildAndPush
-    jobs:
-      - deployment: DeployWebApp
-        environment: "production"
-        pool:
-          vmImage: "ubuntu-latest"
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - task: AzureWebAppContainer@1
-                  displayName: Deploy Container to Web App
-                  inputs:
-                    azureSubscription: "Azure-Subscription-Conn"
-                    appName: "web-configurator-dev"
-                    containers: "webconfiguratordev.azurecr.io/$(imageName):$(tag)"
+steps:
+  - task: Docker@2
+    displayName: Build & Push to ACR
+    inputs:
+      command: buildAndPush
+      containerRegistry: 'Web-Configurator-ACR-Connection-Dev'
+      repository: 'webconfiguratordev/webconfiguratordev'
+      dockerfile: 'Dockerfile'
+      tags: |
+        $(Build.BuildId)
+        latest
