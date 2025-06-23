@@ -112,6 +112,7 @@ export default function ProductOrdersClient() {
       rowsPerPage={rowsPerPage}
       totalItems={totalItems}
       onPageChange={setPage}
+      hidePageNumber={true}
     />
   );
 }

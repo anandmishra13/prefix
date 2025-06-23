@@ -7,6 +7,7 @@ interface PaginationControlsProps {
   totalItems: number;
   onPrevious: () => void;
   onNext: () => void;
+  hidePageNumber?: boolean;
 }
 
 const PaginationControls: React.FC<PaginationControlsProps> = ({
@@ -15,6 +16,7 @@ const PaginationControls: React.FC<PaginationControlsProps> = ({
   totalItems,
   onPrevious,
   onNext,
+  hidePageNumber = false,
 }) => {
   const totalPages = Math.ceil(totalItems / rowsPerPage);
 
@@ -22,13 +24,17 @@ const PaginationControls: React.FC<PaginationControlsProps> = ({
     <Box
       sx={{
         display: "flex",
-        justifyContent: "space-between",
         alignItems: "center",
         p: 1.5,
         px: 2,
       }}
     >
-      <span />
+      {!hidePageNumber && (
+        <span style={{ fontSize: "0.8rem", minWidth: 90 }}>
+          Page: {page + 1} of {totalPages}
+        </span>
+      )}
+      <Box sx={{ flexGrow: 1 }} />
       <Box>
         <Button
           variant="outlined"
