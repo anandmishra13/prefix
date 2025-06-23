@@ -17,6 +17,7 @@ export default function ProductOrdersClient() {
   const [data, setData] = useState<ProductOrder[]>([]);
   const rowsPerPage = 10;
   const [totalItems, setTotalItems] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   const router = useRouter();
 
@@ -32,6 +33,7 @@ export default function ProductOrdersClient() {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        setLoading(true);
         const requestBody = {
           filters: {
             productTypeCode: productTypeCode,
@@ -63,6 +65,7 @@ export default function ProductOrdersClient() {
         );
         setData(list);
         setTotalItems(json.totalCount || list.length);
+        setLoading(false);
       } catch (err) {
         console.error("Error loading product orders:", err);
       }
@@ -128,6 +131,7 @@ export default function ProductOrdersClient() {
         totalItems={totalItems}
         onPageChange={setPage}
         hidePageNumber={true}
+        loading={loading}
       />
       <ProductTypePopup open={showPopup} onClose={handlePopupClose} />
     </>

@@ -5,6 +5,7 @@ import {
   Box,
   IconButton,
   Paper,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -84,7 +85,9 @@ const DynamicTable = <T extends RowData>({
   onPageChange,
   showEditAction = true,
   hidePageNumber = false,
+  loading,
 }: DynamicTablePropsWithHide<T>) => {
+  console.log("columns", columns);
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
   const handleNext = () => {
     const maxPage = Math.ceil(totalItems / rowsPerPage) - 1;
@@ -127,29 +130,62 @@ const DynamicTable = <T extends RowData>({
                 )}
               </TableRow>
             </TableHead>
-
-            <TableBody>
-              {data.map((row, index) => (
-                <MemoizedTableRow
-                  key={row.id ? String(row.id) : String(index)}
-                  row={row}
-                  columns={columns}
-                  onEdit={onEdit}
-                  showEditAction={showEditAction}
-                />
-              ))}
-            </TableBody>
+            {loading ? (
+              <TableBody>
+                {[...Array(10)].map((_, index) => (
+                  <TableRow key={index}>
+                    <TableCell
+                      colSpan={
+                        columns.length == 5
+                          ? columns.length + 1
+                          : columns.length
+                      }
+                    >
+                      <Skeleton
+                        variant="rectangular"
+                        height="1.4rem"
+                        sx={{ borderRadius: "0.5rem" }}
+                        animation="wave"
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            ) : data.length === 0 ? (
+              <TableBody>
+                <TableRow>
+                  <TableCell colSpan={columns.length} align="center">
+                    No data found
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            ) : (
+              <TableBody>
+                {data.map((row, index) => (
+                  <MemoizedTableRow
+                    key={row.id ? String(row.id) : String(index)}
+                    row={row}
+                    columns={columns}
+                    onEdit={onEdit}
+                    showEditAction={showEditAction}
+                  />
+                ))}
+              </TableBody>
+            )}
           </Table>
         </TableContainer>
-
-        <PaginationControls
-          page={page}
-          rowsPerPage={rowsPerPage}
-          totalItems={totalItems}
-          onPrevious={handlePrevious}
-          onNext={handleNext}
-          hidePageNumber={hidePageNumber}
-        />
+        {!loading && data.length > 0 ? (
+          <PaginationControls
+            page={page}
+            rowsPerPage={rowsPerPage}
+            totalItems={totalItems}
+            onPrevious={handlePrevious}
+            onNext={handleNext}
+            hidePageNumber={hidePageNumber}
+          />
+        ) : (
+          ""
+        )}
       </Paper>
     </Box>
   );

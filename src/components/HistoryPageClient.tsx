@@ -1,36 +1,94 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { historyColumns } from "@/components/HistoryColumn";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
-
-const mockData = Array.from({ length: 100 }, (_, i) => ({
-  orderIdVersion: `P-2345 (1)`,
-  name: i % 2 === 0 ? "Portable ECG Monitor..." : "Portable ECG System",
-  updatedBy: i % 2 === 0 ? "John Doe" : "Charlie Williamson",
-  status: i % 7 === 5 ? "Failed" : "Triggered",
-  lastSubmitted: "12/05/2025",
-  submissionVersion: (i % 3) + 1,
-}));
+import moment from "moment";
+import { HistoryData, STATUS_LABEL } from "@/interfaces/historyPage";
 
 export default function HistoryPageClient() {
   const [page, setPage] = useState(0);
+  const [data, setData] = useState<HistoryData[]>([]);
   const rowsPerPage = 10;
+  const [totalItems, setTotalItems] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-  const paginatedData = mockData.slice(
-    page * rowsPerPage,
-    (page + 1) * rowsPerPage,
-  );
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const reqBody = {
+          includeFields: {
+            orderHistories: [
+              "itemNumber",
+              "createdAt",
+              "submissionVersion",
+              "itemNumberVersion",
+              "pipelineStatus",
+              "productTypeId",
+              "orderName",
+            ],
+            users: ["name"],
+          },
+          paginationDataRequired: true,
+          includeUserDetails: true,
+          includeProductTypeDetails: false,
+          includeLookupVersionDetails: false,
+          orderBy: "desc",
+          sortBy: "createdAt",
+          pageLimit: rowsPerPage,
+          page: page + 1,
+          filters: {
+            globalSearch: "",
+          },
+        };
+
+        const encodedData = encodeURIComponent(JSON.stringify(reqBody));
+        const response = await fetch(
+          `/api/order_histories/list?data=${encodedData}`,
+        );
+
+        if (!response.ok) throw new Error("Failed to fetch product orders");
+
+        const json = await response.json();
+
+        const list = json?.list || [];
+        const transformedData: HistoryData[] = list.map(
+          (item: HistoryData) => ({
+            orderIdVersion: `${item.itemNumber} (${item.itemNumberVersion})`,
+            name: item?.orderName ?? "--",
+            updatedBy: item?.userDetails?.name || "--",
+            status:
+              STATUS_LABEL[item?.pipelineStatus as keyof typeof STATUS_LABEL] ||
+              "--",
+            lastSubmitted: moment(item?.createdAt).format("DD/MM/YYYY"),
+            submissionVersion: item?.submissionVersion || "--",
+          }),
+        );
+
+        setData(transformedData);
+        setTotalItems(json.totalCount);
+        setPage(json.page - 1);
+        setLoading(false);
+      } catch (err) {
+        console.error("Error loading product orders:", err);
+      }
+    };
+
+    fetchData();
+  }, [page]);
+  const memoizedData = useMemo(() => data, [data]);
 
   return (
     <DynamicTable
       columns={historyColumns}
-      data={paginatedData}
+      data={memoizedData}
       page={page}
       rowsPerPage={rowsPerPage}
-      totalItems={mockData.length}
+      totalItems={totalItems}
       onPageChange={setPage}
-      showEditAction={false} // Action icons are custom rendered
+      showEditAction={false}
+      loading={loading}
     />
   );
 }

@@ -16,6 +16,7 @@ export interface DynamicTableProps<T = RowData> {
   totalItems: number;
   onPageChange: (newPage: number) => void;
   showEditAction?: boolean;
+  loading?: boolean;
 }
 
 export interface ProductOrder extends RowData {
