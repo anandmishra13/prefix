@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import TopNavbar from "@/components/TopNavbar";
 import SideNavbar from "@/components/SideNavbar";
 import { Box, Toolbar } from "@mui/material";
+import { ProductTypeProvider } from "@/context/ProductTypeContext";
 
 const drawerWidth = 240;
 
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             display: "flex",
             flexGrow: 1,
             height: 0, // important: lets flexGrow control height instead of default min-height
-            overflow: "hidden", // prevent horizontal scroll
+            overflowY: "hidden",
           }}
         >
           {/* Sidebar */}
@@ -65,7 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             {/* Add toolbar spacer if TopNavbar uses MUI Toolbar height */}
             <Toolbar variant="dense" />
-            {children}
+            <ProductTypeProvider>{children}</ProductTypeProvider>
           </Box>
         </Box>
       </body>

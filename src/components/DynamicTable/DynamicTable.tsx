@@ -1,31 +1,77 @@
 "use client";
 
-import React from "react";
+import React, { JSX } from "react";
 import {
   Box,
   IconButton,
   Paper,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  Skeleton,
 } from "@mui/material";
 import PaginationControls from "@/components/PaginationControl";
-import { DynamicTableProps } from "@/interfaces/table";
+import {
+  DynamicTableProps,
+  RowData,
+  ColumnDefinition,
+} from "@/interfaces/table";
 import {
   tableCellStyle,
   tableHeaderStyle,
   actionCellStyle,
   tableContainerStyle,
-  tableRowHoverStyle,
   paperStyle,
 } from "./table.styles";
 import Icon from "../IconConfig";
 
-const DynamicTable: React.FC<DynamicTableProps> = ({
+interface MemoizedTableRowProps<T extends RowData> {
+  row: T;
+  columns: ColumnDefinition<T>[];
+  onEdit?: (id: string) => void;
+  showEditAction: boolean;
+}
+
+function TableRowComponent<T extends RowData>({
+  row,
+  columns,
+  onEdit,
+  showEditAction,
+}: MemoizedTableRowProps<T>) {
+  return (
+    <TableRow hover>
+      {columns.map((col) => (
+        <TableCell
+          key={col.id}
+          sx={tableCellStyle}
+          align={col.align as "left" | "center" | "right"}
+        >
+          {col.render
+            ? col.render(row[col.id], row)
+            : String(row[col.id] ?? "-")}
+        </TableCell>
+      ))}
+      {showEditAction && onEdit && (
+        <TableCell sx={actionCellStyle}>
+          <Box display="flex" justifyContent="center" alignItems="center">
+            <IconButton onClick={() => onEdit(String(row.id))}>
+              <Icon name="edit" size={16} />
+            </IconButton>
+          </Box>
+        </TableCell>
+      )}
+    </TableRow>
+  );
+}
+
+const MemoizedTableRow = React.memo(
+  TableRowComponent,
+) as typeof TableRowComponent;
+
+const DynamicTable = <T extends RowData>({
   columns,
   data,
   onEdit,
@@ -35,8 +81,9 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
   onPageChange,
   showEditAction = true,
   loading,
-}) => {
+}: DynamicTableProps<T>) => {
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
+
   const handleNext = () => {
     const maxPage = Math.ceil(totalItems / rowsPerPage) - 1;
     onPageChange(Math.min(page + 1, maxPage));
@@ -56,7 +103,11 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
             <TableHead>
               <TableRow>
                 {columns.map((col) => (
-                  <TableCell key={col.id} sx={tableHeaderStyle}>
+                  <TableCell
+                    key={col.id}
+                    sx={tableHeaderStyle}
+                    align={col.align as "left" | "center" | "right"}
+                  >
                     {col.label}
                   </TableCell>
                 ))}
@@ -99,28 +150,13 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
             ) : (
               <TableBody>
                 {data.map((row, index) => (
-                  <TableRow key={index} hover sx={tableRowHoverStyle}>
-                    {columns.map((col) => (
-                      <TableCell key={col.id} sx={tableCellStyle}>
-                        {col.render
-                          ? col.render(row[col.id], row)
-                          : String(row[col.id] ?? "-")}
-                      </TableCell>
-                    ))}
-                    {showEditAction && onEdit && (
-                      <TableCell sx={actionCellStyle}>
-                        <Box
-                          display="flex"
-                          justifyContent="center"
-                          alignItems="center"
-                        >
-                          <IconButton onClick={() => onEdit(String(row.id))}>
-                            <Icon name="edit" size={16} />
-                          </IconButton>
-                        </Box>
-                      </TableCell>
-                    )}
-                  </TableRow>
+                  <MemoizedTableRow
+                    key={row.id ? String(row.id) : String(index)}
+                    row={row}
+                    columns={columns}
+                    onEdit={onEdit}
+                    showEditAction={showEditAction}
+                  />
                 ))}
               </TableBody>
             )}
@@ -143,4 +179,6 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
   );
 };
 
-export default DynamicTable;
+export default DynamicTable as <T extends RowData>(
+  props: DynamicTableProps<T>,
+) => JSX.Element;

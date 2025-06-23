@@ -33,7 +33,7 @@ const navItems = [
     label: "Role Mapping",
     href: "/role-mapping",
     icon: <Icon name="userSettings" size={20} />,
-    disabled: true,
+    disabled: false,
   },
 ];
 

@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { historyColumns } from "@/components/HistoryColumn";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
 import moment from "moment";
-import { HistoryData } from "@/interfaces/historyPage";
+import { HistoryData, STATUS_LABEL } from "@/interfaces/historyPage";
 
 export default function HistoryPageClient() {
   const [page, setPage] = useState(0);
@@ -26,6 +26,7 @@ export default function HistoryPageClient() {
               "itemNumberVersion",
               "pipelineStatus",
               "productTypeId",
+              // "orderName"
             ],
             users: ["name"],
           },
@@ -37,6 +38,9 @@ export default function HistoryPageClient() {
           sortBy: "createdAt",
           pageLimit: rowsPerPage,
           page: page + 1,
+          filters: {
+            globalSearch: "",
+          },
         };
 
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
@@ -55,7 +59,9 @@ export default function HistoryPageClient() {
             orderIdVersion: `${item.itemNumber} (${item.itemNumberVersion})`,
             name: "--",
             updatedBy: item?.userDetails?.name || "--",
-            status: item?.pipelineStatus || "--",
+            status:
+              STATUS_LABEL[item?.pipelineStatus as keyof typeof STATUS_LABEL] ||
+              "--",
             lastSubmitted: moment(item?.createdAt).format("DD/MM/YYYY"),
             submissionVersion: item?.submissionVersion || "--",
           }),

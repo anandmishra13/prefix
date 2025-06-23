@@ -11,3 +11,9 @@ export interface HistoryData extends RowData {
     name: string;
   };
 }
+
+export const STATUS_LABEL: Record<string, string> = {
+  completed: "Completed",
+  inProgress: "In progress",
+  Failed: "Failed",
+};
