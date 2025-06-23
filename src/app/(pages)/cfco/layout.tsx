@@ -18,7 +18,7 @@ export default function CfcoLayout({
   children: React.ReactNode;
 }) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [searchValue, setSearchValue] = useState(""); // <-- Added state
+  const [searchValue, setSearchValue] = useState("");
 
   return (
     <CommonLayout>
@@ -41,8 +41,8 @@ export default function CfcoLayout({
                 onChange={(e) => setSearchValue(e.target.value)}
               />
 
-              <CustomDropdown defaultOption={bioReactorOption} width={140} />
-              <CustomDropdown defaultOption={abOption} width={120} />
+              <CustomDropdown width={140} />
+              <CustomDropdown width={120} />
             </Box>
           }
         />

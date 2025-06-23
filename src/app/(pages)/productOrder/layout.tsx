@@ -1,3 +1,4 @@
+// ProductOrderLayout.tsx
 "use client";
 
 import React, { useState } from "react";
@@ -7,33 +8,37 @@ import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import Icon from "@/components/IconConfig";
 import { Box } from "@mui/material";
+import { ProductTypeProvider } from "@/context/ProductTypeContext";
 
 export default function ProductOrderLayout({
   children,
+  modal,
 }: {
   children: React.ReactNode;
+  modal?: React.ReactNode;
 }) {
   const [searchValue, setSearchValue] = useState("");
-  const bioReactorOption = { value: "bio-reactor", label: "Bio Reactor" };
 
   return (
-    <CommonLayout>
-      <Box className="product-order-layout">
-        <SubNav
-          rightSection={
-            <Box className="product-order-subnav-right">
-              <Icon name="refresh" size={20} />
-              <CustomDropdown defaultOption={bioReactorOption} />
-              <CustomSearchBar
-                keyword="Order ID"
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-              />
-            </Box>
-          }
-        />
-        <main className="product-order-main">{children}</main>
-      </Box>
-    </CommonLayout>
+    <ProductTypeProvider>
+      <CommonLayout>
+        <Box className="product-order-layout">
+          <SubNav
+            rightSection={
+              <Box className="product-order-subnav-right">
+                <Icon name="refresh" size={20} />
+                <CustomDropdown />
+                <CustomSearchBar
+                  keyword="Order ID"
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
+                />
+              </Box>
+            }
+          />
+          <main className="product-order-main">{children}</main>
+        </Box>
+      </CommonLayout>
+    </ProductTypeProvider>
   );
 }

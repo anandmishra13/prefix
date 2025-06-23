@@ -6,5 +6,6 @@ export interface Option {
 export interface CustomDropdownProps {
   defaultOption: Option;
   style?: React.CSSProperties;
-  width?: number | string;
+  width?: number;
+  productTypeCode?: string;
 }
