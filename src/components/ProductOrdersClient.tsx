@@ -106,7 +106,7 @@ export default function ProductOrdersClient() {
     <DynamicTable
       columns={columns}
       data={memoizedData}
-      onEdit={(id) => handleEdit(id)}
+      onEdit={handleEdit}
       page={page}
       rowsPerPage={rowsPerPage}
       totalItems={totalItems}

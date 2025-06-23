@@ -38,7 +38,6 @@ const SystemFields: React.FC<Props> = ({ systemFields, onChange, mode }) => {
             <Box flexBasis="66.33%">
               {mode === "view" ? (
                 <Typography
-                  width={"100%"}
                   variant="subtitle1"
                   fontSize="0.8rem"
                   color="#00886F"
