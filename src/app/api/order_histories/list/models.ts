@@ -50,6 +50,7 @@ const FiltersSchema = z.object({
   id: z.string().uuid().optional(),
   itemNumber: z.string().optional(),
   itemNumberVersion: z.string().optional(),
+  orderName: z.string().optional(),
   submissionVersion: z.string().optional(),
   lookupVersionId: z.string().uuid().optional(),
   createdByUserId: z.string().uuid().optional(),

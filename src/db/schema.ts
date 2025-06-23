@@ -99,6 +99,7 @@ export const orderHistories = pgTable(
     itemNumberVersion: varchar("item_number_version", {
       length: 255,
     }).notNull(),
+    orderName: varchar("order_name", { length: 255 }).notNull(),
     productTypeId: uuid("product_type_id")
       .notNull()
       .references(() => productTypes.id),
