@@ -2,28 +2,11 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
-import { ColumnDefinition, RowData } from "@/interfaces/table";
+import { ApiOrder, ColumnDefinition, ProductOrder } from "@/interfaces/table";
 import { useProductType } from "@/context/ProductTypeContext";
 import { useRouter } from "next/navigation";
-
-interface ProductOrder extends RowData {
-  itemNumber: string;
-  productType: string;
-  finalizedDate: string;
-  submissionVersion: string;
-  productFamilyFromOriginProduct: string;
-}
-
-interface ApiOrder {
-  id: string;
-  attributes?: {
-    itemNumber?: string;
-    productType?: string;
-    finalizedDate?: string;
-    submissionVersion?: string;
-    productFamilyFromOriginProduct?: string;
-  };
-}
+import ProductTypePopup from "./Modal/ProductType";
+import Cookies from "js-cookie";
 
 export default function ProductOrdersClient() {
   const { productTypeCode } = useProductType();
@@ -37,6 +20,10 @@ export default function ProductOrdersClient() {
   const handleEdit = (id: string) => {
     console.log("ID is required for future purpose", id);
     router.push("productOrder/edit");
+  };
+
+  const handlePopupClose = () => {
+    setShowPopup(false);
   };
 
   useEffect(() => {
@@ -117,16 +104,27 @@ export default function ProductOrdersClient() {
   );
 
   const memoizedData = useMemo(() => data, [data]);
+  const [showPopup, setShowPopup] = useState(false);
+
+  useEffect(() => {
+    const hasProductType = Cookies.get("productType");
+    if (!hasProductType) {
+      setShowPopup(true);
+    }
+  }, []);
 
   return (
-    <DynamicTable
-      columns={columns}
-      data={memoizedData}
-      onEdit={(id) => handleEdit(id)}
-      page={page}
-      rowsPerPage={rowsPerPage}
-      totalItems={totalItems}
-      onPageChange={setPage}
-    />
+    <>
+      <DynamicTable
+        columns={columns}
+        data={memoizedData}
+        onEdit={(id) => handleEdit(id)}
+        page={page}
+        rowsPerPage={rowsPerPage}
+        totalItems={totalItems}
+        onPageChange={setPage}
+      />
+      <ProductTypePopup open={showPopup} onClose={handlePopupClose} />
+    </>
   );
 }

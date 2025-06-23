@@ -13,19 +13,7 @@ import "@/styles/globals.scss";
 import { useProductType } from "@/context/ProductTypeContext";
 import { toLabel } from "@/utils/app/fontformatters/tolabel";
 import { CustomDropdownProps } from "@/interfaces/dropDown";
-
-interface Option {
-  value: string;
-  label: string;
-  productTypeCode?: string;
-}
-
-interface ApiProductType {
-  id: string;
-  name: string;
-  isActive?: boolean;
-  productTypeCode?: string;
-}
+import { ApiProductType, Option } from "@/interfaces/productType";
 
 const CustomDropdown: React.FC<CustomDropdownProps> = ({
   style,
