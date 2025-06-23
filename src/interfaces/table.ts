@@ -43,4 +43,3 @@ export interface MemoizedTableRowProps<T extends RowData> {
   onEdit?: (id: string) => void;
   showEditAction: boolean;
 }
-
