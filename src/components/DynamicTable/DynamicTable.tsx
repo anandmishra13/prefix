@@ -11,6 +11,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Skeleton,
 } from "@mui/material";
 import PaginationControls from "@/components/PaginationControl";
 import { DynamicTableProps } from "@/interfaces/table";
@@ -33,6 +34,7 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
   totalItems,
   onPageChange,
   showEditAction = true,
+  loading,
 }) => {
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
   const handleNext = () => {
@@ -71,43 +73,71 @@ const DynamicTable: React.FC<DynamicTableProps> = ({
                 )}
               </TableRow>
             </TableHead>
-
-            <TableBody>
-              {data.map((row, index) => (
-                <TableRow key={index} hover sx={tableRowHoverStyle}>
-                  {columns.map((col) => (
-                    <TableCell key={col.id} sx={tableCellStyle}>
-                      {col.render
-                        ? col.render(row[col.id], row)
-                        : String(row[col.id] ?? "-")}
+            {loading ? (
+              <TableBody>
+                {[...Array(10)].map((_, index) => (
+                  <TableRow key={index}>
+                    <TableCell colSpan={columns.length}>
+                      <Skeleton
+                        variant="rectangular"
+                        height="1.4rem"
+                        sx={{ borderRadius: "0.5rem" }}
+                        animation="wave"
+                      />
                     </TableCell>
-                  ))}
-                  {showEditAction && onEdit && (
-                    <TableCell sx={actionCellStyle}>
-                      <Box
-                        display="flex"
-                        justifyContent="center"
-                        alignItems="center"
-                      >
-                        <IconButton onClick={() => onEdit(String(row.id))}>
-                          <Icon name="edit" size={16} />
-                        </IconButton>
-                      </Box>
-                    </TableCell>
-                  )}
+                  </TableRow>
+                ))}
+              </TableBody>
+            ) : data.length === 0 ? (
+              <TableBody>
+                <TableRow>
+                  <TableCell colSpan={columns.length} align="center">
+                    No data found
+                  </TableCell>
                 </TableRow>
-              ))}
-            </TableBody>
+              </TableBody>
+            ) : (
+              <TableBody>
+                {data.map((row, index) => (
+                  <TableRow key={index} hover sx={tableRowHoverStyle}>
+                    {columns.map((col) => (
+                      <TableCell key={col.id} sx={tableCellStyle}>
+                        {col.render
+                          ? col.render(row[col.id], row)
+                          : String(row[col.id] ?? "-")}
+                      </TableCell>
+                    ))}
+                    {showEditAction && onEdit && (
+                      <TableCell sx={actionCellStyle}>
+                        <Box
+                          display="flex"
+                          justifyContent="center"
+                          alignItems="center"
+                        >
+                          <IconButton onClick={() => onEdit(String(row.id))}>
+                            <Icon name="edit" size={16} />
+                          </IconButton>
+                        </Box>
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))}
+              </TableBody>
+            )}
           </Table>
         </TableContainer>
 
-        <PaginationControls
-          page={page}
-          rowsPerPage={rowsPerPage}
-          totalItems={totalItems}
-          onPrevious={handlePrevious}
-          onNext={handleNext}
-        />
+        {!loading && data.length > 0 ? (
+          <PaginationControls
+            page={page}
+            rowsPerPage={rowsPerPage}
+            totalItems={totalItems}
+            onPrevious={handlePrevious}
+            onNext={handleNext}
+          />
+        ) : (
+          ""
+        )}
       </Paper>
     </Box>
   );
