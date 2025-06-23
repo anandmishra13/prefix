@@ -70,6 +70,10 @@ const MemoizedTableRow = React.memo(
   TableRowComponent,
 ) as typeof TableRowComponent;
 
+interface DynamicTablePropsWithHide<T> extends DynamicTableProps<T> {
+  hidePageNumber?: boolean;
+}
+
 const DynamicTable = <T extends RowData>({
   columns,
   data,
@@ -79,7 +83,8 @@ const DynamicTable = <T extends RowData>({
   totalItems,
   onPageChange,
   showEditAction = true,
-}: DynamicTableProps<T>) => {
+  hidePageNumber = false,
+}: DynamicTablePropsWithHide<T>) => {
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
 
   const handleNext = () => {
@@ -103,8 +108,8 @@ const DynamicTable = <T extends RowData>({
                 {columns.map((col) => (
                   <TableCell
                     key={col.id}
-                    sx={tableHeaderStyle}
-                    align={col.align as "left" | "center" | "right"}
+                    sx={{ ...tableHeaderStyle, fontWeight: "bold" }}
+                    align={col.align as "left" | "center" | "right" | undefined}
                   >
                     {col.label}
                   </TableCell>
@@ -115,6 +120,7 @@ const DynamicTable = <T extends RowData>({
                       ...tableHeaderStyle,
                       width: "100px",
                       textAlign: "center",
+                      fontWeight: "bold",
                     }}
                   >
                     Actions
@@ -143,6 +149,7 @@ const DynamicTable = <T extends RowData>({
           totalItems={totalItems}
           onPrevious={handlePrevious}
           onNext={handleNext}
+          hidePageNumber={hidePageNumber}
         />
       </Paper>
     </Box>
@@ -150,5 +157,5 @@ const DynamicTable = <T extends RowData>({
 };
 
 export default DynamicTable as <T extends RowData>(
-  props: DynamicTableProps<T>,
+  props: DynamicTablePropsWithHide<T>,
 ) => JSX.Element;

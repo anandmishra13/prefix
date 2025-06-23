@@ -17,3 +17,29 @@ export interface DynamicTableProps<T = RowData> {
   onPageChange: (newPage: number) => void;
   showEditAction?: boolean;
 }
+
+export interface ProductOrder extends RowData {
+  itemNumber: string;
+  productType: string;
+  finalizedDate: string;
+  submissionVersion: string;
+  productFamilyFromOriginProduct: string;
+}
+
+export interface ApiOrder {
+  id: string;
+  attributes?: {
+    itemNumber?: string;
+    productType?: string;
+    finalizedDate?: string;
+    submissionVersion?: string;
+    productFamilyFromOriginProduct?: string;
+  };
+}
+
+export interface MemoizedTableRowProps<T extends RowData> {
+  row: T;
+  columns: ColumnDefinition<T>[];
+  onEdit?: (id: string) => void;
+  showEditAction: boolean;
+}

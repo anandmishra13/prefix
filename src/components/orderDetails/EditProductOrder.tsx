@@ -88,13 +88,12 @@ const EditProductOrder: React.FC<Props> = ({
               <Box flexBasis={mode === "view" ? "33.33%" : "36.33%"}>
                 {field.options ? (
                   <CustomDropdown
-                    width={"100%"}
+                    width={100}
                     defaultOption={field.value}
                     allOptions={field.options}
                   />
                 ) : (
                   <Typography
-                    width={"100%"}
                     variant="subtitle1"
                     fontSize="0.8rem"
                     color="#00886F"
