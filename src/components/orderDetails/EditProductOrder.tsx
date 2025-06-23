@@ -1,14 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  Box,
-  Typography,
-  TextField,
-  MenuItem,
-  Divider,
-  Checkbox,
-} from "@mui/material";
+import { Box, Typography, TextField, Divider, Checkbox } from "@mui/material";
 import CustomDropdown from "../customDropdown";
 import SystemFields from "./SystemFields";
 import { Props } from "@/interfaces/editProduct";
