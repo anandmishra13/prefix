@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Typography, Button } from "@mui/material";
+import { Box, Button } from "@mui/material";
 
 interface PaginationControlsProps {
   page: number;
@@ -28,10 +28,7 @@ const PaginationControls: React.FC<PaginationControlsProps> = ({
         px: 2,
       }}
     >
-      <Typography variant="body2">
-        Page: {page + 1} of {totalPages}
-      </Typography>
-
+      <span />
       <Box>
         <Button
           variant="outlined"

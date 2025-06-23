@@ -8,9 +8,6 @@ import Icon from "@/components/IconConfig";
 import Modal from "@/components/Modal/Modal";
 import { Box, Button } from "@mui/material";
 import React, { useState } from "react";
-import dropdownOptions from "@/dummy_data/dropdown_options.json";
-const bioReactorOption = { value: "bio-reactor", label: "Bio Reactor" };
-const abOption = { value: "ab", label: "AB(Last upd..)" };
 
 export default function CfcoLayout({
   children,
@@ -19,7 +16,6 @@ export default function CfcoLayout({
 }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [searchValue, setSearchValue] = useState(""); // <-- Added state
-  const dropDownOptions = dropdownOptions;
   return (
     <CommonLayout>
       <Box className="cfco-layout-container">
@@ -41,16 +37,8 @@ export default function CfcoLayout({
                 onChange={(e) => setSearchValue(e.target.value)}
               />
 
-              <CustomDropdown
-                allOptions={dropDownOptions}
-                defaultOption={bioReactorOption.value}
-                width={140}
-              />
-              <CustomDropdown
-                allOptions={dropDownOptions}
-                defaultOption={abOption.value}
-                width={120}
-              />
+              <CustomDropdown width={140} />
+              <CustomDropdown width={120} fetchVersions={true} />
             </Box>
           }
         />
