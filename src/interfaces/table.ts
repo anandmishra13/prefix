@@ -36,3 +36,10 @@ export interface ApiOrder {
     productFamilyFromOriginProduct?: string;
   };
 }
+
+export interface MemoizedTableRowProps<T extends RowData> {
+  row: T;
+  columns: ColumnDefinition<T>[];
+  onEdit?: (id: string) => void;
+  showEditAction: boolean;
+}

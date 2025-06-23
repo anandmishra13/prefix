@@ -8,7 +8,6 @@ import CustomSearchBar from "@/components/CustomSearchBar";
 import Icon from "@/components/IconConfig";
 
 import { Box } from "@mui/material";
-import { ProductTypeProvider } from "@/context/ProductTypeContext";
 import { useProductTypes } from "@/services/productTypes/useProductTypes";
 import Cookies from "js-cookie";
 
@@ -33,42 +32,40 @@ export default function ProductOrderLayout({
   }, []);
 
   return (
-    <ProductTypeProvider>
-      <CommonLayout>
-        <Box className="product-order-layout">
-          <SubNav
-            rightSection={
+    <CommonLayout>
+      <Box className="product-order-layout">
+        <SubNav
+          rightSection={
+            <Box
+              className="product-order-subnav-right"
+              display="flex"
+              alignItems="center"
+              gap={2}
+            >
+              <Icon name="refresh" size={20} />
+
               <Box
-                className="product-order-subnav-right"
-                display="flex"
+                position="relative"
+                display="inline-flex"
                 alignItems="center"
-                gap={2}
               >
-                <Icon name="refresh" size={20} />
-
-                <Box
-                  position="relative"
-                  display="inline-flex"
-                  alignItems="center"
-                >
-                  <CustomDropdown
-                    defaultOption={defaultProductType ?? ""}
-                    allOptions={productTypeOptions}
-                  />
-                </Box>
-
-                <CustomSearchBar
-                  keyword="Order ID"
-                  value={searchValue}
-                  onChange={(e) => setSearchValue(e.target.value)}
+                <CustomDropdown
+                  defaultOption={defaultProductType ?? ""}
+                  allOptions={productTypeOptions}
                 />
               </Box>
-            }
-          />
 
-          <main className=" main-content">{children}</main>
-        </Box>
-      </CommonLayout>
-    </ProductTypeProvider>
+              <CustomSearchBar
+                keyword="Order ID"
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+              />
+            </Box>
+          }
+        />
+
+        <main className=" main-content">{children}</main>
+      </Box>
+    </CommonLayout>
   );
 }

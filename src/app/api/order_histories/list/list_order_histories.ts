@@ -39,6 +39,9 @@ import {
 const DIRECT_FILTERS = [
   OHCN.productTypeId,
   OHCN.itemNumber,
+  OHCN.itemNumberVersion,
+  OHCN.orderName,
+  OHCN.submissionVersion,
   OHCN.id,
   OHCN.lookupVersionId,
   OHCN.createdByUserId,
@@ -272,6 +275,7 @@ const applyIndirectFilters = (
       ilike(orderHistories.itemNumber, searchString),
       ilike(users.name, searchString),
       ilike(productTypes.name, searchString),
+      ilike(orderHistories.orderName, searchString),
     );
 
     if (filters) newFilters.push(filters);
