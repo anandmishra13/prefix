@@ -39,7 +39,7 @@ const RoleMappingWrapper: React.FC<Props> = ({ roleMappings, onChange }) => {
           <Typography
             flex={1}
             fontWeight={500}
-            fontSize={"0.8rem"}
+            fontSize={"1rem"}
             color="text.secondary"
           >
             System Roles
@@ -47,7 +47,7 @@ const RoleMappingWrapper: React.FC<Props> = ({ roleMappings, onChange }) => {
           <Typography
             flex={1}
             fontWeight={500}
-            fontSize={"0.8rem"}
+            fontSize={"1rem"}
             color="text.secondary"
           >
             Azure AD Roles
@@ -62,14 +62,52 @@ const RoleMappingWrapper: React.FC<Props> = ({ roleMappings, onChange }) => {
               onChange={(e) => onChange(idx, "role", e.target.value)}
               size="small"
               fullWidth
-              sx={{ flex: 1 }}
               placeholder="e.g., Reviewer"
+              sx={{
+                flex: 1,
+                "& .MuiInputBase-input": {
+                  color: "text.secondary", // actual text color
+                },
+                "& .MuiInputBase-input::placeholder": {
+                  color: "text.secondary", // placeholder color
+                  opacity: 1, // ensure it doesn't get faded
+                },
+                "& .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "text.secondary", // optional: change border color
+                },
+                "&:hover .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "text.secondary", // border on hover
+                },
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "text.secondary", // border on focus
+                },
+              }}
             />
 
             <FormControl size="small" fullWidth sx={{ flex: 1 }}>
               <Select
                 value={item.permissions}
                 onChange={(e) => onChange(idx, "permissions", e.target.value)}
+                displayEmpty
+                sx={{
+                  color: "text.secondary",
+                  "& .MuiSelect-select": {
+                    color: "text.secondary",
+                  },
+                  "& .MuiSvgIcon-root": {
+                    color: "text.secondary", // Optional: change icon color too
+                  },
+                }}
+                renderValue={(selected) => {
+                  if (!selected) {
+                    return (
+                      <span style={{ color: "rgba(0, 0, 0, 0.38)" }}>
+                        Select permission
+                      </span>
+                    ); // default MUI placeholder style
+                  }
+                  return selected;
+                }}
               >
                 {permissionOptions.map((opt) => (
                   <MenuItem key={opt} value={opt}>

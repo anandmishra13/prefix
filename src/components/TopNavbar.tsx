@@ -35,7 +35,7 @@ export default function TopNavbar() {
             </Box>
 
             {/* Right Section: Notification + Avatar */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
               {/* Notification Icon */}
               {/* <Box
                 component="img"
@@ -54,7 +54,16 @@ export default function TopNavbar() {
               /> */}
 
               {/* Avatar + Down Arrow */}
-              <Avatar sx={{ bgcolor: deepOrange[500] }}>N</Avatar>
+              <Avatar
+                sx={{
+                  bgcolor: deepOrange[500],
+                  width: 30,
+                  height: 30,
+                  fontSize: "0.8rem",
+                }}
+              >
+                N
+              </Avatar>
               <KeyboardArrowDown sx={{ fontSize: 20 }} />
             </Box>
           </Box>

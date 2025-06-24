@@ -14,7 +14,9 @@ export default function RoleMappingLayout({
     <CommonLayout>
       <Box className="product-order-layout">
         <SubNav />
-        <main className="product-order-main">{children}</main>
+        <main className="product-order-main" style={{ marginTop: "2.5rem" }}>
+          {children}
+        </main>
       </Box>
     </CommonLayout>
   );

@@ -1,5 +1,3 @@
-// import PageHeader from "@/components/PageHeader";
-// import { Button, TextField } from "@mui/material";
 "use client";
 import PageContentWrapper from "@/components/PageWrapper";
 import RoleMappingWrapper, { RoleMappingItem } from "@/components/RoleMapping";
@@ -22,7 +20,6 @@ export default function RoleMapping() {
     setMappings(updated);
   };
 
-  //   const { orderID } = params;
   return (
     <div>
       <PageContentWrapper>

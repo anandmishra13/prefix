@@ -35,6 +35,12 @@ const navItems = [
     icon: <Icon name="userSettings" size={20} />,
     disabled: false,
   },
+  {
+    label: "Help",
+    href: "/docs/coming_soon.pdf",
+    icon: <Icon name="userSettings" size={20} />,
+    disabled: false,
+  },
 ];
 
 export default function SideNavbar() {
@@ -80,13 +86,14 @@ export default function SideNavbar() {
               key={label}
               component={!disabled ? Link : "div"} // Prevent navigation
               href={!disabled ? href : undefined}
-              selected={pathname === href}
+              selected={pathname.startsWith(href)}
               disabled={disabled}
               sx={{
                 padding: "4px",
                 borderRadius: "8px",
                 color: disabled ? "#B0B0B0" : "#475466", // Slightly dimmed
                 fontSize: "14px",
+                fontWeight: "600",
                 cursor: disabled ? "not-allowed" : "pointer",
                 pointerEvents: disabled ? "none" : "auto", // Prevent interaction
                 opacity: disabled ? 0.9 : 1, // Still visible but muted
@@ -108,7 +115,7 @@ export default function SideNavbar() {
                   <Typography
                     sx={{
                       color: disabled ? "#B0B0B0" : "#475466",
-                      fontWeight: pathname === href ? 600 : 500,
+                      fontWeight: 600,
                       fontSize: "14px",
                     }}
                   >
