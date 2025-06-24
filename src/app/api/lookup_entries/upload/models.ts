@@ -1,8 +1,7 @@
-// models.ts
 import { z } from "zod";
 
 export const CFCODataSchema = z.object({
-  Type: z.string(), // "CF" or "CO"
+  Type: z.string(),
   Identifier: z.string(),
   Description: z.string(),
   Parent: z.string(),

@@ -12,7 +12,7 @@ import { useCallback, useRef, useState } from "react";
 import UploadStep from "./UploadStep";
 import ReviewStep from "./ReviewStep";
 import CustomSnackbar from "../CustomSnackbar";
-import { UplodeMasterDataApi } from "@/services/cfco/cfco_service";
+import { UploadMasterDataApi } from "@/services/cfco/cfco_service";
 
 type RowData = Record<string, string | number>;
 interface ModalProps {
@@ -79,7 +79,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
       formData.append("file", selectedFile);
       formData.append("lookup_version", "4af28a55-b142-4348-bc7c-e1ee39578a3e");
 
-      const response = await UplodeMasterDataApi(formData);
+      const response = await UploadMasterDataApi(formData);
       console.log(response);
 
       if (response.error) {

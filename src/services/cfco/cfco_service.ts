@@ -1,9 +1,9 @@
 // import { cookies } from 'next/headers';
 
 // uplode master data file api
-export async function UplodeMasterDataApi(formData: FormData) {
+export async function UploadMasterDataApi(formData: FormData) {
   try {
-    const res = await fetch("/api/lookup_entries/uplode", {
+    const res = await fetch("/api/lookup_entries/upload", {
       method: "POST",
       body: formData,
     });

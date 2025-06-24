@@ -1,6 +1,5 @@
-// app/api/upload/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { processUploadedCFCOFile } from "./uplode_lookup_entries";
+import { processUploadedCFCOFile } from "./upload_lookup_entries";
 
 export async function POST(request: NextRequest) {
   try {
