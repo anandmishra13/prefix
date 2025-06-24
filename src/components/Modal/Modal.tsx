@@ -8,7 +8,7 @@ import {
   IconButton,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import UploadStep from "./UploadStep";
 import ReviewStep from "./ReviewStep";
 import CustomSnackbar from "../CustomSnackbar";
@@ -29,6 +29,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
   const [step, setStep] = useState<"upload" | "review">("upload");
   const [currentPage, setCurrentPage] = useState(1);
   const [showSnackbar, setShowSnackbar] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const entriesPerPage = 5;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,34 +38,9 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
       alert("Please upload a valid .xlsx file.");
       return;
     }
-
     setSelectedFile(file);
     setUploadProgress(0);
     setStep("upload");
-    // setFileURL(URL.createObjectURL(file));
-
-    // const reader = new FileReader();
-    // reader.onload = (event) => {
-    //   const data = new Uint8Array(event.target?.result as ArrayBuffer);
-    //   const workbook = XLSX.read(data, { type: "array" });
-    //   const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-    //   const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as (
-    //     | string
-    //     | number
-    //     | null
-    //   )[][];
-    //   const headers = jsonData[0] as string[];
-    //   const rows = jsonData.slice(1);
-    //   const structured = rows.map((row) =>
-    //     headers.reduce((obj: Record<string, string | number>, key, i) => {
-    //       obj[key] = row[i] ?? "";
-    //       return obj;
-    //     }, {}),
-    //   );
-    //   setSheetData(structured);
-    // };
-    // reader.readAsArrayBuffer(file);
-
     let progress = 0;
     const interval = setInterval(() => {
       progress += 100 / (3000 / 100);
@@ -87,18 +63,33 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
   };
 
   const handleNext = async () => {
-    const formData = new FormData();
-    formData.append("file", selectedFile as File);
-    formData.append("lookup_version", "4af28a55-b142-4348-bc7c-e1ee39578a3e");
-    const response = await UplodeMasterDataApi(formData);
-    console.log(response);
+    if (!selectedFile) return;
+    setIsLoading(true);
 
-    if (response.error) {
-      return;
-    } else {
-      console.log(response.response.data);
-      setSheetData(response.response.data);
-      setStep("review");
+    try {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("lookup_version", "4af28a55-b142-4348-bc7c-e1ee39578a3e");
+
+      const response = await UplodeMasterDataApi(formData);
+      console.log(response);
+
+      if (response.error) {
+        return;
+      }
+
+      if (response.response?.data) {
+        console.log(response.response.data);
+        setSheetData(response.response.data);
+        setStep("review");
+      } else {
+        alert("No data received from the server.");
+      }
+    } catch (err) {
+      console.error("Error uploading file:", err);
+      alert("Failed to upload file. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
   const handleBack = () => setStep("upload");
@@ -107,6 +98,10 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     onClose();
     handleRemoveFile();
   };
+  const handleClose = useCallback(() => {
+    handleRemoveFile();
+    onClose();
+  }, [handleRemoveFile, onClose]);
 
   const totalPages = Math.ceil(sheetData.length / entriesPerPage);
   const paginatedData = sheetData.slice(
@@ -118,7 +113,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     <>
       <Dialog
         open={open}
-        onClose={onClose}
+        onClose={handleClose}
         maxWidth="sm"
         fullWidth
         BackdropProps={{ sx: { backgroundColor: "#D9D9D96B" } }}
@@ -131,7 +126,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
           }}
         >
           Upload New Version
-          <IconButton onClick={onClose} size="small">
+          <IconButton onClick={handleClose} size="small">
             <CloseIcon />
           </IconButton>
         </DialogTitle>
@@ -169,7 +164,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
           {step === "upload" ? (
             <>
               <Button
-                onClick={onClose}
+                onClick={handleClose}
                 variant="outlined"
                 sx={{
                   textTransform: "none",
@@ -181,7 +176,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
               </Button>
               <Button
                 onClick={handleNext}
-                disabled={!selectedFile || uploadProgress !== 100}
+                disabled={!selectedFile || uploadProgress !== 100 || isLoading}
                 variant="contained"
                 sx={{
                   textTransform: "none",
@@ -192,7 +187,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
                   color: "#FFF",
                 }}
               >
-                Next
+                {isLoading ? "Processing..." : "Next"}
               </Button>
             </>
           ) : (
