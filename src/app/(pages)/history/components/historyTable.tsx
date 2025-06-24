@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { historyColumns } from "@/components/HistoryColumn";
+import { historyColumns } from "@/app/(pages)/history/components/HistoryColumn";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
 import moment from "moment";
-import { HistoryData, STATUS_LABEL } from "@/interfaces/historyPage";
+import { HistoryData, HistoryTableProps, STATUS_LABEL } from "../interface";
 
-export default function HistoryPageClient() {
+export default function HistoryTable({ search }: HistoryTableProps) {
   const [page, setPage] = useState(0);
   const [data, setData] = useState<HistoryData[]>([]);
   const rowsPerPage = 10;
@@ -14,6 +14,7 @@ export default function HistoryPageClient() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    console.log("search", search);
     const fetchData = async () => {
       try {
         setLoading(true);
@@ -74,9 +75,9 @@ export default function HistoryPageClient() {
         console.error("Error loading product orders:", err);
       }
     };
-
     fetchData();
-  }, [page]);
+  }, [page, search]);
+
   const memoizedData = useMemo(() => data, [data]);
 
   return (
