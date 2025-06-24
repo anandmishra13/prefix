@@ -33,6 +33,18 @@ interface ResponseGroup {
 interface ResponseData {
   list: ResponseGroup[];
 }
+interface FlattenedEntry {
+  Type: "CF" | "CO";
+  Identifier: string;
+  Description: string;
+  versionName: string;
+}
+
+interface ComparedRow extends ExcelRow {
+  "Old Value"?: string;
+  "New Value"?: string;
+  "Change Detect": boolean;
+}
 
 // ---------------------- Excel Parser ----------------------
 
@@ -122,60 +134,60 @@ export async function processUploadedCFCOFile(
 async function compareDescriptions(
   excelData: ExcelRow[],
   responseData: ResponseData,
-): Promise<ExcelRow[]> {
-  const updatedRows: ExcelRow[] = [];
+): Promise<ComparedRow[]> {
+  // Flatten CF and CO entries
+  const flattened: FlattenedEntry[] = [];
 
-  for (const excelEntry of excelData) {
-    if (excelEntry.Type === "CF") {
-      const cfMatch = responseData.list.find(
-        (group) => group.identifier === excelEntry.Identifier,
-      );
+  for (const group of responseData.list) {
+    // Add CF entry
+    flattened.push({
+      Type: "CF",
+      Identifier: group.identifier,
+      Description: group.description || "",
+      versionName: group.lookupVersionDetails?.versionName || "",
+    });
 
-      if (cfMatch) {
-        if (cfMatch.description !== excelEntry.Description) {
-          updatedRows.push({
-            ...excelEntry,
-            Description: cfMatch.description,
-            NewData: excelEntry.Description?.trim() || null,
-          });
-        } else {
-          updatedRows.push({ ...excelEntry, NewData: null });
-        }
-      } else {
-        updatedRows.push({ ...excelEntry, NewData: null });
-      }
-    }
-
-    if (excelEntry.Type === "CO") {
-      let matchFound = false;
-
-      for (const group of responseData.list) {
-        const coMatch = group.availableIdentifiers.find(
-          (item) => item.identifier === excelEntry.Identifier,
-        );
-
-        if (coMatch) {
-          matchFound = true;
-
-          if (coMatch.description !== excelEntry.Description) {
-            updatedRows.push({
-              ...excelEntry,
-              Description: coMatch.description,
-              NewData: excelEntry.Description?.trim() || null,
-            });
-          } else {
-            updatedRows.push({ ...excelEntry, NewData: null });
-          }
-
-          break; // stop once matched
-        }
-      }
-
-      if (!matchFound) {
-        updatedRows.push({ ...excelEntry, NewData: null });
-      }
+    // Add each CO entry under that CF
+    for (const co of group.availableIdentifiers || []) {
+      flattened.push({
+        Type: "CO",
+        Identifier: co.identifier,
+        Description: co.description || "",
+        versionName: group.lookupVersionDetails?.versionName || "",
+      });
     }
   }
 
-  return updatedRows;
+  const result: ComparedRow[] = [];
+
+  for (const excelEntry of excelData) {
+    const match = flattened.find(
+      (item) =>
+        item.Identifier === excelEntry.Identifier &&
+        item.Type === excelEntry.Type,
+    );
+
+    if (!match) {
+      // Identifier not found in backend, mark as changed
+      result.push({
+        ...excelEntry,
+        "Old Value": "",
+        "New Value": excelEntry.Description,
+        "Change Detect": true,
+      });
+      continue;
+    }
+
+    const isChanged =
+      match.Description.trim() !== excelEntry.Description.trim();
+
+    result.push({
+      ...excelEntry,
+      "Old Value": match.Description,
+      "New Value": isChanged ? excelEntry.Description : "",
+      "Change Detect": isChanged,
+    });
+  }
+
+  return result;
 }

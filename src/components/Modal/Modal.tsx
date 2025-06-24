@@ -9,10 +9,10 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useRef, useState } from "react";
-import * as XLSX from "xlsx";
 import UploadStep from "./UploadStep";
 import ReviewStep from "./ReviewStep";
 import CustomSnackbar from "../CustomSnackbar";
+import { UplodeMasterDataApi } from "@/services/cfco/cfco_service";
 
 type RowData = Record<string, string | number>;
 interface ModalProps {
@@ -41,29 +41,29 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     setSelectedFile(file);
     setUploadProgress(0);
     setStep("upload");
-    setFileURL(URL.createObjectURL(file));
+    // setFileURL(URL.createObjectURL(file));
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const data = new Uint8Array(event.target?.result as ArrayBuffer);
-      const workbook = XLSX.read(data, { type: "array" });
-      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-      const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as (
-        | string
-        | number
-        | null
-      )[][];
-      const headers = jsonData[0] as string[];
-      const rows = jsonData.slice(1);
-      const structured = rows.map((row) =>
-        headers.reduce((obj: Record<string, string | number>, key, i) => {
-          obj[key] = row[i] ?? "";
-          return obj;
-        }, {}),
-      );
-      setSheetData(structured);
-    };
-    reader.readAsArrayBuffer(file);
+    // const reader = new FileReader();
+    // reader.onload = (event) => {
+    //   const data = new Uint8Array(event.target?.result as ArrayBuffer);
+    //   const workbook = XLSX.read(data, { type: "array" });
+    //   const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+    //   const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as (
+    //     | string
+    //     | number
+    //     | null
+    //   )[][];
+    //   const headers = jsonData[0] as string[];
+    //   const rows = jsonData.slice(1);
+    //   const structured = rows.map((row) =>
+    //     headers.reduce((obj: Record<string, string | number>, key, i) => {
+    //       obj[key] = row[i] ?? "";
+    //       return obj;
+    //     }, {}),
+    //   );
+    //   setSheetData(structured);
+    // };
+    // reader.readAsArrayBuffer(file);
 
     let progress = 0;
     const interval = setInterval(() => {
@@ -86,11 +86,26 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const handleNext = () => setStep("review");
+  const handleNext = async () => {
+    const formData = new FormData();
+    formData.append("file", selectedFile as File);
+    formData.append("lookup_version", "4af28a55-b142-4348-bc7c-e1ee39578a3e");
+    const response = await UplodeMasterDataApi(formData);
+    console.log(response);
+
+    if (response.error) {
+      return;
+    } else {
+      console.log(response.response.data);
+      setSheetData(response.response.data);
+      setStep("review");
+    }
+  };
   const handleBack = () => setStep("upload");
   const handleUpload = () => {
     setShowSnackbar(true);
     onClose();
+    handleRemoveFile();
   };
 
   const totalPages = Math.ceil(sheetData.length / entriesPerPage);
