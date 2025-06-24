@@ -23,6 +23,59 @@ export const users = pgTable("users", {
     .notNull(),
 });
 
+export const roleMappings = pgTable("role_mappings", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  azureAdRole: varchar("azure_ad_role", { length: 255 }).notNull(),
+  appRole: varchar("app_role", { length: 255 }).notNull(),
+  createdBy: uuid("created_by")
+    .notNull()
+    .references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const permissions = pgTable("permissions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 255 }).notNull(),
+  moduleName: varchar("module_name", { length: 255 }).notNull(),
+  action: varchar("action", { length: 255 }).notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const rolePermissions = pgTable(
+  "role_permissions",
+  {
+    roleMappingId: uuid("role_mapping_id")
+      .notNull()
+      .references(() => roleMappings.id),
+    permissionId: uuid("permission_id")
+      .notNull()
+      .references(() => permissions.id),
+    grantedBy: uuid("granted_by")
+      .notNull()
+      .references(() => users.id),
+    grantedAt: timestamp("granted_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("role_mapping_id_permission_id_unique").on(
+      table.roleMappingId,
+      table.permissionId,
+    ),
+  ],
+);
+
 export const productTypes = pgTable("product_types", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),

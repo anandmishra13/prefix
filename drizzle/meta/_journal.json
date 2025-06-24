@@ -15,6 +15,13 @@
       "when": 1750744819072,
       "tag": "0001_product_type_active_const",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1750763515741,
+      "tag": "0002_roles_and_perms",
+      "breakpoints": true
     }
   ]
 }
