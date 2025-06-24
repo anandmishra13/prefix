@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import { historyColumns } from "@/app/(pages)/history/components/HistoryColumn";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
-import moment from "moment";
 import { HistoryData, HistoryTableProps, STATUS_LABEL } from "../interface";
+import { formatDateMMDDYYYY } from "@/utils/formatters";
 
 export default function HistoryTable({ search }: HistoryTableProps) {
   const [page, setPage] = useState(0);
@@ -62,7 +62,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
             status:
               STATUS_LABEL[item?.pipelineStatus as keyof typeof STATUS_LABEL] ||
               "--",
-            lastSubmitted: moment(item?.createdAt).format("DD/MM/YYYY"),
+            lastSubmitted: formatDateMMDDYYYY(item?.createdAt),
             submissionVersion: item?.submissionVersion || "--",
           }),
         );

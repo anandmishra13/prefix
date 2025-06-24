@@ -13,7 +13,6 @@ export default function HistoryPage() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    console.log("value", value);
     setSearchValue(value);
   };
 
