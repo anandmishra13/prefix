@@ -1,8 +1,16 @@
-import React from "react";
-import { Box, Divider, Typography } from "@mui/material";
+"use client";
+import React, { useState } from "react";
+import { Box, Divider, IconButton, Typography } from "@mui/material";
 import { Props } from "@/interfaces/order";
+import SubmissionHistoryPopup from "../Modal/SubmissionHistory";
+import { Submission } from "@/interfaces/submissionhistory";
+import submissionData from "@/dummy_data/submission-data.json";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 
 const ProductDetails: React.FC<Props> = ({ productDetails, mode }) => {
+  const [open, setOpen] = useState(false);
+  const submissions: Submission[] = submissionData;
+
   const filteredFields = productDetails.filter((field) => {
     return (
       field.visibleIn === "both" ||
@@ -58,7 +66,21 @@ const ProductDetails: React.FC<Props> = ({ productDetails, mode }) => {
             )}
           </Box>
         ))}
+
+        <IconButton
+          onClick={() => setOpen(true)}
+          sx={{ color: "#0288D1" }} // MUI blue[600] or customize
+          aria-label="View Submission History"
+        >
+          <InfoOutlinedIcon />
+        </IconButton>
       </Box>
+
+      <SubmissionHistoryPopup
+        open={open}
+        onClose={() => setOpen(false)}
+        submissions={submissions}
+      />
     </Box>
   );
 };
