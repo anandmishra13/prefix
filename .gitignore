@@ -40,8 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-#drizzle-orm
-drizzle/meta/**
-
 #vscode
 /.vscode*
+# Ignore everything in drizzle/meta/
+drizzle/meta/*
+
+# But do NOT ignore the journal
+!drizzle/meta/_journal.json

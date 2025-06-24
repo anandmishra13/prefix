@@ -52,7 +52,7 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     }, 100);
   };
 
-  const handleRemoveFile = () => {
+  const handleRemoveFile = useCallback(() => {
     setSelectedFile(null);
     setUploadProgress(null);
     setSheetData([]);
@@ -60,7 +60,15 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     setStep("upload");
     setCurrentPage(1);
     if (fileInputRef.current) fileInputRef.current.value = "";
-  };
+  }, [
+    setSelectedFile,
+    setUploadProgress,
+    setSheetData,
+    setFileURL,
+    setStep,
+    setCurrentPage,
+    fileInputRef,
+  ]);
 
   const handleNext = async () => {
     if (!selectedFile) return;
