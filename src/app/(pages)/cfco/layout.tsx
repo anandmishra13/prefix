@@ -7,7 +7,7 @@ import CustomSearchBar from "@/components/CustomSearchBar";
 import Icon from "@/components/IconConfig";
 import Modal from "@/components/Modal/Modal";
 import { Box, Button } from "@mui/material";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 export default function CfcoLayout({
   children,
@@ -15,7 +15,13 @@ export default function CfcoLayout({
   children: React.ReactNode;
 }) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [searchValue, setSearchValue] = useState(""); // <-- Added state
+  const [searchValue, setSearchValue] = useState("");
+  const [productTypeId, setProductTypeId] = useState<string>("");
+
+  useEffect(() => {
+    console.log("Selected productTypeId:", productTypeId);
+  }, [productTypeId]);
+
   return (
     <CommonLayout>
       <Box className="cfco-layout-container">
@@ -37,13 +43,20 @@ export default function CfcoLayout({
                 onChange={(e) => setSearchValue(e.target.value)}
               />
 
-              <CustomDropdown width={140} />
-              <CustomDropdown width={120} fetchVersions={true} />
+              <CustomDropdown width={180} onChange={setProductTypeId} />
+              <CustomDropdown width={180} fetchVersions={true} />
             </Box>
           }
         />
 
-        <main className="main-content">{children}</main>
+        <main className="main-content">
+          {React.isValidElement(children)
+            ? React.cloneElement(
+                children as React.ReactElement<Record<string, unknown>>,
+                { productTypeId },
+              )
+            : children}
+        </main>
 
         <Modal open={modalOpen} onClose={() => setModalOpen(false)} />
       </Box>
