@@ -40,10 +40,22 @@ interface FlattenedEntry {
   versionName: string;
 }
 
-interface ComparedRow extends ExcelRow {
-  "Old Value"?: string;
-  "New Value"?: string;
-  "Change Detect": boolean;
+type ComparedRow = {
+  Type: "CF" | "CO";
+  Identifier: string;
+  Description: string;
+  Parent?: string;
+  "Comment 1"?: string;
+  "Comment 2"?: string;
+  "Old Value": string;
+  "New Value": string;
+  "Change Type": ChangeType;
+};
+enum ChangeType {
+  UNCHANGED = "UNCHANGED",
+  MODIFIED = "MODIFIED",
+  ADDED = "ADDED",
+  REMOVED = "REMOVED",
 }
 
 // ---------------------- Excel Parser ----------------------
@@ -135,11 +147,66 @@ async function compareDescriptions(
   excelData: ExcelRow[],
   responseData: ResponseData,
 ): Promise<ComparedRow[]> {
-  // Flatten CF and CO entries
-  const flattened: FlattenedEntry[] = [];
+  const flattened: FlattenedEntry[] = await flatternData(responseData);
 
+  const result: ComparedRow[] = [];
+  const seenIdentifiers = new Set<string>();
+
+  for (const excelEntry of excelData) {
+    const match = flattened.find(
+      (item) =>
+        item.Identifier === excelEntry.Identifier &&
+        item.Type === excelEntry.Type,
+    );
+
+    seenIdentifiers.add(excelEntry.Identifier);
+
+    if (!match) {
+      // New entry in Excel, not found in DB
+      result.push({
+        "Change Type": ChangeType.ADDED,
+        ...excelEntry,
+        "Old Value": "",
+        "New Value": excelEntry.Description,
+      });
+      continue;
+    }
+
+    const isChanged =
+      match.Description.trim() !== excelEntry.Description.trim();
+
+    result.push({
+      "Change Type": isChanged ? ChangeType.MODIFIED : ChangeType.UNCHANGED,
+      ...excelEntry,
+      "Old Value": match.Description,
+      "New Value": isChanged ? excelEntry.Description : "--",
+    });
+  }
+
+  // Find deleted items (present in DB but not in Excel)
+  for (const dbEntry of flattened) {
+    if (!seenIdentifiers.has(dbEntry.Identifier)) {
+      result.push({
+        Type: dbEntry.Type,
+        Identifier: dbEntry.Identifier,
+        Description: "",
+        Parent: "",
+        "Comment 1": "",
+        "Comment 2": "",
+        "Old Value": dbEntry.Description,
+        "New Value": "",
+        "Change Type": ChangeType.REMOVED,
+      });
+    }
+  }
+
+  return result;
+}
+
+const flatternData = async (responseData: ResponseData) => {
+  const flattened: FlattenedEntry[] = [];
   for (const group of responseData.list) {
-    // Add CF entry
+    // Add CF
     flattened.push({
       Type: "CF",
       Identifier: group.identifier,
@@ -147,7 +214,7 @@ async function compareDescriptions(
       versionName: group.lookupVersionDetails?.versionName || "",
     });
 
-    // Add each CO entry under that CF
+    // Add COs
     for (const co of group.availableIdentifiers || []) {
       flattened.push({
         Type: "CO",
@@ -157,37 +224,5 @@ async function compareDescriptions(
       });
     }
   }
-
-  const result: ComparedRow[] = [];
-
-  for (const excelEntry of excelData) {
-    const match = flattened.find(
-      (item) =>
-        item.Identifier === excelEntry.Identifier &&
-        item.Type === excelEntry.Type,
-    );
-
-    if (!match) {
-      // Identifier not found in backend, mark as changed
-      result.push({
-        ...excelEntry,
-        "Old Value": "",
-        "New Value": excelEntry.Description,
-        "Change Detect": true,
-      });
-      continue;
-    }
-
-    const isChanged =
-      match.Description.trim() !== excelEntry.Description.trim();
-
-    result.push({
-      ...excelEntry,
-      "Old Value": match.Description,
-      "New Value": isChanged ? excelEntry.Description : "",
-      "Change Detect": isChanged,
-    });
-  }
-
-  return result;
-}
+  return flattened;
+};

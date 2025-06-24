@@ -1,28 +1,19 @@
 import React, { useState, useMemo } from "react";
-import { Box, Typography, Button } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import CustomSearchBar from "../CustomSearchBar";
 
-// Reuse RowData type from Modal or redefine here
 type RowData = Record<string, string | number>;
 
 interface ReviewStepProps {
   selectedFile: File | null;
   fileURL: string | null;
   sheetData: RowData[];
-  paginatedData: RowData[];
-  currentPage: number;
-  totalPages: number;
-  onPrevPage: () => void;
-  onNextPage: () => void;
 }
 
 const ReviewStep: React.FC<ReviewStepProps> = ({
   selectedFile,
   fileURL,
   sheetData,
-  currentPage,
-  onPrevPage,
-  onNextPage,
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -35,13 +26,6 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
       ),
     );
   }, [searchQuery, sheetData]);
-
-  const paginatedData = useMemo<RowData[]>(() => {
-    const start = (currentPage - 1) * 10;
-    return filteredData.slice(start, start + 10);
-  }, [filteredData, currentPage]);
-
-  const filteredTotalPages = Math.ceil(filteredData.length / 10);
 
   return (
     <>
@@ -62,97 +46,66 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
       </Typography>
 
       <CustomSearchBar
-        sx={{ height: 32, minHeight: 32, width: 160, mb: 2, mr: 2 }}
+        sx={{ height: 32, minHeight: 32, width: 160, marginBottom: 10 }}
         value={searchQuery}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
           setSearchQuery(e.target.value)
         }
       />
 
-      <Box sx={{ overflowX: "auto" }}>
-        <table
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            fontSize: "12px",
-          }}
-        >
-          <thead>
-            <tr style={{ backgroundColor: "#F5F5F5" }}>
-              {sheetData.length > 0 &&
-                Object.keys(sheetData[0]).map((key) => (
-                  <th key={key} style={{ textAlign: "left", padding: 10 }}>
-                    {key}
-                  </th>
-                ))}
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedData.map((row, idx) => (
-              <tr key={idx}>
-                {Object.entries(row).map(([key, value], i, arr) => (
-                  <td
-                    key={key}
-                    style={{
-                      padding: 12,
-                      color: i === arr.length - 1 ? "#047B00" : "inherit",
-                    }}
-                  >
-                    {String(value ?? "")}
-                  </td>
-                ))}
+      <Box sx={{ overflowX: "auto", maxHeight: "50vh" }}>
+        {filteredData.length === 0 ? (
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
+            No data found for the current filter or file is empty.
+          </Typography>
+        ) : (
+          <table
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              fontSize: "12px",
+            }}
+          >
+            <thead>
+              <tr style={{ backgroundColor: "#F5F5F5" }}>
+                {sheetData.length > 0 &&
+                  Object.keys(sheetData[0]).map((key) => (
+                    <th
+                      key={key}
+                      style={{
+                        textAlign: "left",
+                        padding: "10px",
+                        position: "sticky",
+                        top: 0,
+                        background: "#F5F5F5",
+                        zIndex: 1,
+                      }}
+                    >
+                      {key}
+                    </th>
+                  ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </Box>
-
-      <Box
-        sx={{
-          mt: 2,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <Typography variant="body2" color="textSecondary" fontSize="12px">
-          Page {currentPage} of {filteredTotalPages}
-        </Typography>
-        <Box>
-          <Button
-            onClick={onPrevPage}
-            size="small"
-            variant="outlined"
-            disabled={currentPage === 1}
-            sx={{
-              borderRadius: "6px",
-              textTransform: "none",
-              minWidth: "80px",
-              border: "1.5px solid #D0D5DD",
-              mr: 1,
-              fontWeight: "600",
-              color: "#344054",
-            }}
-          >
-            Previous
-          </Button>
-          <Button
-            onClick={onNextPage}
-            size="small"
-            variant="outlined"
-            disabled={currentPage === filteredTotalPages}
-            sx={{
-              borderRadius: "6px",
-              textTransform: "none",
-              minWidth: "80px",
-              border: "1.5px solid #D0D5DD",
-              fontWeight: "600",
-              color: "#344054",
-            }}
-          >
-            Next
-          </Button>
-        </Box>
+            </thead>
+            <tbody>
+              {filteredData.map((row, idx) => (
+                <tr key={idx}>
+                  {Object.entries(row).map(([key, value], i, arr) => (
+                    <td
+                      key={key}
+                      style={{
+                        padding: 12,
+                        color: i === arr.length - 1 ? "#047B00" : "inherit",
+                        borderBottom: "1px solid #E0E0E0",
+                      }}
+                    >
+                      {String(value ?? "--")}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </Box>
     </>
   );

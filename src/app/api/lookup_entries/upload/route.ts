@@ -3,7 +3,7 @@ import { processUploadedCFCOFile } from "./upload_lookup_entries";
 
 export async function POST(request: NextRequest) {
   try {
-    debugger;
+    // debugger;
     const formData = await request.formData();
     const file = formData.get("file");
     const lookup_version = formData.get("lookup_version");

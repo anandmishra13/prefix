@@ -27,10 +27,8 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [sheetData, setSheetData] = useState<RowData[]>([]);
   const [step, setStep] = useState<"upload" | "review">("upload");
-  const [currentPage, setCurrentPage] = useState(1);
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const entriesPerPage = 5;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -58,7 +56,6 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     setSheetData([]);
     setFileURL("");
     setStep("upload");
-    setCurrentPage(1);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }, [
     setSelectedFile,
@@ -66,7 +63,6 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     setSheetData,
     setFileURL,
     setStep,
-    setCurrentPage,
     fileInputRef,
   ]);
 
@@ -111,20 +107,26 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
     onClose();
   }, [handleRemoveFile, onClose]);
 
-  const totalPages = Math.ceil(sheetData.length / entriesPerPage);
-  const paginatedData = sheetData.slice(
-    (currentPage - 1) * entriesPerPage,
-    currentPage * entriesPerPage,
-  );
-
   return (
     <>
       <Dialog
         open={open}
         onClose={handleClose}
-        maxWidth="sm"
-        fullWidth
-        BackdropProps={{ sx: { backgroundColor: "#D9D9D96B" } }}
+        maxWidth={false}
+        scroll="body"
+        slotProps={{
+          backdrop: {
+            sx: { backgroundColor: "#D9D9D96B" },
+          },
+          paper: {
+            sx: {
+              minWidth: 600,
+              maxWidth: "80vw",
+              width: "fit-content",
+              borderRadius: 3,
+            },
+          },
+        }}
       >
         <DialogTitle
           sx={{
@@ -139,7 +141,14 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
           </IconButton>
         </DialogTitle>
 
-        <DialogContent>
+        <DialogContent
+          sx={{
+            maxHeight: "70vh",
+            overflowY: "auto",
+            px: 3,
+            pt: 2,
+          }}
+        >
           {step === "upload" ? (
             <UploadStep
               fileInputRef={fileInputRef}
@@ -155,13 +164,6 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
               selectedFile={selectedFile}
               fileURL={fileURL}
               sheetData={sheetData}
-              paginatedData={paginatedData}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPrevPage={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-              onNextPage={() =>
-                setCurrentPage((p) => Math.min(p + 1, totalPages))
-              }
             />
           )}
         </DialogContent>
