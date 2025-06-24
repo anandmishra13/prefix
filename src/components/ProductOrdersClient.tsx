@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
-import { ColumnDefinition, ProductOrder, ApiOrder } from "@/interfaces/table";
+import { ApiOrder, ColumnDefinition, ProductOrder } from "@/interfaces/table";
 import { useRouter } from "next/navigation";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
 import { formatDateMMDDYYYY } from "@/utils/formatters";
+import ProductTypePopup from "./Modal/ProductType";
+import Cookies from "js-cookie";
 
 export default function ProductOrdersClient() {
   const { productTypeCode, productTypeName } = useAppSelector(
@@ -15,6 +17,7 @@ export default function ProductOrdersClient() {
   const [data, setData] = useState<ProductOrder[]>([]);
   const rowsPerPage = 10;
   const [totalItems, setTotalItems] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   const router = useRouter();
 
@@ -23,9 +26,14 @@ export default function ProductOrdersClient() {
     router.push("productOrder/edit");
   };
 
+  const handlePopupClose = () => {
+    setShowPopup(false);
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
+        setLoading(true);
         const requestBody = {
           filters: {
             productTypeCode: productTypeCode,
@@ -57,6 +65,7 @@ export default function ProductOrdersClient() {
         );
         setData(list);
         setTotalItems(json.totalCount || list.length);
+        setLoading(false);
       } catch (err) {
         console.error("Error loading product orders:", err);
       }
@@ -102,17 +111,29 @@ export default function ProductOrdersClient() {
   );
 
   const memoizedData = useMemo(() => data, [data]);
+  const [showPopup, setShowPopup] = useState(false);
+
+  useEffect(() => {
+    const hasProductType = Cookies.get("productType");
+    if (!hasProductType) {
+      setShowPopup(true);
+    }
+  }, []);
 
   return (
-    <DynamicTable
-      columns={columns}
-      data={memoizedData}
-      onEdit={handleEdit}
-      page={page}
-      rowsPerPage={rowsPerPage}
-      totalItems={totalItems}
-      onPageChange={setPage}
-      hidePageNumber={true}
-    />
+    <>
+      <DynamicTable
+        columns={columns}
+        data={memoizedData}
+        onEdit={handleEdit}
+        page={page}
+        rowsPerPage={rowsPerPage}
+        totalItems={totalItems}
+        onPageChange={setPage}
+        hidePageNumber={true}
+        loading={loading}
+      />
+      <ProductTypePopup open={showPopup} onClose={handlePopupClose} />
+    </>
   );
 }

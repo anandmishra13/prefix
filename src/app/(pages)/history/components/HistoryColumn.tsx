@@ -47,6 +47,7 @@ export const historyColumns: ColumnDefinition[] = [
   {
     id: "actions",
     label: "Action",
+    align: "center",
     render: (_, row) => (
       <HistoryActionButtons orderIdVersion={String(row.orderIdVersion)} />
     ),
