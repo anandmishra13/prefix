@@ -187,6 +187,7 @@ async function compareDescriptions(
   for (const dbEntry of flattened) {
     if (!seenIdentifiers.has(dbEntry.Identifier)) {
       result.push({
+        "Change Type": ChangeType.REMOVED,
         Type: dbEntry.Type,
         Identifier: dbEntry.Identifier,
         Description: "",
@@ -195,7 +196,6 @@ async function compareDescriptions(
         "Comment 2": "",
         "Old Value": dbEntry.Description,
         "New Value": "",
-        "Change Type": ChangeType.REMOVED,
       });
     }
   }
