@@ -10,7 +10,6 @@ import {
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import "@/styles/globals.scss";
-import { toLabel } from "@/utils/app/fontformatters/tolabel";
 import { CustomDropdownProps } from "@/interfaces/dropDown";
 import { useAppDispatch } from "@/app/hooks/reduxHooks";
 import {
@@ -52,7 +51,7 @@ const CustomDropdown: React.FC<
   const [options, setOptions] = useState<Option[]>(
     safeAllOptions.length > 0
       ? [
-          { label: toLabel(safeDefaultOption), value: safeDefaultOption },
+          // { label: toLabel(safeDefaultOption), value: safeDefaultOption },
           ...safeAllOptions,
         ]
       : [],
@@ -104,10 +103,13 @@ const CustomDropdown: React.FC<
             page: 1,
           };
           const encodedData = encodeURIComponent(JSON.stringify(requestBody));
+
           const res = await fetch(
             `/api/product_types/list?data=${encodedData}`,
           );
+
           const responseData = await res.json();
+
           if (!res.ok) throw new Error("Failed to fetch product types");
           const productTypes: ApiProductType[] = responseData?.list || [];
           const apiOptions: Option[] = productTypes.map((type) => ({
@@ -115,7 +117,9 @@ const CustomDropdown: React.FC<
             label: type.name,
             productTypeCode: type.productTypeCode,
           }));
+
           setOptions(apiOptions);
+
           if (apiOptions.length > 0) {
             setValue(apiOptions[0].value);
             dispatch(setProductTypeCode(apiOptions[0].productTypeCode || ""));
