@@ -130,10 +130,6 @@ const CustomDropdown: React.FC<
             setValue(apiOptions[0].value);
             dispatch(setProductTypeCode(apiOptions[0].productTypeCode || ""));
             dispatch(setProductTypeName(apiOptions[0].label || ""));
-            console.log(
-              "Dispatching setProductTypeId (initial):",
-              apiOptions[0].value,
-            );
             dispatch(setProductTypeId(apiOptions[0].value));
             if (onChange) onChange(apiOptions[0].value);
           }
@@ -151,7 +147,6 @@ const CustomDropdown: React.FC<
       setValue(selected.value);
       dispatch(setProductTypeCode(selected.productTypeCode || ""));
       dispatch(setProductTypeName(selected.label || ""));
-      console.log("Dispatching setProductTypeId (user):", selected.value);
       dispatch(setProductTypeId(selected.value));
       if (onChange) onChange(selected.value);
     }

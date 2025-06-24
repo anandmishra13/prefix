@@ -3,6 +3,17 @@ import { CFData } from "@/interfaces/cfco";
 const safe = (val: unknown) =>
   val === undefined || val === null || val === "" ? "--" : val;
 
+function extractComment(obj: Record<string, unknown>): string {
+  const commentKeys = ["comment1", "comment_1", "comment2", "comment_2"];
+  for (const key of commentKeys) {
+    const value = safe(obj[key]);
+    if (value !== "--") {
+      return String(value);
+    }
+  }
+  return "--";
+}
+
 export function populateCfcoData(
   apiList: Array<Record<string, unknown>>,
 ): CFData[] {
@@ -21,32 +32,17 @@ export function populateCfcoData(
               type: "CO",
               description: String(safe(co.description)),
               parent: String(safe(cf.identifier)),
-              comment: String(
-                safe(co.comment_1) !== "--"
-                  ? safe(co.comment_1)
-                  : safe(co.comment1) !== "--"
-                    ? safe(co.comment1)
-                    : safe(co.comment_2) !== "--"
-                      ? safe(co.comment_2)
-                      : safe(co.comment2),
-              ),
+              comment: extractComment(co),
             }),
           )
         : [];
+
       return {
         id: String(safe(cf.identifier || cf.id)),
         type: String(safe(cf.type)) !== "--" ? String(safe(cf.type)) : "CF",
         description: String(safe(cf.description)),
         parent: String(safe(cf.parent)),
-        comment: String(
-          safe(cf.comment1) !== "--"
-            ? safe(cf.comment1)
-            : safe(cf.comment_1) !== "--"
-              ? safe(cf.comment_1)
-              : safe(cf.comment2) !== "--"
-                ? safe(cf.comment2)
-                : safe(cf.comment_2),
-        ),
+        comment: extractComment(cf),
         children: children ?? [],
       };
     });

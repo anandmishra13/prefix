@@ -18,9 +18,7 @@ export default function CfcoLayout({
   const [searchValue, setSearchValue] = useState("");
   const [productTypeId, setProductTypeId] = useState<string>("");
 
-  useEffect(() => {
-    console.log("Selected productTypeId:", productTypeId);
-  }, [productTypeId]);
+  useEffect(() => {}, [productTypeId]);
 
   return (
     <CommonLayout>
