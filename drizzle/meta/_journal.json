@@ -22,6 +22,20 @@
       "when": 1750763515741,
       "tag": "0002_roles_and_perms",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1750773230420,
+      "tag": "0003_azure_user_id_unq",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1750831780995,
+      "tag": "0004_permisson_uq_const",
+      "breakpoints": true
     }
   ]
 }

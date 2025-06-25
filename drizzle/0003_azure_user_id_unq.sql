@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "azure_user_id_unique" ON "users" USING btree ("azure_user_id");

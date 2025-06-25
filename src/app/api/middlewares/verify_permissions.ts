@@ -1,0 +1,43 @@
+import { sql, eq, and, inArray } from "drizzle-orm";
+import db from "@/db/client";
+import { PERMISSION_MAPPING } from "@/constants/api/constants/api_permissions_mapping";
+import { permissions, roleMappings, rolePermissions } from "@/db/schema";
+
+export const verifyPermissions = async (
+  route: string,
+  azureAdRole: string,
+): Promise<boolean> => {
+  const reqPermissions = PERMISSION_MAPPING[route];
+
+  if (!reqPermissions) throw new Error("Route Invalid!");
+
+  const permissionTuples = reqPermissions.map(
+    (p) => [p.moduleName, p.action] as const,
+  );
+
+  const res = await db
+    .select({
+      distinctCount: sql<number>`
+      CAST(COUNT(DISTINCT ${permissions.id}) AS INTEGER)
+    `.as("distinctCount"),
+    })
+    .from(roleMappings)
+    .innerJoin(
+      rolePermissions,
+      eq(roleMappings.id, rolePermissions.roleMappingId),
+    )
+    .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
+    .where(
+      and(
+        eq(roleMappings.azureAdRole, azureAdRole),
+        inArray(
+          sql`(${permissions.moduleName}, ${permissions.action})`,
+          permissionTuples,
+        ),
+      ),
+    );
+
+  const count = (res[0]?.distinctCount ?? 0) as number;
+
+  return reqPermissions.length == count;
+};
