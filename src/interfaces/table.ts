@@ -21,6 +21,7 @@ export interface DynamicTableProps<T = RowData> {
 
 export interface ProductOrder extends RowData {
   itemNumber: string;
+  version?: string;
   productType: string;
   finalizedDate: string;
   submissionVersion: string;
@@ -31,6 +32,7 @@ export interface ApiOrder {
   id: string;
   attributes?: {
     itemNumber?: string;
+    version?: string;
     productType?: string;
     finalizedDate?: string;
     submissionVersion?: string;
