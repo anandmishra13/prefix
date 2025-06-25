@@ -63,6 +63,7 @@ const Icon: React.FC<IconProps> = ({
   return (
     <Image
       src={`/${src}`}
+      priority={false}
       width={size}
       height={size}
       alt={alt ?? name}

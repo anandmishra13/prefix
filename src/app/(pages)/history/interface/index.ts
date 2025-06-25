@@ -21,3 +21,22 @@ export const STATUS_LABEL: Record<string, string> = {
   inProgress: "In progress",
   Failed: "Failed",
 };
+
+export interface ReqBody {
+  includeFields: {
+    orderHistories: string[];
+    users: string[];
+  };
+  paginationDataRequired: boolean;
+  includeUserDetails: boolean;
+  includeProductTypeDetails: boolean;
+  includeLookupVersionDetails: boolean;
+  orderBy: "asc" | "desc";
+  sortBy: string;
+  pageLimit: number;
+  page: number;
+  filters?: {
+    globalSearch?: string;
+    productTypeCode?: string;
+  };
+}
