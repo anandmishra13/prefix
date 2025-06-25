@@ -4,6 +4,8 @@ export interface ColumnDefinition<T = RowData> {
   id: string;
   label: string;
   align?: string;
+  sortable?: boolean;
+  sortByName?: string;
   render?: (value: unknown, row: T) => React.ReactNode;
 }
 
@@ -17,6 +19,9 @@ export interface DynamicTableProps<T = RowData> {
   onPageChange: (newPage: number) => void;
   showEditAction?: boolean;
   loading?: boolean;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  onSortChange?: (columnId: string) => void;
 }
 
 export interface ProductOrder extends RowData {

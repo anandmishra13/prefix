@@ -8,20 +8,26 @@ export const historyColumns: ColumnDefinition[] = [
   {
     id: "orderIdVersion",
     label: "Order ID (Version)",
+    sortable: false,
     render: (value) =>
       value !== undefined && value !== null ? String(value) : "-",
   },
   {
     id: "name",
     label: "Name",
+    sortByName: "PRODUCT_TYPE_NAME",
+    sortable: true,
   },
   {
     id: "updatedBy",
     label: "Updated By",
+    sortByName: "USER_NAME",
+    sortable: true,
   },
   {
     id: "status",
     label: "Status",
+    sortable: false,
     render: (value) => (
       <Chip
         label={String(value ?? "-")}
@@ -38,16 +44,19 @@ export const historyColumns: ColumnDefinition[] = [
   {
     id: "lastSubmitted",
     label: "Last Submitted",
+    sortable: false,
   },
   {
     id: "submissionVersion",
     label: "Submission Version",
     align: "center",
+    sortable: false,
   },
   {
     id: "actions",
     label: "Action",
     align: "center",
+    sortable: false,
     render: (_, row) => (
       <HistoryActionButtons orderIdVersion={String(row.orderIdVersion)} />
     ),

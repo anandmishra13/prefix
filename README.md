@@ -16,21 +16,33 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Drizzle-ORM & Migrations
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Drizzle-ORM is used here for type-safe database access, and migrations are managed with \`drizzle-kit\`. Checkpoints are stored in your database under the table \`drizzle.\_\_drizzle_migrations\`.
 
-## Learn More
+1. **Generate a new empty migration**
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   npm run migrate:generate -- --name=<custom-name>
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Creates a blank SQL file in your \`drizzle\` migrations folder for manual edits.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. **Edit the generated SQL**  
+   Open the newly created file (e.g. \`drizzle/0003\_<custom-name>.sql\`) and add your SQL statements.
 
-## Deploy on Vercel
+3. **Push (apply) migrations to the database**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   npm run migrate:push
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   Runs all pending migrations in order, recording each one in \`drizzle.\_\_drizzle_migrations\`.
+
+4. **Inspect applied migrations**  
+   You can confirm which migrations have run by querying:
+   ```sql
+   SELECT id, name, executed_at
+   FROM drizzle.__drizzle_migrations
+   ORDER BY id;
+   ```

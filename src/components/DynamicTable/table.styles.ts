@@ -60,5 +60,5 @@ export const paperStyle: SxProps<Theme> = {
 };
 
 export const tableContainerStyle: SxProps<Theme> = {
-  maxHeight: "calc(100vh - 10rem)",
+  maxHeight: "calc(100vh - 12rem)",
 };
