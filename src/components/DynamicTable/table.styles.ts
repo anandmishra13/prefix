@@ -10,7 +10,7 @@ export const tablePaperStyle: SxProps<Theme> = {
 export const tableHeaderStyle: SxProps<Theme> = {
   padding: "12px 16px",
   fontWeight: 500,
-  fontSize: "14px",
+  fontSize: "13px",
   color: "#2B2F37", // darker text for header
   backgroundColor: "#F9FAFB",
   borderBottom: "1px solid #EAECF0",

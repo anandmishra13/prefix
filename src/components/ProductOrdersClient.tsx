@@ -7,12 +7,15 @@ import { useRouter } from "next/navigation";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
 import { formatDateMMDDYYYY } from "@/utils/formatters";
 import ProductTypePopup from "./Modal/ProductType";
+import { useSearchContext } from "@/app/(pages)/productOrder/layout";
 import Cookies from "js-cookie";
+import debounce from "lodash/debounce";
 
 export default function ProductOrdersClient() {
   const { productTypeCode, productTypeName } = useAppSelector(
     (state) => state.productType,
   );
+  const { searchValue } = useSearchContext();
   const [page, setPage] = useState(1);
   const [data, setData] = useState<ProductOrder[]>([]);
   const rowsPerPage = 10;
@@ -30,51 +33,80 @@ export default function ProductOrdersClient() {
     setShowPopup(false);
   };
 
+  const debouncedFetchData = useMemo(
+    () =>
+      debounce(
+        async (productTypeCode: string, searchValue: string, page: number) => {
+          try {
+            setLoading(true);
+            const requestBody = {
+              filters: {
+                productTypeCode: productTypeCode,
+                ...(searchValue && { itemNumber: searchValue }),
+              },
+              excludeFields: [
+                "configurationString",
+                "configurationStringAsJSON",
+                "comment",
+                "createdFrom",
+                "createdFrom_strongRef",
+                "customer",
+                "customerReference",
+                "fbomDate",
+                "fbomRevision",
+                "hasBeenCustomized",
+                "hasBeenReconfigured",
+                "originProduct_strongRef",
+                "productCode",
+                "source",
+              ],
+              orderBy: "asc",
+              maxPageLimit: false,
+              pageLimit: rowsPerPage,
+              page: page,
+            };
+
+            const encodedData = encodeURIComponent(JSON.stringify(requestBody));
+            const response = await fetch(
+              `/api/orders_data/list?data=${encodedData}`,
+            );
+
+            if (!response.ok) throw new Error("Failed to fetch product orders");
+
+            const json = await response.json();
+            const list: ProductOrder[] = ((json?.list as ApiOrder[]) || []).map(
+              (item) => ({
+                id: item.id,
+                itemNumber: item.attributes?.itemNumber || "",
+                version: item.attributes?.version || "00",
+                productType: item.attributes?.productType || "",
+                finalizedDate: item.attributes?.finalizedDate || "",
+                submissionVersion: item.attributes?.submissionVersion || "00",
+                productFamilyFromOriginProduct:
+                  item.attributes?.productFamilyFromOriginProduct || "",
+              }),
+            );
+            setData(list);
+            setTotalItems(json.totalCount || list.length);
+            setLoading(false);
+          } catch (err) {
+            console.error("Error loading product orders:", err);
+            setLoading(false);
+          }
+        },
+        400,
+      ),
+    [],
+  );
+
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const requestBody = {
-          filters: {
-            productTypeCode: productTypeCode,
-          },
-          orderBy: "asc",
-          maxPageLimit: false,
-          pageLimit: rowsPerPage,
-          page: page,
-        };
-
-        const encodedData = encodeURIComponent(JSON.stringify(requestBody));
-        const response = await fetch(
-          `/api/orders_data/list?data=${encodedData}`,
-        );
-
-        if (!response.ok) throw new Error("Failed to fetch product orders");
-
-        const json = await response.json();
-        const list: ProductOrder[] = ((json?.list as ApiOrder[]) || []).map(
-          (item) => ({
-            id: item.id,
-            itemNumber: item.attributes?.itemNumber || "",
-            productType: item.attributes?.productType || "",
-            finalizedDate: item.attributes?.finalizedDate || "",
-            submissionVersion: item.attributes?.submissionVersion || "00",
-            productFamilyFromOriginProduct:
-              item.attributes?.productFamilyFromOriginProduct || "",
-          }),
-        );
-        setData(list);
-        setTotalItems(json.totalCount || list.length);
-        setLoading(false);
-      } catch (err) {
-        console.error("Error loading product orders:", err);
-      }
-    };
-
     if (productTypeCode) {
-      fetchData();
+      debouncedFetchData(productTypeCode, searchValue, page);
     }
-  }, [page, productTypeCode]);
+    return () => {
+      debouncedFetchData.cancel();
+    };
+  }, [page, productTypeCode, searchValue, debouncedFetchData]);
 
   const columns = useMemo<ColumnDefinition<ProductOrder>[]>(
     () => [
@@ -82,7 +114,7 @@ export default function ProductOrdersClient() {
         id: "itemNumber",
         label: "Order ID (Version)",
         render: (_: unknown, row: ProductOrder) =>
-          `${row.itemNumber} (${row.submissionVersion})`,
+          `${row.itemNumber} (${row.version})`,
       },
       {
         id: "productType",
