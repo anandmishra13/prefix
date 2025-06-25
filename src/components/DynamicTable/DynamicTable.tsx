@@ -111,11 +111,13 @@ const DynamicTable = <T extends RowData>({
             <TableHead>
               <TableRow>
                 {columns.map((col) => {
-                  const isActiveSort = sortBy === col.id;
+                  const isActive = sortBy === col.sortByName;
+                  console.log(sortBy, col.id);
                   return (
                     <TableCell
                       key={col.id}
                       sx={{ ...tableHeaderStyle, fontWeight: "bold" }}
+                      sortDirection={isActive ? sortOrder : false}
                       align={
                         col.align as "left" | "center" | "right" | undefined
                       }
@@ -127,8 +129,8 @@ const DynamicTable = <T extends RowData>({
                     >
                       {col.sortable ? (
                         <TableSortLabel
-                          active={isActiveSort}
-                          direction={isActiveSort ? sortOrder : "asc"}
+                          active={isActive}
+                          direction={isActive ? sortOrder : "asc"}
                         >
                           {col.label}
                         </TableSortLabel>

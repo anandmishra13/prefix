@@ -15,13 +15,12 @@ export const historyColumns: ColumnDefinition[] = [
   {
     id: "name",
     label: "Name",
-    sortByName: "PRODUCT_TYPE_NAME",
-    sortable: true,
+    sortable: false,
   },
   {
     id: "updatedBy",
     label: "Updated By",
-    sortByName: "USER_NAME",
+    sortByName: "userName",
     sortable: true,
   },
   {
@@ -44,7 +43,8 @@ export const historyColumns: ColumnDefinition[] = [
   {
     id: "lastSubmitted",
     label: "Last Submitted",
-    sortable: false,
+    sortByName: "createdAt",
+    sortable: true,
   },
   {
     id: "submissionVersion",

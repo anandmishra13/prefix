@@ -16,7 +16,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
   const { productTypeCode } = useAppSelector((state) => state.productType);
-  const [sortBy, setSortBy] = useState<string>("createdAt"); // e.g., 'USER_NAME'
+  const [sortBy, setSortBy] = useState<string>("createdAt");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
   useEffect(() => {
@@ -96,14 +96,13 @@ export default function HistoryTable({ search }: HistoryTableProps) {
 
   const memoizedData = useMemo(() => data, [data]);
 
-  const onSortChange = (field: string) => {
-    if (sortBy === field) {
+  const handleSortChange = (columnId: string) => {
+    if (sortBy === columnId) {
       setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
-      setSortBy(field);
+      setSortBy(columnId);
       setSortOrder("asc");
     }
-    console.log("field", sortBy, sortOrder);
   };
 
   return (
@@ -118,7 +117,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
       loading={loading}
       sortBy={sortBy}
       sortOrder={sortOrder}
-      onSortChange={(field) => onSortChange(field)}
+      onSortChange={handleSortChange}
     />
   );
 }
