@@ -18,23 +18,29 @@ export const tableHeaderStyle: SxProps<Theme> = {
 };
 
 export const tableCellStyle: SxProps<Theme> = {
-  px: 2,
+  px: 1,
   fontSize: "0.85rem",
   verticalAlign: "middle",
   width: 200,
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
+  minHeight: 28,
+  height: 28,
+  lineHeight: 1.1,
 };
 
 export const subTableCellStyle: SxProps<Theme> = {
-  px: 2,
+  px: 1,
   fontSize: "0.85rem",
   verticalAlign: "middle",
   width: 200,
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
+  minHeight: 28,
+  height: 28,
+  lineHeight: 1.1,
 };
 
 export const actionCellStyle: SxProps<Theme> = {
