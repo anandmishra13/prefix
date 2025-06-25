@@ -10,16 +10,26 @@ import {
 import { useAppSelector } from "@/app/hooks/reduxHooks";
 import { formatDateMMDDYYYY } from "@/utils/formatters";
 import debounce from "lodash/debounce";
+import ProductOrderActionButtons from "./ProductOrderActionButtons";
+import { useRouter } from "next/navigation";
 
 export default function ProductOrdersTable({
   search,
 }: ProductOrdersTableProps) {
-  const { productTypeCode } = useAppSelector((state) => state.productType);
+  const { productTypeCode, productTypeName } = useAppSelector(
+    (state) => state.productType,
+  );
+  console.log(
+    "Redux productType:",
+    useAppSelector((state) => state.productType),
+  );
+  console.log("productTypeName for table column:", productTypeName);
   const [page, setPage] = useState(0);
   const [data, setData] = useState<ProductOrderData[]>([]);
   const rowsPerPage = 10;
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -91,6 +101,11 @@ export default function ProductOrdersTable({
     };
   }, [page, search, productTypeCode]);
 
+  const handleEdit = (id: string) => {
+    console.log("ID is required for future purpose", id);
+    router.push("productOrder/edit");
+  };
+
   const columns = useMemo(
     () => [
       {
@@ -113,8 +128,7 @@ export default function ProductOrdersTable({
       {
         id: "productFamilyFromOriginProduct",
         label: "Product Type",
-        render: (_: unknown, row: ProductOrderData) =>
-          row.productFamilyFromOriginProduct,
+        render: () => productTypeName,
       },
       {
         id: "submissionVersion",
@@ -122,8 +136,16 @@ export default function ProductOrdersTable({
         align: "center",
         render: (_: unknown, row: ProductOrderData) => row.submissionVersion,
       },
+      {
+        id: "actions",
+        label: "Actions",
+        align: "center",
+        render: (_: unknown, row: ProductOrderData) => (
+          <ProductOrderActionButtons orderId={row.id} onEdit={handleEdit} />
+        ),
+      },
     ],
-    [],
+    [productTypeName],
   );
 
   const memoizedData = useMemo(() => data, [data]);
@@ -139,6 +161,7 @@ export default function ProductOrdersTable({
       showEditAction={false}
       loading={loading}
       hidePageNumber={true}
+      onEdit={handleEdit}
     />
   );
 }
