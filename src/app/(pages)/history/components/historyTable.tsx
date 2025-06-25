@@ -55,7 +55,6 @@ export default function HistoryTable({ search }: HistoryTableProps) {
             ...reqBody.filters,
           };
         }
-        console.log("reqBody", reqBody);
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
         const response = await fetch(
           `/api/order_histories/list?data=${encodedData}`,
@@ -87,7 +86,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         console.error("Error loading product orders:", err);
       }
     };
-    const debouncedSearch = debounce((term: string) => {
+    const debouncedSearch = debounce((term?: string) => {
       fetchData();
       console.log("Searching for", term);
     }, 700);

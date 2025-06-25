@@ -112,7 +112,6 @@ const DynamicTable = <T extends RowData>({
               <TableRow>
                 {columns.map((col) => {
                   const isActive = sortBy === col.sortByName;
-                  console.log(sortBy, col.id);
                   return (
                     <TableCell
                       key={col.id}
