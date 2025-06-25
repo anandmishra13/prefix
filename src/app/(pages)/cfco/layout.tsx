@@ -17,36 +17,36 @@ export default function CfcoLayout({
   const [modalOpen, setModalOpen] = useState(false);
   const [searchValue, setSearchValue] = useState(""); // <-- Added state
   return (
-    <CommonLayout>
-      <Box className="cfco-layout-container">
-        <SubNav
-          rightSection={
-            <Box className="cfco-subnav-right">
-              <Button
-                variant="contained"
-                startIcon={<Icon name="add" size={15} />}
-                onClick={() => setModalOpen(true)}
-                className="cfco-upload-btn"
-              >
-                Upload New Version
-              </Button>
+    <Box className="cfco-layout-container">
+      <SubNav
+        rightSection={
+          <Box className="cfco-subnav-right">
+            <Button
+              variant="contained"
+              startIcon={<Icon name="add" size={15} />}
+              onClick={() => setModalOpen(true)}
+              className="cfco-upload-btn"
+            >
+              Upload New Version
+            </Button>
 
-              <CustomSearchBar
-                keyword="Identifier"
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-              />
+            <CustomSearchBar
+              keyword="Identifier"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              sx={{ width: "20%", paddingInline: "0.7rem" }}
+            />
 
-              <CustomDropdown width={140} />
-              <CustomDropdown width={120} fetchVersions={true} />
-            </Box>
-          }
-        />
-
+            <CustomDropdown width={100} />
+            <CustomDropdown width={100} fetchVersions={true} />
+          </Box>
+        }
+      />
+      <CommonLayout>
         <main className="main-content">{children}</main>
 
         <Modal open={modalOpen} onClose={() => setModalOpen(false)} />
-      </Box>
-    </CommonLayout>
+      </CommonLayout>
+    </Box>
   );
 }

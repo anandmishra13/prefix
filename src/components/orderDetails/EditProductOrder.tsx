@@ -16,7 +16,7 @@ const EditProductOrder: React.FC<Props> = ({
 }) => {
   return (
     <Box sx={{ backgroundColor: "white", borderRadius: 2, padding: 2 }}>
-      <Typography gutterBottom fontSize={"1rem"}>
+      <Typography gutterBottom fontSize={"1rem"} fontWeight={"600"}>
         Edit Product Order
       </Typography>
 
@@ -88,7 +88,7 @@ const EditProductOrder: React.FC<Props> = ({
               <Box flexBasis={mode === "view" ? "33.33%" : "36.33%"}>
                 {field.options ? (
                   <CustomDropdown
-                    width={100}
+                    width={280}
                     defaultOption={field.value}
                     allOptions={field.options}
                   />
@@ -116,7 +116,7 @@ const EditProductOrder: React.FC<Props> = ({
               <Checkbox checked />
             </Box>
 
-            <Divider sx={{ mb: 2 }} />
+            <Divider sx={{ mb: 2, mt: -2 }} />
 
             <SystemFields
               mode="edit"

@@ -3,12 +3,15 @@
 import React, { ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Box } from "@mui/material";
-import BreadcrumbSkeleton from "./BreadCrumbSkeleton";
+import BreadcrumbSkeleton from "@/components/BreadCrumbSkeleton";
 
-const DynamicBreadcrumbs = dynamic(() => import("./DynamicBreadCrumbs"), {
-  ssr: false,
-  loading: () => <BreadcrumbSkeleton />,
-});
+const DynamicBreadcrumbs = dynamic(
+  () => import("@/components/DynamicBreadCrumbs"),
+  {
+    ssr: false,
+    loading: () => <BreadcrumbSkeleton />,
+  },
+);
 
 interface SubNavProps {
   rightSection?: ReactNode;

@@ -33,6 +33,16 @@
   margin-top: 3rem;
 }
 
+.main-content-deep-nesting {
+  height: calc(100vh - 8rem);
+  overflow: auto;
+  margin-top: 3rem;
+  /* WebKit scrollbar styling */
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
 .MuiSelect-select.custom-select-text {
   display: flex;
   align-items: center;
@@ -50,6 +60,28 @@
   font-size: 18px !important;
   color: #667085 !important;
   margin-right: 8px;
+}
+
+.custom-select {
+  input {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .MuiSelect-select {
+    padding-right: 0 !important;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+.custom-dropdown-form-control {
+  width: 100%;
+
+  .MuiSelect-select {
+    padding-right: 0 !important; // override default padding
+  }
 }
 
 .custom-select-menu {
@@ -96,7 +128,6 @@
 .cfco-layout-container {
   display: flex;
   flex-direction: column;
-  padding: 4px;
   gap: 16px;
   height: 100vh;
   overflow: hidden;
@@ -186,8 +217,10 @@
   justify-content: space-between;
   align-items: center;
   position: fixed;
-  width: calc(100% - 290px);
-  padding-left: 8px;
+  left: 250px;
+  top: 14vh;
+  width: calc(100% - 250px);
+  padding: 0.5rem 1rem;
   background-color: white;
   z-index: 10;
 }
@@ -205,10 +238,6 @@
   box-sizing: border-box;
 }
 
-.cfco-layout-container {
-  padding-right: 18px !important;
-}
-
 // ROLE-MAPPING
 
 .role-mapping-layout {
@@ -223,4 +252,31 @@
   .role-mapping-main {
     margin-top: 16px;
   }
+}
+
+.common-layout-main {
+  padding-top: 10px;
+  padding-left: 18px;
+  padding-right: 20px;
+  padding-bottom: 8px;
+  background-color: #f2f4f8;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+//SYSTEM FIELDS
+
+.inputCustomStyle {
+  .MuiInputBase-input {
+    font-size: 12px;
+    background-color: #f9fafb;
+    color: #667085;
+  }
+}
+
+.system-field-flex {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 16px;
 }

@@ -4,7 +4,11 @@ import React, { useEffect, useState, useMemo } from "react";
 import { historyColumns } from "@/app/(pages)/history/components/HistoryColumn";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
 import moment from "moment";
-import { HistoryData, HistoryTableProps, STATUS_LABEL } from "../interface";
+import {
+  HistoryData,
+  HistoryTableProps,
+  STATUS_LABEL,
+} from "@/app/(pages)/history/interface/index";
 
 export default function HistoryTable({ search }: HistoryTableProps) {
   const [page, setPage] = useState(0);
@@ -14,7 +18,6 @@ export default function HistoryTable({ search }: HistoryTableProps) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    console.log("search", search);
     const fetchData = async () => {
       try {
         setLoading(true);

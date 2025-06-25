@@ -3,13 +3,14 @@
 
 import { useRouter } from "next/navigation";
 import { Box } from "@mui/material";
-import Icon from "../../../../components/IconConfig";
+import Icon from "@/components/IconConfig";
+import styles from "@/app/(pages)/history/history.module.scss";
 
 interface Props {
   orderIdVersion: string;
 }
 
-const HistoryActionButtons: React.FC<Props> = ({ orderIdVersion }) => {
+const HistoryActionButtons: React.FC<Props> = () => {
   const router = useRouter();
 
   const handleView = () => {
@@ -17,11 +18,11 @@ const HistoryActionButtons: React.FC<Props> = ({ orderIdVersion }) => {
   };
 
   const handleClone = () => {
-    alert("Clone " + orderIdVersion);
+    router.push(`/history/clone`);
   };
 
   return (
-    <Box display="flex" alignItems="center" justifyContent="center" gap={1}>
+    <Box className={styles.historyButtons}>
       <Icon
         name="clone"
         size={16}

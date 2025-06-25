@@ -143,7 +143,11 @@ const CustomDropdown: React.FC<
   };
 
   return (
-    <FormControl size="small" style={{ minWidth: width, ...style }}>
+    <FormControl
+      size="small"
+      style={{ width: width, ...style }}
+      className="custom-dropdown-form-control"
+    >
       <Select
         value={value}
         onChange={handleChange}
