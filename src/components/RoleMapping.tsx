@@ -11,11 +11,8 @@ import {
   FormControl,
   Button,
 } from "@mui/material";
-
-export type RoleMappingItem = {
-  role: string;
-  permissions: string;
-};
+import styles from "@/app/(pages)/role-mapping/roleMapping.module.scss";
+import { RoleMappingItem } from "@/app/(pages)/role-mapping/interface";
 
 interface Props {
   roleMappings: RoleMappingItem[];
@@ -63,25 +60,7 @@ const RoleMappingWrapper: React.FC<Props> = ({ roleMappings, onChange }) => {
               size="small"
               fullWidth
               placeholder="e.g., Reviewer"
-              sx={{
-                flex: 1,
-                "& .MuiInputBase-input": {
-                  color: "text.secondary", // actual text color
-                },
-                "& .MuiInputBase-input::placeholder": {
-                  color: "text.secondary", // placeholder color
-                  opacity: 1, // ensure it doesn't get faded
-                },
-                "& .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "text.secondary", // optional: change border color
-                },
-                "&:hover .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "text.secondary", // border on hover
-                },
-                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "text.secondary", // border on focus
-                },
-              }}
+              className={styles.grayInput}
             />
 
             <FormControl size="small" fullWidth sx={{ flex: 1 }}>
@@ -89,15 +68,7 @@ const RoleMappingWrapper: React.FC<Props> = ({ roleMappings, onChange }) => {
                 value={item.permissions}
                 onChange={(e) => onChange(idx, "permissions", e.target.value)}
                 displayEmpty
-                sx={{
-                  color: "text.secondary",
-                  "& .MuiSelect-select": {
-                    color: "text.secondary",
-                  },
-                  "& .MuiSvgIcon-root": {
-                    color: "text.secondary", // Optional: change icon color too
-                  },
-                }}
+                className={styles.graySelect}
                 renderValue={(selected) => {
                   if (!selected) {
                     return (
