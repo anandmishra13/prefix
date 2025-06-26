@@ -11,11 +11,8 @@ import {
   FormControl,
   Button,
 } from "@mui/material";
-
-export type RoleMappingItem = {
-  role: string;
-  permissions: string;
-};
+import styles from "@/app/(pages)/role-mapping/roleMapping.module.scss";
+import { RoleMappingItem } from "@/app/(pages)/role-mapping/interface";
 
 interface Props {
   roleMappings: RoleMappingItem[];
@@ -39,7 +36,7 @@ const RoleMappingWrapper: React.FC<Props> = ({ roleMappings, onChange }) => {
           <Typography
             flex={1}
             fontWeight={500}
-            fontSize={"0.8rem"}
+            fontSize={"1rem"}
             color="text.secondary"
           >
             System Roles
@@ -47,7 +44,7 @@ const RoleMappingWrapper: React.FC<Props> = ({ roleMappings, onChange }) => {
           <Typography
             flex={1}
             fontWeight={500}
-            fontSize={"0.8rem"}
+            fontSize={"1rem"}
             color="text.secondary"
           >
             Azure AD Roles
@@ -62,14 +59,26 @@ const RoleMappingWrapper: React.FC<Props> = ({ roleMappings, onChange }) => {
               onChange={(e) => onChange(idx, "role", e.target.value)}
               size="small"
               fullWidth
-              sx={{ flex: 1 }}
               placeholder="e.g., Reviewer"
+              className={styles.grayInput}
             />
 
             <FormControl size="small" fullWidth sx={{ flex: 1 }}>
               <Select
                 value={item.permissions}
                 onChange={(e) => onChange(idx, "permissions", e.target.value)}
+                displayEmpty
+                className={styles.graySelect}
+                renderValue={(selected) => {
+                  if (!selected) {
+                    return (
+                      <span style={{ color: "rgba(0, 0, 0, 0.38)" }}>
+                        Select permission
+                      </span>
+                    ); // default MUI placeholder style
+                  }
+                  return selected;
+                }}
               >
                 {permissionOptions.map((opt) => (
                   <MenuItem key={opt} value={opt}>

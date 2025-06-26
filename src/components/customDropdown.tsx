@@ -155,7 +155,8 @@ const CustomDropdown: React.FC<
   return (
     <FormControl
       size="small"
-      style={{ minWidth: width, ...style, verticalAlign: "middle" }}
+      style={{ width: width, ...style, verticalAlign: "middle" }}
+      className="custom-dropdown-form-control"
     >
       <Select
         value={value}
