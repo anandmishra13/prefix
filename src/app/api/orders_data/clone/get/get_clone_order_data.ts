@@ -14,6 +14,7 @@ import { LOOKUP_ENTRY_TYPES } from "@/constants/api/enums/lookup_entry_types";
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
+import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
 
 interface TactonItem {
   attributes: {
@@ -46,7 +47,7 @@ interface ListOrderHistoriesResponse {
 }
 
 interface ListLookupEntriesResponse {
-  list: Array<object>;
+  list: Array<MappingItem>;
   [key: string]: unknown;
 }
 
@@ -61,13 +62,15 @@ export const ExecuteGetCloneOrderData = async (
     encodedOrderData = await getFirstSubmission(orderHistory.itemNumber);
 
   const mappings = await getRespectiveCFCOs(orderHistory, encodedOrderData);
+  const [dictionary, optionsMap] = getCFCOMappings(mappings);
 
   return [
     {
       metadata: getOrderMetadata(orderHistory),
       originalData: encodedOrderData,
-      orderHistory: orderHistory,
-      mapping: mappings,
+      orderHistory,
+      dictionary,
+      optionsMap,
     },
     200,
   ];

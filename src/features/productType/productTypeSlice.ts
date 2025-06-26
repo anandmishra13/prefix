@@ -1,11 +1,13 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface ProductTypeState {
+  productTypeId: string;
   productTypeCode: string;
   productTypeName: string;
 }
 
 const initialState: ProductTypeState = {
+  productTypeId: "",
   productTypeCode: "",
   productTypeName: "",
 };
@@ -14,6 +16,9 @@ const productTypeSlice = createSlice({
   name: "productType",
   initialState,
   reducers: {
+    setProductTypeId: (state, action: PayloadAction<string>) => {
+      state.productTypeId = action.payload;
+    },
     setProductTypeCode: (state, action: PayloadAction<string>) => {
       state.productTypeCode = action.payload;
     },
@@ -30,6 +35,10 @@ const productTypeSlice = createSlice({
   },
 });
 
-export const { setProductTypeCode, setProductTypeName, setProductType } =
-  productTypeSlice.actions;
+export const {
+  setProductTypeId,
+  setProductTypeCode,
+  setProductTypeName,
+  setProductType,
+} = productTypeSlice.actions;
 export default productTypeSlice.reducer;

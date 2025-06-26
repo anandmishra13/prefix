@@ -12,6 +12,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
 } from "@mui/material";
 import PaginationControls from "@/components/PaginationControl";
 import {
@@ -86,6 +87,9 @@ const DynamicTable = <T extends RowData>({
   showEditAction = true,
   hidePageNumber = false,
   loading,
+  sortBy,
+  sortOrder,
+  onSortChange,
 }: DynamicTablePropsWithHide<T>) => {
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
   const handleNext = () => {
@@ -106,15 +110,36 @@ const DynamicTable = <T extends RowData>({
           >
             <TableHead>
               <TableRow>
-                {columns.map((col) => (
-                  <TableCell
-                    key={col.id}
-                    sx={{ ...tableHeaderStyle, fontWeight: "500" }}
-                    align={col.align as "left" | "center" | "right" | undefined}
-                  >
-                    {col.label}
-                  </TableCell>
-                ))}
+                {columns.map((col) => {
+                  const isActive = sortBy === col.sortByName;
+                  return (
+                    <TableCell
+                      key={col.id}
+                      sx={{ ...tableHeaderStyle, fontWeight: "bold" }}
+                      sortDirection={isActive ? sortOrder : false}
+                      align={
+                        col.align as "left" | "center" | "right" | undefined
+                      }
+                      onClick={
+                        col.sortable
+                          ? () => onSortChange?.(col.sortByName as string)
+                          : undefined
+                      }
+                    >
+                      {col.sortable ? (
+                        <TableSortLabel
+                          active={isActive}
+                          direction={isActive ? sortOrder : "asc"}
+                        >
+                          {col.label}
+                        </TableSortLabel>
+                      ) : (
+                        col.label
+                      )}
+                      {/* {col.label} */}
+                    </TableCell>
+                  );
+                })}
                 {showEditAction && (
                   <TableCell
                     sx={{

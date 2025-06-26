@@ -1,13 +1,12 @@
 "use client";
 
-import CommonLayout from "@/components/CommonLayout";
 import SubNav from "@/components/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import Icon from "@/components/IconConfig";
 import Modal from "@/components/Modal/Modal";
 import { Box, Button } from "@mui/material";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 export default function CfcoLayout({
   children,
@@ -15,7 +14,11 @@ export default function CfcoLayout({
   children: React.ReactNode;
 }) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [searchValue, setSearchValue] = useState(""); // <-- Added state
+  const [searchValue, setSearchValue] = useState("");
+  const [productTypeId, setProductTypeId] = useState<string>("");
+
+  useEffect(() => {}, [productTypeId]);
+
   return (
     <Box className="cfco-layout-container">
       <SubNav
@@ -37,16 +40,23 @@ export default function CfcoLayout({
               sx={{ width: "20%", paddingInline: "0.7rem" }}
             />
 
-            <CustomDropdown width={100} />
+            <CustomDropdown width={100} onChange={setProductTypeId} />
             <CustomDropdown width={100} fetchVersions={true} />
           </Box>
         }
       />
-      <CommonLayout>
-        <main className="main-content">{children}</main>
 
-        <Modal open={modalOpen} onClose={() => setModalOpen(false)} />
-      </CommonLayout>
+      <main className="main-content">
+        {React.isValidElement(children)
+          ? React.cloneElement(
+              children as React.ReactElement<Record<string, unknown>>,
+              { productTypeId },
+            )
+          : children}
+      </main>
+
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} />
+      {/* </CommonLayout> */}
     </Box>
   );
 }

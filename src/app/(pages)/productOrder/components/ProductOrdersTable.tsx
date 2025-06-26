@@ -1,0 +1,144 @@
+"use client";
+
+import React, { useEffect, useState, useMemo } from "react";
+import DynamicTable from "@/components/DynamicTable/DynamicTable";
+import {
+  ProductOrderData,
+  ProductOrdersTableProps,
+  ReqBody,
+} from "../interface";
+import { useAppSelector } from "@/app/hooks/reduxHooks";
+import { formatDateMMDDYYYY } from "@/utils/formatters";
+import debounce from "lodash/debounce";
+
+export default function ProductOrdersTable({
+  search,
+}: ProductOrdersTableProps) {
+  const { productTypeCode } = useAppSelector((state) => state.productType);
+  const [page, setPage] = useState(0);
+  const [data, setData] = useState<ProductOrderData[]>([]);
+  const rowsPerPage = 10;
+  const [totalItems, setTotalItems] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const reqBody: ReqBody = {
+          filters: {
+            productTypeCode: productTypeCode,
+          },
+          excludeFields: [
+            "configurationString",
+            "configurationStringAsJSON",
+            "comment",
+            "createdFrom",
+            "createdFrom_strongRef",
+            "customer",
+            "customerReference",
+            "fbomDate",
+            "fbomRevision",
+            "hasBeenCustomized",
+            "hasBeenReconfigured",
+            "originProduct_strongRef",
+            "productCode",
+            "source",
+          ],
+          orderBy: "asc",
+          maxPageLimit: false,
+          pageLimit: rowsPerPage,
+          page: page + 1,
+        };
+        if (search) {
+          reqBody.filters = {
+            itemNumber: search,
+            ...reqBody.filters,
+          };
+        }
+        const encodedData = encodeURIComponent(JSON.stringify(reqBody));
+        const response = await fetch(
+          `/api/orders_data/list?data=${encodedData}`,
+        );
+        if (!response.ok) throw new Error("Failed to fetch product orders");
+        const json = await response.json();
+        const list = json?.list || [];
+        // @ts-expect-error: API response is not guaranteed to match ProductOrderData
+        const transformedData: ProductOrderData[] = list.map((item) => ({
+          id: item.id,
+          itemNumber: item.attributes?.itemNumber || "",
+          version: item.attributes?.version || "00",
+          productType: item.attributes?.productType || "",
+          finalizedDate: item.attributes?.finalizedDate || "",
+          submissionVersion: item.attributes?.submissionVersion || "00",
+          productFamilyFromOriginProduct:
+            item.attributes?.productFamilyFromOriginProduct || "",
+        }));
+        setData(transformedData);
+        setTotalItems(json.totalCount || transformedData.length);
+        setPage(json.page ? json.page - 1 : 0);
+        setLoading(false);
+      } catch (err) {
+        console.error("Error loading product orders:", err);
+      }
+    };
+    const debouncedSearch = debounce(() => {
+      fetchData();
+    }, 700);
+    debouncedSearch();
+    return () => {
+      debouncedSearch.cancel();
+    };
+  }, [page, search, productTypeCode]);
+
+  const columns = useMemo(
+    () => [
+      {
+        id: "itemNumber",
+        label: "Order ID (Version)",
+        render: (_: unknown, row: ProductOrderData) =>
+          `${row.itemNumber} (${row.version})`,
+      },
+      {
+        id: "productType",
+        label: "Product Name",
+        render: (_: unknown, row: ProductOrderData) => row.productType,
+      },
+      {
+        id: "finalizedDate",
+        label: "Finalized At",
+        render: (_: unknown, row: ProductOrderData) =>
+          formatDateMMDDYYYY(row.finalizedDate),
+      },
+      {
+        id: "productFamilyFromOriginProduct",
+        label: "Product Type",
+        render: (_: unknown, row: ProductOrderData) =>
+          row.productFamilyFromOriginProduct,
+      },
+      {
+        id: "submissionVersion",
+        label: "Submission Version",
+        align: "center",
+        render: (_: unknown, row: ProductOrderData) => row.submissionVersion,
+      },
+    ],
+    [],
+  );
+
+  const memoizedData = useMemo(() => data, [data]);
+
+  return (
+    <DynamicTable
+      columns={columns}
+      data={memoizedData}
+      page={page}
+      rowsPerPage={rowsPerPage}
+      totalItems={totalItems}
+      onPageChange={setPage}
+      showEditAction={false}
+      loading={loading}
+      hidePageNumber={true}
+    />
+  );
+}

@@ -1,11 +1,38 @@
-import PageContentWrapper from "@/components/PageWrapper";
-import ProductOrdersClient from "@/components/ProductOrdersClient";
+"use client";
 
-export default function ProductOrder() {
+import PageContentWrapper from "@/components/PageWrapper";
+import ProductOrdersTable from "./components/ProductOrdersTable";
+import SubNav from "@/components/CommonSubNav";
+import CustomDropdown from "@/components/customDropdown";
+import CustomSearchBar from "@/components/CustomSearchBar";
+import { useState } from "react";
+import styles from "./productOrders.module.scss";
+
+export default function ProductOrderPage() {
+  const [searchValue, setSearchValue] = useState("");
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchValue(e.target.value);
+  };
+
   return (
     <>
+      <SubNav
+        rightSection={
+          <>
+            <CustomDropdown />
+            <CustomSearchBar
+              keyword="Order ID"
+              value={searchValue}
+              onChange={handleChange}
+            />
+          </>
+        }
+      />
       <PageContentWrapper>
-        <ProductOrdersClient />
+        <div className={styles.tableWrapper}>
+          <ProductOrdersTable search={searchValue} />
+        </div>
       </PageContentWrapper>
     </>
   );
