@@ -7,5 +7,6 @@ export const breadcrumbMap: BreadcrumbMap = {
   "/cfco": ["Home", "CF/CO Mapping"],
   "/history": ["Home", "History"],
   "/history/details": ["Home", "History", "History Details"],
+  "/history/clone": ["Home", "History", "Clone Order"],
   "/role-mapping": ["Home", "Role Mapping"],
 };

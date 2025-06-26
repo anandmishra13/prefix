@@ -21,6 +21,7 @@ import CFCOExpandableTable from "@/components/CfCoTable";
 import { fetchCfcoEntries } from "@/services/cfco/fetchCfcoEntries";
 import { populateCfcoData } from "@/services/cfco/populateCfcoData";
 import { CFData } from "@/interfaces/cfco";
+import CommonLayout from "@/components/CommonLayout";
 
 export default function Cfco() {
   const productTypeId = useAppSelector(
@@ -59,7 +60,9 @@ export default function Cfco() {
 
   return (
     <PageContentWrapper>
-      <CFCOExpandableTable data={cfcoData} error={error} />
+      <CommonLayout>
+        <CFCOExpandableTable data={cfcoData} error={error} />
+      </CommonLayout>
     </PageContentWrapper>
   );
 }

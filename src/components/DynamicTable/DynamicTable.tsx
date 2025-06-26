@@ -26,8 +26,8 @@ import {
   actionCellStyle,
   tableContainerStyle,
   paperStyle,
-} from "./table.styles";
-import Icon from "../IconConfig";
+} from "@/components/DynamicTable/table.styles";
+import Icon from "@/components/IconConfig";
 
 interface MemoizedTableRowProps<T extends RowData> {
   row: T;
@@ -146,7 +146,7 @@ const DynamicTable = <T extends RowData>({
                       ...tableHeaderStyle,
                       width: "100px",
                       textAlign: "center",
-                      fontWeight: "bold",
+                      fontWeight: "500",
                     }}
                   >
                     Actions
@@ -155,7 +155,7 @@ const DynamicTable = <T extends RowData>({
               </TableRow>
             </TableHead>
             {loading ? (
-              <TableBody>
+              <TableBody sx={tableContainerStyle}>
                 {[...Array(10)].map((_, index) => (
                   <TableRow key={index}>
                     <TableCell

@@ -11,11 +11,13 @@ export default function RoleMappingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <CommonLayout>
-      <Box className="product-order-layout">
-        <SubNav />
-        <main className="product-order-main">{children}</main>
-      </Box>
-    </CommonLayout>
+    <Box className="product-order-layout">
+      <SubNav />
+      <CommonLayout>
+        <main className="product-order-main" style={{ marginTop: "2.5rem" }}>
+          {children}
+        </main>
+      </CommonLayout>
+    </Box>
   );
 }

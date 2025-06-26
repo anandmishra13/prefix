@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import { Box, Typography, TextField, Divider } from "@mui/material";
+import { Box, Typography, TextField } from "@mui/material";
 import CustomDropdown from "../customDropdown";
 import { FieldItem } from "@/interfaces/editProduct";
 
@@ -14,7 +14,7 @@ interface Props {
 
 const SystemFields: React.FC<Props> = ({ systemFields, onChange, mode }) => {
   return (
-    <Box display="flex" flexWrap="wrap" flexDirection={"column"} gap={1}>
+    <Box className="system-field-flex">
       {systemFields.map((field) => (
         <Box key={field.key}>
           <Box
@@ -47,18 +47,13 @@ const SystemFields: React.FC<Props> = ({ systemFields, onChange, mode }) => {
                 </Typography>
               ) : field.options ? (
                 <CustomDropdown
-                  width={100}
+                  width={600}
                   defaultOption={field.value}
                   allOptions={field.options}
                 />
               ) : (
                 <TextField
-                  sx={{
-                    "& .MuiInputBase-input": {
-                      fontSize: "12px",
-                      backgroundColor: "#F9FAFB",
-                    },
-                  }}
+                  className="inputCustomStyle"
                   fullWidth
                   size="small"
                   value={field.value}
@@ -67,7 +62,6 @@ const SystemFields: React.FC<Props> = ({ systemFields, onChange, mode }) => {
               )}
             </Box>
           </Box>
-          <Divider />
         </Box>
       ))}
     </Box>

@@ -1,5 +1,3 @@
-"use client";
-
 import { Box } from "@mui/material";
 import { ReactNode } from "react";
 
@@ -14,9 +12,7 @@ export default function PageContentWrapper({
     <Box
       component="main"
       sx={{
-        // mt: "3rem",
         mb: "1rem",
-        overflow: "hidden",
         p: 1,
         position: "relative",
       }}

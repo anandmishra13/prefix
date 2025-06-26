@@ -1,9 +1,8 @@
-// import PageHeader from "@/components/PageHeader";
-// import { Button, TextField } from "@mui/material";
 "use client";
 import PageContentWrapper from "@/components/PageWrapper";
-import RoleMappingWrapper, { RoleMappingItem } from "@/components/RoleMapping";
+import RoleMappingWrapper from "@/components/RoleMapping";
 import { useState } from "react";
+import { RoleMappingItem } from "@/app/(pages)/role-mapping/interface/index";
 
 export default function RoleMapping() {
   const [mappings, setMappings] = useState<RoleMappingItem[]>([
@@ -22,7 +21,6 @@ export default function RoleMapping() {
     setMappings(updated);
   };
 
-  //   const { orderID } = params;
   return (
     <div>
       <PageContentWrapper>
