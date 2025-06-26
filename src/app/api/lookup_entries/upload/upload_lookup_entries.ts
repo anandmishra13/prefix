@@ -1,8 +1,12 @@
-import * as XLSX from "xlsx";
-import { CFCODataArraySchema, CFCODataRow } from "./models";
+import { CFCODataRow } from "./models";
 import { ExecuteListLookEntries } from "../list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "../list/models";
 import { ChangeType } from "@/constants/common/lookup_entries_upload";
+import {
+  extractCFCOData,
+  validateFileSize,
+  validateFileType,
+} from "./validations";
 
 // --------------- Interface --------------------
 interface ExcelRow {
@@ -53,33 +57,12 @@ type ComparedRow = {
   "Change Type": ChangeType;
 };
 
-// ---------------------- Excel Parser ----------------------
-
-export function extractCFCOData(fileBuffer: Buffer): CFCODataRow[] {
-  const workbook = XLSX.read(fileBuffer, { type: "buffer" });
-  const cfcoSheet = workbook.SheetNames.find(
-    (name) => name.trim().toLowerCase() === "cfco",
-  );
-
-  if (!cfcoSheet) throw new Error("CFCO sheet not found");
-
-  const sheet = workbook.Sheets[cfcoSheet];
-  const jsonData = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-
-  const result = CFCODataArraySchema.safeParse(jsonData);
-  if (!result.success) {
-    console.error(result.error.format());
-    throw new Error("Validation failed for CFCO data");
-  }
-
-  return result.data;
-}
-
 // ---------------------- Main Logic ----------------------
 
 export async function processUploadedCFCOFile(
   file: Blob,
   lookupVersionId: string,
+  fileName: string,
 ) {
   if (!file || !(file instanceof Blob)) {
     return {
@@ -88,6 +71,12 @@ export async function processUploadedCFCOFile(
       response: { message: "Invalid file" },
     };
   }
+  // validate file type
+  debugger;
+  validateFileType(fileName);
+  const arrayBuffer = await file.arrayBuffer();
+  const buffer = Buffer.from(arrayBuffer);
+  validateFileSize(buffer);
 
   const payload = {
     filters: {
@@ -107,9 +96,6 @@ export async function processUploadedCFCOFile(
   const [res] = await ExecuteListLookEntries(
     ListLookupEntriesRequestSchema.parse(payload),
   );
-
-  const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
 
   let parsedData: CFCODataRow[];
   try {
