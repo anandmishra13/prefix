@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import CommonLayout from "@/components/CommonLayout";
-import SubNav from "@/components/CommonSubNav";
+import SubNav from "@/components/navbars/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import Icon from "@/components/IconConfig";

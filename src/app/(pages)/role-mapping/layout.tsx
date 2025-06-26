@@ -2,7 +2,7 @@
 
 import React from "react";
 import CommonLayout from "@/components/CommonLayout";
-import SubNav from "@/components/CommonSubNav";
+import SubNav from "@/components/navbars/CommonSubNav";
 import { Box } from "@mui/material";
 
 export default function RoleMappingLayout({
