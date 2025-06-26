@@ -1,20 +1,13 @@
 import React, { useState, useMemo } from "react";
 import { Box, Typography } from "@mui/material";
-import CustomSearchBar from "../CustomSearchBar";
-
+import CustomSearchBar from "@/components/CustomSearchBar";
+import { ChangeType } from "@/constants/common/lookup_entries_upload";
 import {
   AddCircle,
   RemoveCircle,
   Edit,
   CheckCircle,
 } from "@mui/icons-material";
-
-enum ChangeType {
-  UNCHANGED = "UNCHANGED",
-  MODIFIED = "MODIFIED",
-  ADDED = "ADDED",
-  REMOVED = "REMOVED",
-}
 
 const getChangeTypeIcon = (type: string) => {
   switch (type) {

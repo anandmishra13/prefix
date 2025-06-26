@@ -10,9 +10,9 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import { useCallback, useRef, useState } from "react";
 import UploadStep from "./UploadStep";
-import ReviewStep from "./ReviewStep";
-import CustomSnackbar from "../CustomSnackbar";
+import CustomSnackbar from "@/components/CustomSnackbar";
 import { UploadMasterDataApi } from "@/services/cfco/cfco_service";
+import ReviewStep from "./ReviewStep";
 
 type RowData = Record<string, string | number>;
 interface ModalProps {
@@ -20,7 +20,7 @@ interface ModalProps {
   onClose: () => void;
 }
 
-const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
+const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
   const fileInputRef = useRef<HTMLInputElement>(null!);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileURL, setFileURL] = useState<string>("");
@@ -238,4 +238,4 @@ const Modal: React.FC<ModalProps> = ({ open, onClose }) => {
   );
 };
 
-export default Modal;
+export default UploadMasterDataModal;

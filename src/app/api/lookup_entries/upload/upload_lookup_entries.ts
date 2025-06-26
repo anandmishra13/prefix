@@ -2,6 +2,7 @@ import * as XLSX from "xlsx";
 import { CFCODataArraySchema, CFCODataRow } from "./models";
 import { ExecuteListLookEntries } from "../list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "../list/models";
+import { ChangeType } from "@/constants/common/lookup_entries_upload";
 
 // --------------- Interface --------------------
 interface ExcelRow {
@@ -51,12 +52,6 @@ type ComparedRow = {
   "New Value": string;
   "Change Type": ChangeType;
 };
-enum ChangeType {
-  UNCHANGED = "UNCHANGED",
-  MODIFIED = "MODIFIED",
-  ADDED = "ADDED",
-  REMOVED = "REMOVED",
-}
 
 // ---------------------- Excel Parser ----------------------
 

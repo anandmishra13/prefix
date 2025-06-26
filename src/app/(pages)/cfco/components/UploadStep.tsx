@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
 import FilePreview from "./FilePreview";
-import Icon from "../IconConfig";
+import Icon from "@/components/IconConfig";
 
 interface UploadStepProps {
   fileInputRef: React.RefObject<HTMLInputElement | null>;

@@ -4,7 +4,7 @@ import SubNav from "@/components/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import Icon from "@/components/IconConfig";
-import Modal from "@/components/Modal/Modal";
+import UploadMasterDataModal from "./components/UploadMasterDataModal";
 import { Box, Button } from "@mui/material";
 import React, { useState, useEffect } from "react";
 
@@ -58,7 +58,10 @@ export default function CfcoLayout({
           : children}
       </main>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} />
+      <UploadMasterDataModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+      />
       {/* </CommonLayout> */}
     </Box>
   );
