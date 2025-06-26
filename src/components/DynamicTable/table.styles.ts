@@ -18,7 +18,6 @@ export const tableHeaderStyle: SxProps<Theme> = {
 };
 
 export const tableCellStyle: SxProps<Theme> = {
-  px: 1,
   fontSize: "0.85rem",
   verticalAlign: "middle",
   width: 200,
