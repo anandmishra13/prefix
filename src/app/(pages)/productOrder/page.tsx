@@ -10,9 +10,14 @@ import styles from "./productOrders.module.scss";
 
 export default function ProductOrderPage() {
   const [searchValue, setSearchValue] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchValue(e.target.value);
+  };
+
+  const handleSearch = () => {
+    setSearchQuery(searchValue);
   };
 
   return (
@@ -25,13 +30,14 @@ export default function ProductOrderPage() {
               keyword="Order ID"
               value={searchValue}
               onChange={handleChange}
+              onSearch={handleSearch}
             />
           </>
         }
       />
       <PageContentWrapper>
         <div className={styles.tableWrapper}>
-          <ProductOrdersTable search={searchValue} />
+          <ProductOrdersTable search={searchQuery} />
         </div>
       </PageContentWrapper>
     </>

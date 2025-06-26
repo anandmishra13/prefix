@@ -24,6 +24,8 @@ export default function ProductOrdersTable({
   const rowsPerPage = 10;
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState<string>("itemNumber");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const router = useRouter();
 
   useEffect(() => {
@@ -50,7 +52,8 @@ export default function ProductOrdersTable({
             "productCode",
             "source",
           ],
-          orderBy: "asc",
+          orderBy: sortOrder,
+          sortBy: sortBy,
           maxPageLimit: false,
           pageLimit: rowsPerPage,
           page: page + 1,
@@ -94,10 +97,19 @@ export default function ProductOrdersTable({
     return () => {
       debouncedSearch.cancel();
     };
-  }, [page, search, productTypeCode]);
+  }, [page, search, productTypeCode, sortBy, sortOrder]);
 
   const handleEdit = () => {
     router.push("productOrder/edit");
+  };
+
+  const handleSortChange = (columnId: string) => {
+    if (sortBy === columnId) {
+      setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortBy(columnId);
+      setSortOrder("asc");
+    }
   };
 
   const columns = useMemo(
@@ -105,6 +117,8 @@ export default function ProductOrdersTable({
       {
         id: "itemNumber",
         label: "Order ID (Version)",
+        sortable: true,
+        sortByName: "itemNumber",
         render: (_: unknown, row: ProductOrderData) =>
           `${row.itemNumber} (${row.version})`,
       },
@@ -156,6 +170,9 @@ export default function ProductOrdersTable({
       loading={loading}
       hidePageNumber={true}
       onEdit={handleEdit}
+      sortBy={sortBy}
+      sortOrder={sortOrder}
+      onSortChange={handleSortChange}
     />
   );
 }

@@ -70,7 +70,12 @@ const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         onKeyPress={handleKeyPress}
         inputProps={{ "aria-label": `search-${keyword?.toLowerCase() || ""}` }}
       />
-      <Icon name="search" size={15} />
+      <span
+        onClick={() => onSearch && onSearch(value)}
+        style={{ cursor: "pointer" }}
+      >
+        <Icon name="search" size={15} />
+      </span>
     </SearchContainer>
   );
 };
