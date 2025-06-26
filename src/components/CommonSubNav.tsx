@@ -15,14 +15,10 @@ const DynamicBreadcrumbs = dynamic(
 
 interface SubNavProps {
   rightSection?: ReactNode;
-  isHistory?: boolean;
 }
 
-const SubNav: React.FC<SubNavProps> = ({ rightSection, isHistory }) => (
-  <Box
-    className="subnav-container"
-    sx={{ top: isHistory ? "12vh !important" : "14vh" }}
-  >
+const SubNav: React.FC<SubNavProps> = ({ rightSection }) => (
+  <Box className="subnav-container" sx={{ top: "4rem !important" }}>
     <DynamicBreadcrumbs />
     {rightSection && <Box className="subnav-right-section">{rightSection}</Box>}
   </Box>

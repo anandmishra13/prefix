@@ -34,7 +34,6 @@ export default function HistoryLayout({
   return (
     <CommonLayout>
       <SubNav
-        isHistory={true}
         rightSection={
           showRightSection ? (
             <>
