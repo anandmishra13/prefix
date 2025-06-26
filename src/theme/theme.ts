@@ -26,7 +26,7 @@ const theme = createTheme({
     MuiDrawer: {
       styleOverrides: {
         paper: {
-          width: 240,
+          width: 250,
         },
       },
     },

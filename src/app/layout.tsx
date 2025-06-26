@@ -1,12 +1,12 @@
 "use client";
 
 import { ReactNode } from "react";
-import TopNavbar from "@/components/TopNavbar";
-import SideNavbar from "@/components/SideNavbar";
+import TopNavbar from "@/components/navbars/TopNavbar";
+import SideNavbar from "@/components/navbars/SideNavbar";
 import { Box, Toolbar } from "@mui/material";
 import Providers from "./providers";
 
-const drawerWidth = 240;
+const drawerWidth = 250;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
