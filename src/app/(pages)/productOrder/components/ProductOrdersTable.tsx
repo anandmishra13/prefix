@@ -19,11 +19,6 @@ export default function ProductOrdersTable({
   const { productTypeCode, productTypeName } = useAppSelector(
     (state) => state.productType,
   );
-  console.log(
-    "Redux productType:",
-    useAppSelector((state) => state.productType),
-  );
-  console.log("productTypeName for table column:", productTypeName);
   const [page, setPage] = useState(0);
   const [data, setData] = useState<ProductOrderData[]>([]);
   const rowsPerPage = 10;
@@ -101,8 +96,7 @@ export default function ProductOrdersTable({
     };
   }, [page, search, productTypeCode]);
 
-  const handleEdit = (id: string) => {
-    console.log("ID is required for future purpose", id);
+  const handleEdit = () => {
     router.push("productOrder/edit");
   };
 
