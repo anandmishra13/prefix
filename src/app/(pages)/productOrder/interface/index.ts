@@ -21,6 +21,7 @@ export interface ReqBody {
   };
   excludeFields: string[];
   orderBy: "asc" | "desc";
+  sortBy: string;
   maxPageLimit: boolean;
   pageLimit: number;
   page: number;
