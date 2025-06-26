@@ -7,55 +7,12 @@ import {
   validateFileSize,
   validateFileType,
 } from "./validations";
-
-// --------------- Interface --------------------
-interface ExcelRow {
-  Type: "CF" | "CO";
-  Identifier: string;
-  Description: string;
-  Parent: string;
-  "Comment 1": string;
-  "Comment 2": string;
-  NewData: string | null;
-}
-
-interface IdentifierEntry {
-  id: string;
-  identifier: string;
-  description: string;
-}
-
-interface ResponseGroup {
-  availableIdentifiers: IdentifierEntry[];
-  identifier: string;
-  description: string;
-  lookupVersionDetails: {
-    id: string;
-    versionName: string;
-  };
-}
-
-interface ResponseData {
-  list: ResponseGroup[];
-}
-interface FlattenedEntry {
-  Type: "CF" | "CO";
-  Identifier: string;
-  Description: string;
-  versionName: string;
-}
-
-type ComparedRow = {
-  Type: "CF" | "CO";
-  Identifier: string;
-  Description: string;
-  Parent?: string;
-  "Comment 1"?: string;
-  "Comment 2"?: string;
-  "Old Value": string;
-  "New Value": string;
-  "Change Type": ChangeType;
-};
+import {
+  ComparedRow,
+  ExcelRow,
+  FlattenedEntry,
+  ResponseData,
+} from "./interfaces";
 
 // ---------------------- Main Logic ----------------------
 
