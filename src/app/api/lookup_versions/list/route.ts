@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ListLookupVersionsRequestSchema } from "./models";
 import { ExecuteListLookupVersions } from "./list_lookup_versions";
+import { applyCustomMiddlewares } from "../../middlewares/apply_middlewares";
 
 export async function GET(request: NextRequest) {
   try {
+    await applyCustomMiddlewares(request);
     const { searchParams } = new URL(request.url);
 
     const parsedParams = JSON.parse(

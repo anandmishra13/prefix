@@ -3,9 +3,9 @@ import { eq } from "drizzle-orm";
 import { users } from "@/db/schema";
 
 export const findOrInitUser = async (
-  azureUserToken: string,
+  azureUserId: string,
+  name: string,
 ): Promise<[object, number]> => {
-  const [azureUserId, name] = await validateAndGetAzureId(azureUserToken);
   const res = await db.transaction(async (tx) => {
     try {
       const reqFields = {
@@ -25,12 +25,22 @@ export const findOrInitUser = async (
           .insert(users)
           .values({ name: name, azureUserId: azureUserId, isActive: true })
           .returning(reqFields);
-      } else if (res[0].isActive !== true)
+      } else if (res[0].isActive !== true) {
+        const extras = res[0].name === name ? {} : { name: name };
         res = await tx
           .update(users)
-          .set({ isActive: true, updatedAt: new Date() })
+          .set({ isActive: true, updatedAt: new Date(), ...extras })
           .where(eq(users.id, res[0].id))
           .returning(reqFields);
+      }
+
+      if (name !== res[0].name) {
+        res = await tx
+          .update(users)
+          .set({ name: name, updatedAt: new Date() })
+          .where(eq(users.id, res[0].id))
+          .returning(reqFields);
+      }
 
       return [res[0], 200];
     } catch (error) {
@@ -51,8 +61,4 @@ export const findOrInitUser = async (
   });
 
   return [res, 200];
-};
-
-const validateAndGetAzureId = async (azureUserToken: string) => {
-  return [azureUserToken, "Yath"]; //todo
 };
