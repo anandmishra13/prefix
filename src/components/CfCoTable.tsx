@@ -58,7 +58,12 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
   return (
     <Paper elevation={0} sx={tablePaperStyle}>
       <TableContainer
-        sx={{ ...tableContainerStyle, width: "100%", overflowX: "auto" }}
+        sx={{
+          ...tableContainerStyle,
+          width: "100%",
+          overflowX: "auto",
+          maxHeight: "calc(100vh - 9rem)",
+        }}
       >
         <Table stickyHeader sx={{ width: "100%" }}>
           <TableHead>

@@ -46,7 +46,10 @@ export default function CfcoLayout({
         }
       />
 
-      <main className="main-content">
+      <main
+        className="main-content"
+        style={{ height: "calc(100vh - 3rem) !important" }}
+      >
         {React.isValidElement(children)
           ? React.cloneElement(
               children as React.ReactElement<Record<string, unknown>>,
