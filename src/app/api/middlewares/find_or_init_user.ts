@@ -1,6 +1,7 @@
 import db from "@/db/client";
 import { eq } from "drizzle-orm";
 import { users } from "@/db/schema";
+import { CustomAPIError } from "@/utils/api/custom_error";
 
 export const findOrInitUser = async (
   azureUserId: string,
@@ -47,15 +48,11 @@ export const findOrInitUser = async (
       try {
         tx.rollback();
       } finally {
-        console.error("Find or Init User Error: ", error);
-        return [
-          {
-            message: "Something went wrong!",
-            error: error,
-            traceback: error instanceof Error ? error.stack : null,
-          },
-          400,
-        ];
+        throw new CustomAPIError({
+          clientMessage: "Something went wrong!",
+          innerError: error,
+          statusCode: 500,
+        });
       }
     }
   });
