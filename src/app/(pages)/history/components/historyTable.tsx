@@ -3,8 +3,12 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { historyColumns } from "@/app/(pages)/history/components/HistoryColumn";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
-import moment from "moment";
 import { HistoryData, HistoryTableProps, STATUS_LABEL } from "../interface";
+import { formatDateMMDDYYYY } from "@/utils/formatters";
+import debounce from "lodash/debounce";
+import { ReqBody } from "../interface/index";
+import { useAppSelector } from "@/app/hooks/reduxHooks";
+// import moment from "moment";
 
 export default function HistoryTable({ search }: HistoryTableProps) {
   const [page, setPage] = useState(0);
@@ -12,13 +16,15 @@ export default function HistoryTable({ search }: HistoryTableProps) {
   const rowsPerPage = 10;
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
+  const { productTypeCode } = useAppSelector((state) => state.productType);
+  const [sortBy, setSortBy] = useState<string>("createdAt");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
   useEffect(() => {
-    console.log("search", search);
     const fetchData = async () => {
       try {
         setLoading(true);
-        const reqBody = {
+        const reqBody: ReqBody = {
           includeFields: {
             orderHistories: [
               "itemNumber",
@@ -35,15 +41,21 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           includeUserDetails: true,
           includeProductTypeDetails: false,
           includeLookupVersionDetails: false,
-          orderBy: "desc",
-          sortBy: "createdAt",
+          orderBy: sortOrder,
+          // sortBy: "createdAt",
+          sortBy: sortBy,
           pageLimit: rowsPerPage,
           page: page + 1,
           filters: {
-            globalSearch: "",
+            productTypeCode: productTypeCode,
           },
         };
-
+        if (search) {
+          reqBody.filters = {
+            globalSearch: search.toLowerCase(),
+            ...reqBody.filters,
+          };
+        }
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
         const response = await fetch(
           `/api/order_histories/list?data=${encodedData}`,
@@ -62,7 +74,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
             status:
               STATUS_LABEL[item?.pipelineStatus as keyof typeof STATUS_LABEL] ||
               "--",
-            lastSubmitted: moment(item?.createdAt).format("DD/MM/YYYY"),
+            lastSubmitted: formatDateMMDDYYYY(item?.createdAt),
             submissionVersion: item?.submissionVersion || "--",
           }),
         );
@@ -75,10 +87,23 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         console.error("Error loading product orders:", err);
       }
     };
-    fetchData();
-  }, [page, search]);
+    const debouncedSearch = debounce((term?: string) => {
+      fetchData();
+      console.log("Searching for", term);
+    }, 700);
+    debouncedSearch(search);
+  }, [page, search, productTypeCode, sortBy, sortOrder]);
 
   const memoizedData = useMemo(() => data, [data]);
+
+  const handleSortChange = (columnId: string) => {
+    if (sortBy === columnId) {
+      setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortBy(columnId);
+      setSortOrder("asc");
+    }
+  };
 
   return (
     <DynamicTable
@@ -90,6 +115,9 @@ export default function HistoryTable({ search }: HistoryTableProps) {
       onPageChange={setPage}
       showEditAction={false}
       loading={loading}
+      sortBy={sortBy}
+      sortOrder={sortOrder}
+      onSortChange={handleSortChange}
     />
   );
 }

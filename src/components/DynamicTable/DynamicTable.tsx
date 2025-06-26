@@ -12,6 +12,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
 } from "@mui/material";
 import PaginationControls from "@/components/PaginationControl";
 import {
@@ -25,8 +26,8 @@ import {
   actionCellStyle,
   tableContainerStyle,
   paperStyle,
-} from "./table.styles";
-import Icon from "../IconConfig";
+} from "@/components/DynamicTable/table.styles";
+import Icon from "@/components/IconConfig";
 
 interface MemoizedTableRowProps<T extends RowData> {
   row: T;
@@ -86,6 +87,9 @@ const DynamicTable = <T extends RowData>({
   showEditAction = true,
   hidePageNumber = false,
   loading,
+  sortBy,
+  sortOrder,
+  onSortChange,
 }: DynamicTablePropsWithHide<T>) => {
   const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
   const handleNext = () => {
@@ -106,22 +110,43 @@ const DynamicTable = <T extends RowData>({
           >
             <TableHead>
               <TableRow>
-                {columns.map((col) => (
-                  <TableCell
-                    key={col.id}
-                    sx={{ ...tableHeaderStyle, fontWeight: "bold" }}
-                    align={col.align as "left" | "center" | "right" | undefined}
-                  >
-                    {col.label}
-                  </TableCell>
-                ))}
+                {columns.map((col) => {
+                  const isActive = sortBy === col.sortByName;
+                  return (
+                    <TableCell
+                      key={col.id}
+                      sx={{ ...tableHeaderStyle, fontWeight: "bold" }}
+                      sortDirection={isActive ? sortOrder : false}
+                      align={
+                        col.align as "left" | "center" | "right" | undefined
+                      }
+                      onClick={
+                        col.sortable
+                          ? () => onSortChange?.(col.sortByName as string)
+                          : undefined
+                      }
+                    >
+                      {col.sortable ? (
+                        <TableSortLabel
+                          active={isActive}
+                          direction={isActive ? sortOrder : "asc"}
+                        >
+                          {col.label}
+                        </TableSortLabel>
+                      ) : (
+                        col.label
+                      )}
+                      {/* {col.label} */}
+                    </TableCell>
+                  );
+                })}
                 {showEditAction && (
                   <TableCell
                     sx={{
                       ...tableHeaderStyle,
                       width: "100px",
                       textAlign: "center",
-                      fontWeight: "bold",
+                      fontWeight: "500",
                     }}
                   >
                     Actions
@@ -130,7 +155,7 @@ const DynamicTable = <T extends RowData>({
               </TableRow>
             </TableHead>
             {loading ? (
-              <TableBody>
+              <TableBody sx={tableContainerStyle}>
                 {[...Array(10)].map((_, index) => (
                   <TableRow key={index}>
                     <TableCell

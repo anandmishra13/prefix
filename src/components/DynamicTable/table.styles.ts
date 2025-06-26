@@ -10,7 +10,7 @@ export const tablePaperStyle: SxProps<Theme> = {
 export const tableHeaderStyle: SxProps<Theme> = {
   padding: "12px 16px",
   fontWeight: 500,
-  fontSize: "14px",
+  fontSize: "13px",
   color: "#2B2F37", // darker text for header
   backgroundColor: "#F9FAFB",
   borderBottom: "1px solid #EAECF0",
@@ -18,23 +18,28 @@ export const tableHeaderStyle: SxProps<Theme> = {
 };
 
 export const tableCellStyle: SxProps<Theme> = {
-  px: 2,
   fontSize: "0.85rem",
   verticalAlign: "middle",
   width: 200,
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
+  minHeight: 28,
+  height: 28,
+  lineHeight: 1.1,
 };
 
 export const subTableCellStyle: SxProps<Theme> = {
-  px: 2,
+  px: 1,
   fontSize: "0.85rem",
   verticalAlign: "middle",
   width: 200,
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
+  minHeight: 28,
+  height: 28,
+  lineHeight: 1.1,
 };
 
 export const actionCellStyle: SxProps<Theme> = {
@@ -60,5 +65,5 @@ export const paperStyle: SxProps<Theme> = {
 };
 
 export const tableContainerStyle: SxProps<Theme> = {
-  maxHeight: "calc(100vh - 10rem)",
+  maxHeight: "calc(100vh - 13rem)",
 };

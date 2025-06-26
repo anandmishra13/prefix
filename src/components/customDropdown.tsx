@@ -15,6 +15,7 @@ import { useAppDispatch } from "@/app/hooks/reduxHooks";
 import {
   setProductTypeCode,
   setProductTypeName,
+  setProductTypeId,
 } from "@/features/productType/productTypeSlice";
 
 interface Option {
@@ -36,7 +37,10 @@ interface ApiVersion {
 }
 
 const CustomDropdown: React.FC<
-  CustomDropdownProps & { fetchVersions?: boolean }
+  CustomDropdownProps & {
+    fetchVersions?: boolean;
+    onChange?: (productTypeId: string) => void;
+  }
 > = ({
   style,
   width = 200,
@@ -44,6 +48,7 @@ const CustomDropdown: React.FC<
   allOptions = [],
   defaultOption = "",
   fetchVersions = false,
+  onChange,
 }) => {
   const safeDefaultOption = defaultOption || "";
   const safeAllOptions = allOptions || [];
@@ -85,6 +90,7 @@ const CustomDropdown: React.FC<
             setOptions(apiOptions);
             if (apiOptions.length > 0) {
               setValue(apiOptions[0].value);
+              if (onChange) onChange(apiOptions[0].value);
             }
             return;
           }
@@ -124,6 +130,8 @@ const CustomDropdown: React.FC<
             setValue(apiOptions[0].value);
             dispatch(setProductTypeCode(apiOptions[0].productTypeCode || ""));
             dispatch(setProductTypeName(apiOptions[0].label || ""));
+            dispatch(setProductTypeId(apiOptions[0].value));
+            if (onChange) onChange(apiOptions[0].value);
           }
         } catch (error) {
           console.error("Error fetching product types or versions:", error);
@@ -131,7 +139,7 @@ const CustomDropdown: React.FC<
       };
       fetchOptions();
     }
-  }, [originProduct, dispatch, safeAllOptions.length, fetchVersions]);
+  }, [originProduct, dispatch, safeAllOptions.length, fetchVersions, onChange]);
 
   const handleChange = (event: SelectChangeEvent<string>) => {
     const selected = options.find((opt) => opt.value === event.target.value);
@@ -139,11 +147,17 @@ const CustomDropdown: React.FC<
       setValue(selected.value);
       dispatch(setProductTypeCode(selected.productTypeCode || ""));
       dispatch(setProductTypeName(selected.label || ""));
+      dispatch(setProductTypeId(selected.value));
+      if (onChange) onChange(selected.value);
     }
   };
 
   return (
-    <FormControl size="small" style={{ minWidth: width, ...style }}>
+    <FormControl
+      size="small"
+      style={{ width: width, ...style, verticalAlign: "middle" }}
+      className="custom-dropdown-form-control"
+    >
       <Select
         value={value}
         onChange={handleChange}
@@ -158,11 +172,23 @@ const CustomDropdown: React.FC<
         MenuProps={{
           PaperProps: {
             className: "custom-select-menu",
+            style: { minWidth: width, maxWidth: 400 },
           },
         }}
       >
         {options.map(({ value, label }) => (
-          <MenuItem key={value} value={value}>
+          <MenuItem
+            key={value}
+            value={value}
+            style={{
+              maxWidth: 380,
+              overflow: "visible",
+              whiteSpace: "normal",
+              textOverflow: "initial",
+              wordBreak: "break-word",
+            }}
+            title={label}
+          >
             {label}
           </MenuItem>
         ))}

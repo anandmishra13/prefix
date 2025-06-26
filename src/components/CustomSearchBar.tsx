@@ -3,7 +3,7 @@
 import React from "react";
 import { InputBase, Box } from "@mui/material";
 import { styled } from "@mui/system";
-import Icon from "./IconConfig";
+import Icon from "@/components/IconConfig";
 
 const SearchContainer = styled(Box)<{ customsx?: object }>(({ customsx }) => ({
   display: "flex",
@@ -62,14 +62,20 @@ const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   return (
     <SearchContainer customsx={sx}>
-      <Icon name="search" size={15} />
       <StyledInput
         placeholder={placeholderText}
         value={value}
+        classes={{ root: "custom-select" }}
         onChange={onChange}
         onKeyPress={handleKeyPress}
         inputProps={{ "aria-label": `search-${keyword?.toLowerCase() || ""}` }}
       />
+      <span
+        onClick={() => onSearch && onSearch(value)}
+        style={{ cursor: "pointer" }}
+      >
+        <Icon name="search" size={15} />
+      </span>
     </SearchContainer>
   );
 };
