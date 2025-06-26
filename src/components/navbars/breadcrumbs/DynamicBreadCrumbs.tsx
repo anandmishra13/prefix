@@ -4,7 +4,6 @@ import React from "react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { Breadcrumbs, Link as MUILink, Typography, Box } from "@mui/material";
-// import Image from "next/image";
 import Icon from "@/components/IconConfig";
 import { getBreadcrumbLabels, getHrefByIndex } from "@/utils/app/breadcrumbs";
 import { breadcrumbMap } from "@/app/lib/breadcrumbs/map";

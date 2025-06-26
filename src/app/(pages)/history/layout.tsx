@@ -7,7 +7,7 @@ import React, {
   useState,
 } from "react";
 import CommonLayout from "@/components/CommonLayout";
-import SubNav from "@/components/CommonSubNav";
+import SubNav from "@/components/navbars/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import { usePathname } from "next/navigation";
@@ -34,7 +34,6 @@ export default function HistoryLayout({
   return (
     <CommonLayout>
       <SubNav
-        isHistory={true}
         rightSection={
           showRightSection ? (
             <>
