@@ -4,8 +4,11 @@ import { ListLookupEntriesRequestSchema } from "../list/models";
 import { ChangeType } from "@/constants/common/lookup_entries_upload";
 import {
   extractCFCOData,
+  parseVersionAndProductType,
   validateFileSize,
   validateFileType,
+  validateProductTypePresent,
+  validateVersionUniqueness,
 } from "./validations";
 import {
   ComparedRow,
@@ -13,6 +16,14 @@ import {
   FlattenedEntry,
   ResponseData,
 } from "./interfaces";
+import { ExecuteListLookupVersions } from "../../lookup_versions/list/list_lookup_versions";
+import { ListLookupVersionsRequestSchema } from "../../lookup_versions/list/models";
+import {
+  lookup_version_payload,
+  productType_payload,
+} from "@/constants/common/payloads";
+import { ListProductTypesRequestSchema } from "../../product_types/list/models";
+import { ExecuteListProductTypes } from "../../product_types/list/list_product_types";
 
 // ---------------------- Main Logic ----------------------
 
@@ -31,6 +42,31 @@ export async function processUploadedCFCOFile(
   // validate file type
   debugger;
   validateFileType(fileName);
+  const VersionAndProductType = parseVersionAndProductType(fileName);
+
+  //   get all the versions from DB
+  const [versions] = await ExecuteListLookupVersions(
+    ListLookupVersionsRequestSchema.parse(lookup_version_payload),
+  );
+  const versionList = (versions as { list: [] }).list;
+
+  validateVersionUniqueness(
+    VersionAndProductType.version,
+    VersionAndProductType.productType,
+    versionList,
+  );
+
+  //   get all the productType form DB
+
+  const [productTypes] = await ExecuteListProductTypes(
+    ListProductTypesRequestSchema.parse(productType_payload),
+  );
+  const productTypesList = (productTypes as { list: [] }).list;
+  validateProductTypePresent(
+    VersionAndProductType.productType,
+    productTypesList as [],
+  );
+
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
   validateFileSize(buffer);
