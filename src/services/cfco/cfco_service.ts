@@ -3,7 +3,7 @@
 // uplode master data file api
 export async function UploadMasterDataApi(formData: FormData) {
   try {
-    const res = await fetch("/api/lookup_entries/upload", {
+    const res = await fetch("/api/lookup_entries/diff", {
       method: "POST",
       body: formData,
     });
