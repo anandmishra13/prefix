@@ -5,10 +5,12 @@ import CommonLayout from "@/components/CommonLayout";
 import SubNav from "@/components/navbars/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
-import Icon from "@/components/IconConfig";
 import { Box } from "@mui/material";
 import { usePathname } from "next/navigation";
 import styles from "@/app/(pages)/productOrder/productOrder.module.scss";
+import { useDispatch } from "react-redux";
+import { setSearchQuery } from "@/app/store/searchSlice";
+import ClearSearchOnRouteChange from "@/components/ClearSearchOnRouteChange";
 
 export default function ProductOrderLayout({
   children,
@@ -16,37 +18,40 @@ export default function ProductOrderLayout({
   children: React.ReactNode;
   modal?: React.ReactNode;
 }) {
-  const [searchValue, setSearchValue] = useState("");
-
   const pathname = usePathname();
   const showRightSection = pathname === "/productOrder";
+  const [searchValue, setSearchValue] = useState("");
+  const dispatch = useDispatch();
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchValue(value);
+  };
+
+  const onSearch = (event: string) => {
+    const trimmed = event.trim();
+    dispatch(setSearchQuery(trimmed));
+  };
 
   return (
     <Box className={styles.productOrderLayout}>
       <SubNav
         rightSection={
           showRightSection ? (
-            <Box className={styles.productOrderSubnavRight}>
-              <Icon name="refresh" size={18} />
-
-              <Box
-                position="relative"
-                display="inline-flex"
-                alignItems="center"
-              >
-                <CustomDropdown width={130} />
-              </Box>
-
+            <>
+              <CustomDropdown />
               <CustomSearchBar
                 keyword="Order ID"
                 value={searchValue}
-                sx={{ paddingRight: "0.8rem", width: "50%" }}
-                onChange={(e) => setSearchValue(e.target.value)}
+                onSearch={onSearch}
+                sx={{ paddingInline: "0.7rem" }}
+                onChange={(e) => handleChange(e)}
               />
-            </Box>
+            </>
           ) : null
         }
       />
+      <ClearSearchOnRouteChange />
       <CommonLayout>
         <main
           className={

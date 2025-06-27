@@ -73,12 +73,6 @@ export default function HistoryTable({ search }: HistoryTableProps) {
       }
     };
     loadData();
-    // const debouncedSearch = debounce(() => {
-    //   loadData();
-    // }, 700);
-
-    // debouncedSearch();
-    // return () => debouncedSearch.cancel();
   }, [page, search, productTypeCode, sortBy, sortOrder, searchQuery, dispatch]);
 
   const memoizedData = useMemo(() => data, [data]);

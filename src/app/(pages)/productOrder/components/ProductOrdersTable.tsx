@@ -9,9 +9,10 @@ import {
 } from "../interface";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
 import { formatDateMMDDYYYY } from "@/utils/formatters";
-import debounce from "lodash/debounce";
 import ProductOrderActionButtons from "./ProductOrderActionButtons";
 import { useRouter } from "next/navigation";
+import { useSelector, useDispatch } from "react-redux";
+import { selectSearchQuery } from "@/app/store/searchSlice";
 
 export default function ProductOrdersTable({
   search,
@@ -27,8 +28,11 @@ export default function ProductOrdersTable({
   const [sortBy, setSortBy] = useState<string>("itemNumber");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const router = useRouter();
+  const searchQuery = useSelector(selectSearchQuery);
+  const dispatch = useDispatch();
 
   useEffect(() => {
+    if (!productTypeCode) return;
     const fetchData = async () => {
       try {
         setLoading(true);
@@ -58,9 +62,9 @@ export default function ProductOrdersTable({
           pageLimit: rowsPerPage,
           page: page + 1,
         };
-        if (search) {
+        if (searchQuery) {
           reqBody.filters = {
-            itemNumber: search,
+            itemNumber: searchQuery,
             ...reqBody.filters,
           };
         }
@@ -88,16 +92,12 @@ export default function ProductOrdersTable({
         setLoading(false);
       } catch (err) {
         console.error("Error loading product orders:", err);
+      } finally {
+        setLoading(false);
       }
     };
-    const debouncedSearch = debounce(() => {
-      fetchData();
-    }, 700);
-    debouncedSearch();
-    return () => {
-      debouncedSearch.cancel();
-    };
-  }, [page, search, productTypeCode, sortBy, sortOrder]);
+    fetchData();
+  }, [page, search, productTypeCode, sortBy, sortOrder, searchQuery, dispatch]);
 
   const handleEdit = () => {
     router.push("productOrder/edit");
