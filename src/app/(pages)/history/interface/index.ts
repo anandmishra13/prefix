@@ -23,10 +23,7 @@ export const STATUS_LABEL: Record<string, string> = {
 };
 
 export interface ReqBody {
-  includeFields: {
-    orderHistories: string[];
-    users: string[];
-  };
+  includeFields: IncludeFields;
   paginationDataRequired: boolean;
   includeUserDetails: boolean;
   includeProductTypeDetails: boolean;
@@ -35,8 +32,17 @@ export interface ReqBody {
   sortBy: string;
   pageLimit: number;
   page: number;
-  filters?: {
-    globalSearch?: string;
-    productTypeCode?: string;
-  };
+  filters?: Filters;
+}
+
+export interface IncludeFields {
+  orderHistories: string[];
+  users: string[];
+}
+
+export interface Filters {
+  globalSearch?: string;
+  productTypeCode?: string;
+  itemNumber?: string;
+  submissionVersion?: string;
 }
