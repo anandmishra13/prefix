@@ -25,7 +25,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  height: 72vh;
+  height: calc(100vh - 8rem);
   overflow: auto;
   margin-bottom: 5%;
   margin-top: 3rem;
