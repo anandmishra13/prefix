@@ -11,7 +11,8 @@ const HistoryActionButtons: React.FC<ActionProps> = ({ orderIdVersion }) => {
   const router = useRouter();
 
   const handleView = () => {
-    router.push(`/history/${orderIdVersion}`);
+    const orderId = orderIdVersion.split(" ");
+    router.push(`/history/${orderId[0]}`);
   };
 
   const handleClone = () => {
