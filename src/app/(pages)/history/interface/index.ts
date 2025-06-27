@@ -46,3 +46,7 @@ export interface Filters {
   itemNumber?: string;
   submissionVersion?: string;
 }
+
+export interface ActionProps {
+  orderIdVersion: string;
+}

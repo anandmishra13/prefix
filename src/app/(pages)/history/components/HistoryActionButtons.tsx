@@ -5,16 +5,13 @@ import { useRouter } from "next/navigation";
 import { Box } from "@mui/material";
 import Icon from "@/components/IconConfig";
 import styles from "@/app/(pages)/history/history.module.scss";
+import { ActionProps } from "../interface";
 
-interface Props {
-  orderIdVersion: string;
-}
-
-const HistoryActionButtons: React.FC<Props> = () => {
+const HistoryActionButtons: React.FC<ActionProps> = ({ orderIdVersion }) => {
   const router = useRouter();
 
   const handleView = () => {
-    router.push(`/history/details`);
+    router.push(`/history/${orderIdVersion}`);
   };
 
   const handleClone = () => {
