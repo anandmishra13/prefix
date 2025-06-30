@@ -4,10 +4,7 @@ import { PERMISSION_MAPPING } from "@/constants/api/constants/api_permissions_ma
 import { permissions, roleMappings, rolePermissions } from "@/db/schema";
 import { CustomAPIError } from "@/utils/api/custom_error";
 
-export const verifyPermissions = async (
-  route: string,
-  azureAdRole: string,
-): Promise<boolean> => {
+export const verifyPermissions = async (route: string, azureAdRole: string) => {
   const reqPermissions = PERMISSION_MAPPING[route];
 
   if (!reqPermissions)
@@ -49,9 +46,7 @@ export const verifyPermissions = async (
     throw new CustomAPIError({
       clientMessage: "Insufficient permissions to access this page!",
       innerError: "Insufficient permissions to access this page!",
-      statusCode: 401,
+      statusCode: 403,
     });
   }
-
-  return reqPermissions.length == count;
 };
