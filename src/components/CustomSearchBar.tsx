@@ -58,6 +58,16 @@ const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     }
   };
 
+  const hanndleOnchange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onChange(e);
+    if (onSearch) {
+      const newValue = e.target.value.trim();
+      if (newValue === "") {
+        onSearch("");
+      }
+    }
+  };
+
   const placeholderText = keyword ? `Search ${keyword}` : "Search";
 
   return (
@@ -66,7 +76,7 @@ const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         placeholder={placeholderText}
         value={value}
         classes={{ root: "custom-select" }}
-        onChange={onChange}
+        onChange={hanndleOnchange}
         onKeyPress={handleKeyPress}
         inputProps={{ "aria-label": `search-${keyword?.toLowerCase() || ""}` }}
       />

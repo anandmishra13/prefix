@@ -1,7 +1,7 @@
 import { RowData } from "@/interfaces/table";
 
 export interface ProductOrdersTableProps {
-  search: string;
+  search?: string;
 }
 
 export interface ProductOrderData extends RowData {
