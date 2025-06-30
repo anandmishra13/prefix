@@ -10,9 +10,11 @@ import {
   Select,
   FormControl,
   Button,
+  OutlinedInput,
 } from "@mui/material";
 import styles from "@/app/(pages)/role-mapping/roleMapping.module.scss";
 import { RoleMappingItem } from "@/app/(pages)/role-mapping/interface";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 interface Props {
   roleMappings: RoleMappingItem[];
@@ -56,33 +58,51 @@ const RoleMappingWrapper: React.FC<Props> = ({ roleMappings, onChange }) => {
           <Box key={idx} display="flex" gap={2} alignItems="center">
             <TextField
               value={item.role}
-              onChange={(e) => onChange(idx, "role", e.target.value)}
               size="small"
               fullWidth
               placeholder="e.g., Reviewer"
               className={styles.grayInput}
+              disabled
             />
 
             <FormControl size="small" fullWidth sx={{ flex: 1 }}>
               <Select
                 value={item.permissions}
                 onChange={(e) => onChange(idx, "permissions", e.target.value)}
-                displayEmpty
-                className={styles.graySelect}
-                renderValue={(selected) => {
-                  if (!selected) {
-                    return (
-                      <span style={{ color: "rgba(0, 0, 0, 0.38)" }}>
-                        Select permission
-                      </span>
-                    ); // default MUI placeholder style
-                  }
-                  return selected;
+                input={
+                  <OutlinedInput
+                    notched={false}
+                    classes={{ root: "custom-select" }}
+                  />
+                }
+                IconComponent={() => (
+                  <ExpandMoreIcon className="custom-select-icon" />
+                )}
+                inputProps={{
+                  "aria-label": "Select Product Type",
+                  classes: { root: "custom-select-text" },
+                }}
+                MenuProps={{
+                  PaperProps: {
+                    className: "custom-select-menu",
+                    style: { minWidth: 450, maxWidth: 500 },
+                  },
                 }}
               >
-                {permissionOptions.map((opt) => (
-                  <MenuItem key={opt} value={opt}>
-                    {opt}
+                {permissionOptions.map((value) => (
+                  <MenuItem
+                    key={value}
+                    value={value}
+                    style={{
+                      maxWidth: 450,
+                      overflow: "visible",
+                      whiteSpace: "normal",
+                      textOverflow: "initial",
+                      wordBreak: "break-word",
+                    }}
+                    title={value}
+                  >
+                    {value}
                   </MenuItem>
                 ))}
               </Select>

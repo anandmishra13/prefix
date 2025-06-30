@@ -7,6 +7,18 @@ import { HistoryData, HistoryTableProps } from "../interface";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
 // import moment from "moment";
 
+// Define the API response type for history
+interface HistoryApiResponseItem {
+  itemNumber: string;
+  itemNumberVersion: string;
+  orderName?: string;
+  userDetails?: { name?: string };
+  pipelineStatus?: string;
+  createdAt?: string;
+  submissionVersion?: string;
+  productTypeId?: string;
+}
+
 export default function HistoryTable({ search }: HistoryTableProps) {
   const [data, setData] = useState<HistoryData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -17,33 +29,78 @@ export default function HistoryTable({ search }: HistoryTableProps) {
   const [loadingMore, setLoadingMore] = useState(false);
   const { productTypeCode } = useAppSelector((state) => state.productType);
 
+  const fetchData = useCallback(
+    async (pageToFetch: number, reset = false) => {
+      setLoadingMore(true);
+      try {
+        const reqBody = {
+          includeFields: {
+            orderHistories: [
+              "itemNumber",
+              "createdAt",
+              "submissionVersion",
+              "itemNumberVersion",
+              "pipelineStatus",
+              "productTypeId",
+              "orderName",
+            ],
+            users: ["name"],
+          },
+          paginationDataRequired: true,
+          includeUserDetails: true,
+          includeProductTypeDetails: false,
+          includeLookupVersionDetails: false,
+          orderBy: sortOrder,
+          sortBy: sortBy,
+          pageLimit: 10,
+          page: pageToFetch,
+          filters: {
+            productTypeCode: productTypeCode,
+            ...(search ? { globalSearch: search.toLowerCase() } : {}),
+          },
+        };
+        const encodedData = encodeURIComponent(JSON.stringify(reqBody));
+        const response = await fetch(
+          `/api/order_histories/list?data=${encodedData}`,
+        );
+        if (!response.ok) throw new Error("Failed to fetch history");
+        const json = await response.json();
+        const list: HistoryApiResponseItem[] = json?.list || [];
+        const transformedData: HistoryData[] = list.map((item) => ({
+          itemNumber: item.itemNumber,
+          createdAt: item.createdAt || "--",
+          submissionVersion: item.submissionVersion || "--",
+          itemNumberVersion: item.itemNumberVersion || "--",
+          pipelineStatus: item.pipelineStatus || "--",
+          productTypeId: item.productTypeId || "--",
+          userDetails: { name: item.userDetails?.name || "--" },
+          orderIdVersion: `${item.itemNumber} (${item.itemNumberVersion})`,
+          name: item?.orderName ?? "--",
+          updatedBy: item?.userDetails?.name || "--",
+          status: item?.pipelineStatus || "--",
+          lastSubmitted: item?.createdAt || "--",
+        }));
+        if (reset) {
+          setData(transformedData);
+        } else {
+          setData((prev) => [...prev, ...transformedData]);
+        }
+        setHasMore(transformedData.length > 0);
+      } catch {
+        setHasMore(false);
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [sortOrder, sortBy, productTypeCode, search],
+  );
+
   useEffect(() => {
     setLoading(true);
     setPage(1);
     fetchData(1, true);
-  }, [search, productTypeCode, sortBy, sortOrder]);
-
-  const fetchData = async (pageToFetch: number, reset = false) => {
-    setLoadingMore(true);
-    try {
-      // Replace with your actual API call
-      const response = await fetch(
-        `/api/history?page=${pageToFetch}&sortBy=${sortBy}&sortOrder=${sortOrder}&search=${search || ""}`,
-      );
-      const json = await response.json();
-      if (reset) {
-        setData(json.data);
-      } else {
-        setData((prev) => [...prev, ...json.data]);
-      }
-      setHasMore(json.data.length > 0);
-    } catch {
-      setHasMore(false);
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  };
+  }, [search, productTypeCode, sortBy, sortOrder, fetchData]);
 
   const handleLoadMore = useCallback(() => {
     if (!loadingMore && hasMore) {
@@ -51,7 +108,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
       setPage(nextPage);
       fetchData(nextPage);
     }
-  }, [page, loadingMore, hasMore, sortBy, sortOrder, search, productTypeCode]);
+  }, [page, loadingMore, hasMore, fetchData]);
 
   const memoizedData = useMemo(() => data, [data]);
 

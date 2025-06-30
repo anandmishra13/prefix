@@ -27,76 +27,81 @@ export default function ProductOrdersTable({
   const [loadingMore, setLoadingMore] = useState(false);
   const router = useRouter();
 
+  const fetchData = useCallback(
+    async (pageToFetch: number, reset = false) => {
+      setLoadingMore(true);
+      try {
+        const reqBody: ReqBody = {
+          filters: {
+            productTypeCode: productTypeCode,
+          },
+          excludeFields: [
+            "configurationString",
+            "configurationStringAsJSON",
+            "comment",
+            "createdFrom",
+            "createdFrom_strongRef",
+            "customer",
+            "customerReference",
+            "fbomDate",
+            "fbomRevision",
+            "hasBeenCustomized",
+            "hasBeenReconfigured",
+            "originProduct_strongRef",
+            "productCode",
+            "source",
+          ],
+          orderBy: sortOrder,
+          sortBy: sortBy,
+          maxPageLimit: false,
+          pageLimit: 10,
+          page: pageToFetch,
+        };
+        if (search) {
+          reqBody.filters = {
+            itemNumber: search,
+            ...reqBody.filters,
+          };
+        }
+        const encodedData = encodeURIComponent(JSON.stringify(reqBody));
+        const response = await fetch(
+          `/api/orders_data/list?data=${encodedData}`,
+        );
+        if (!response.ok) throw new Error("Failed to fetch product orders");
+        const json = await response.json();
+        const list = json?.list || [];
+        // @ts-expect-error: API response is not guaranteed to match ProductOrderData
+        const transformedData: ProductOrderData[] = list.map((item) => ({
+          id: item.id,
+          itemNumber: item.attributes?.itemNumber || "",
+          version: item.attributes?.version || "00",
+          productType: item.attributes?.productType || "",
+          finalizedDate: item.attributes?.finalizedDate || "",
+          submissionVersion: item.attributes?.submissionVersion || "00",
+          productFamilyFromOriginProduct:
+            item.attributes?.productFamilyFromOriginProduct || "",
+        }));
+        if (reset) {
+          setData(transformedData);
+        } else {
+          setData((prev) => [...prev, ...transformedData]);
+        }
+        setHasMore(transformedData.length > 0);
+      } catch {
+        setHasMore(false);
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [sortOrder, sortBy, productTypeCode, search],
+  );
+
   useEffect(() => {
     setLoading(true);
     setPage(1);
     fetchData(1, true);
-  }, [search, productTypeCode, sortBy, sortOrder]);
-
-  const fetchData = async (pageToFetch: number, reset = false) => {
-    setLoadingMore(true);
-    try {
-      const reqBody: ReqBody = {
-        filters: {
-          productTypeCode: productTypeCode,
-        },
-        excludeFields: [
-          "configurationString",
-          "configurationStringAsJSON",
-          "comment",
-          "createdFrom",
-          "createdFrom_strongRef",
-          "customer",
-          "customerReference",
-          "fbomDate",
-          "fbomRevision",
-          "hasBeenCustomized",
-          "hasBeenReconfigured",
-          "originProduct_strongRef",
-          "productCode",
-          "source",
-        ],
-        orderBy: sortOrder,
-        sortBy: sortBy,
-        maxPageLimit: false,
-        pageLimit: 10,
-        page: pageToFetch,
-      };
-      if (search) {
-        reqBody.filters = {
-          itemNumber: search,
-          ...reqBody.filters,
-        };
-      }
-      const encodedData = encodeURIComponent(JSON.stringify(reqBody));
-      const response = await fetch(`/api/orders_data/list?data=${encodedData}`);
-      if (!response.ok) throw new Error("Failed to fetch product orders");
-      const json = await response.json();
-      const list = json?.list || [];
-      // @ts-expect-error: API response is not guaranteed to match ProductOrderData
-      const transformedData: ProductOrderData[] = list.map((item) => ({
-        id: item.id,
-        itemNumber: item.attributes?.itemNumber || "",
-        version: item.attributes?.version || "00",
-        productType: item.attributes?.productType || "",
-        finalizedDate: item.attributes?.finalizedDate || "",
-        submissionVersion: item.attributes?.submissionVersion || "00",
-        productFamilyFromOriginProduct:
-          item.attributes?.productFamilyFromOriginProduct || "",
-      }));
-      if (reset) {
-        setData(transformedData);
-      } else {
-        setData((prev) => [...prev, ...transformedData]);
-      }
-      setHasMore(transformedData.length > 0);
-    } catch {
-      setHasMore(false);
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  };
+  }, [search, productTypeCode, sortBy, sortOrder, fetchData]);
 
   const handleLoadMore = useCallback(() => {
     if (!loadingMore && hasMore) {
@@ -104,7 +109,7 @@ export default function ProductOrdersTable({
       setPage(nextPage);
       fetchData(nextPage);
     }
-  }, [page, loadingMore, hasMore, sortBy, sortOrder, search, productTypeCode]);
+  }, [page, loadingMore, hasMore, fetchData]);
 
   const handleEdit = () => {
     router.push("productOrder/edit");
@@ -160,7 +165,7 @@ export default function ProductOrdersTable({
         ),
       },
     ],
-    [productTypeName],
+    [productTypeName, handleEdit],
   );
 
   const memoizedData = useMemo(() => data, [data]);

@@ -8,7 +8,7 @@ import Icon from "@/components/IconConfig";
 const SearchContainer = styled(Box)<{ customsx?: object }>(({ customsx }) => ({
   display: "flex",
   alignItems: "center",
-  border: "1px solid #D0D5DD",
+  border: "1.2px solid #D0D5DD",
   borderRadius: 8,
   paddingLeft: "8px",
   backgroundColor: "white",
@@ -22,17 +22,18 @@ const StyledInput = styled(InputBase)(() => ({
   flex: 1,
   fontSize: "12px",
   fontFamily: '"Inter", sans-serif',
-  fontWeight: 500,
+  fontWeight: 600,
   lineHeight: "16px",
   "& input": {
-    color: "#667085",
+    color: "#475466",
     fontFamily: '"Inter", sans-serif',
-    fontWeight: 500,
+    fontWeight: 600,
     fontSize: "12px",
     lineHeight: "16px",
     "&::placeholder": {
-      color: "#667085",
+      color: "#475466",
       opacity: 1,
+      fontWeight: 600,
     },
   },
 }));
@@ -58,6 +59,16 @@ const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     }
   };
 
+  const hanndleOnchange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onChange(e);
+    if (onSearch) {
+      const newValue = e.target.value.trim();
+      if (newValue === "") {
+        onSearch("");
+      }
+    }
+  };
+
   const placeholderText = keyword ? `Search ${keyword}` : "Search";
 
   return (
@@ -66,7 +77,7 @@ const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         placeholder={placeholderText}
         value={value}
         classes={{ root: "custom-select" }}
-        onChange={onChange}
+        onChange={hanndleOnchange}
         onKeyPress={handleKeyPress}
         inputProps={{ "aria-label": `search-${keyword?.toLowerCase() || ""}` }}
       />

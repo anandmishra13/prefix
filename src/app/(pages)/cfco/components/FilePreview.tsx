@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Typography, IconButton } from "@mui/material";
-import Icon from "../IconConfig";
+import Icon from "@/components/IconConfig";
 
 interface FilePreviewProps {
   selectedFile: {
