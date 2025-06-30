@@ -1,6 +1,6 @@
 "use client";
 
-import { Box } from "@mui/material";
+import { Box, Tooltip } from "@mui/material";
 import Icon from "../../../../components/IconConfig";
 
 interface Props {
@@ -11,12 +11,16 @@ interface Props {
 const ProductOrderActionButtons: React.FC<Props> = ({ orderId, onEdit }) => {
   return (
     <Box display="flex" alignItems="center" justifyContent="center" gap={1}>
-      <Icon
-        name="edit"
-        size={16}
-        style={{ cursor: "pointer" }}
-        onClick={() => onEdit(orderId)}
-      />
+      <Tooltip title="Edit" arrow placement="right">
+        <span>
+          <Icon
+            name="edit"
+            size={16}
+            style={{ cursor: "pointer" }}
+            onClick={() => onEdit(orderId)}
+          />
+        </span>
+      </Tooltip>
     </Box>
   );
 };
