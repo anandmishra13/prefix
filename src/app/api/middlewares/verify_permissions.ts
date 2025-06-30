@@ -2,6 +2,7 @@ import { sql, eq, and, inArray } from "drizzle-orm";
 import db from "@/db/client";
 import { PERMISSION_MAPPING } from "@/constants/api/constants/api_permissions_mapping";
 import { permissions, roleMappings, rolePermissions } from "@/db/schema";
+import { CustomAPIError } from "@/utils/api/custom_error";
 
 export const verifyPermissions = async (
   route: string,
@@ -38,6 +39,14 @@ export const verifyPermissions = async (
     );
 
   const count = (res[0]?.distinctCount ?? 0) as number;
+
+  if (reqPermissions.length !== count) {
+    throw new CustomAPIError({
+      clientMessage: "Insufficient permissions to access this page!",
+      innerError: "Insufficient permissions to access this page!",
+      statusCode: 401,
+    });
+  }
 
   return reqPermissions.length == count;
 };
