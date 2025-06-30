@@ -10,7 +10,12 @@ export const verifyPermissions = async (
 ): Promise<boolean> => {
   const reqPermissions = PERMISSION_MAPPING[route];
 
-  if (!reqPermissions) throw new Error("Route Invalid!");
+  if (!reqPermissions)
+    throw new CustomAPIError({
+      clientMessage: "Route not found!",
+      innerError: "Route not found!",
+      statusCode: 404,
+    });
 
   const permissionTuples = reqPermissions.map(
     (p) => [p.moduleName, p.action] as const,

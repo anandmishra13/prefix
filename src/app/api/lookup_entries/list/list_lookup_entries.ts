@@ -29,6 +29,7 @@ import { MULTIPLE_IDENTIFIERS } from "@/constants/api/constants/indirect_filters
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { ExecuteListLookupVersions } from "../../lookup_versions/list/list_lookup_versions";
 import { ListLookupVersionsRequestSchema } from "../../lookup_versions/list/models";
+import { CustomAPIError } from "@/utils/api/custom_error";
 
 const DIRECT_FILTERS = [
   lookupEntriesColNames.id,
@@ -118,7 +119,12 @@ const getLatestLookupVersion = async (productTypeId: string) => {
     ListLookupVersionsRequestSchema.parse(payload),
   )) as [LookupVersionResponse, number];
 
-  if (res.list.length === 0) throw new Error("Invalid Product Type!");
+  if (res.list.length === 0)
+    throw new CustomAPIError({
+      clientMessage: "Invalid Product Type!",
+      statusCode: 400,
+      innerError: "Invalid Product Type!",
+    });
 
   return res.list[0].id;
 };

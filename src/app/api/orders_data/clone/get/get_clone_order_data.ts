@@ -14,6 +14,7 @@ import { LOOKUP_ENTRY_TYPES } from "@/constants/api/enums/lookup_entry_types";
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
+import { CustomAPIError } from "@/utils/api/custom_error";
 
 interface TactonItem {
   attributes: {
@@ -102,7 +103,12 @@ const getOrderHistory = async (orderHistoryId: string) => {
     ListOrderHistoriesRequestSchema.parse(payload),
   )) as [ListOrderHistoriesResponse, number];
 
-  if (res.list.length === 0) throw new Error("Invalid Order History!");
+  if (res.list.length === 0)
+    throw new CustomAPIError({
+      clientMessage: "Order history not found!",
+      innerError: "Order history not found!",
+      statusCode: 404,
+    });
 
   return res.list[0];
 };
@@ -127,7 +133,12 @@ const getFirstSubmission = async (itemNumber: string) => {
     ListOrderHistoriesRequestSchema.parse(payload),
   )) as [ListOrderHistoriesResponse, number];
 
-  if (res.list.length === 0) throw new Error("Invalid First Order History!");
+  if (res.list.length === 0)
+    throw new CustomAPIError({
+      clientMessage: "Original Order history not found!",
+      innerError: "First Submission version of Order history not found!",
+      statusCode: 404,
+    });
 
   return res.list[0].encodedOrderData;
 };
