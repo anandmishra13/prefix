@@ -30,7 +30,7 @@ const navItems = [
   {
     label: "Help",
     href: "/docs/coming_soon.pdf",
-    icon: <Icon name="userSettings" size={20} />,
+    icon: <Icon name="auditLogs" size={20} />,
     disabled: false,
   },
 ];

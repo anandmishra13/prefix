@@ -3,13 +3,13 @@
 // uplode master data file api
 export async function UploadMasterDataApi(formData: FormData) {
   try {
-    const res = await fetch("/api/lookup_entries/upload", {
+    const res = await fetch("/api/lookup_entries/diff", {
       method: "POST",
       body: formData,
     });
     const result = await res.json();
     return result;
   } catch (error) {
-    alert(`Unexpected ${error} during upload`);
+    return { error: `Unexpected error during upload: ${error}` };
   }
 }

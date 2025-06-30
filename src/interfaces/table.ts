@@ -13,15 +13,14 @@ export interface DynamicTableProps<T = RowData> {
   columns: ColumnDefinition<T>[];
   data: T[];
   onEdit?: (id: string) => void;
-  page: number;
-  rowsPerPage: number;
-  totalItems: number;
-  onPageChange: (newPage: number) => void;
   showEditAction?: boolean;
   loading?: boolean;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
   onSortChange?: (columnId: string) => void;
+  onLoadMore?: () => void;
+  hasMore?: boolean;
+  loadingMore?: boolean;
 }
 
 export interface ProductOrder extends RowData {

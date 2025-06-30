@@ -1,6 +1,6 @@
 "use client";
 
-import React, { JSX } from "react";
+import React, { JSX, useRef, useEffect, useCallback } from "react";
 import {
   Box,
   IconButton,
@@ -14,7 +14,6 @@ import {
   TableRow,
   TableSortLabel,
 } from "@mui/material";
-import PaginationControls from "@/components/PaginationControl";
 import {
   DynamicTableProps,
   RowData,
@@ -72,30 +71,52 @@ const MemoizedTableRow = React.memo(
   TableRowComponent,
 ) as typeof TableRowComponent;
 
-interface DynamicTablePropsWithHide<T> extends DynamicTableProps<T> {
-  hidePageNumber?: boolean;
+interface DynamicTablePropsWithInfinite<T>
+  extends Omit<
+    DynamicTableProps<T>,
+    "page" | "rowsPerPage" | "totalItems" | "onPageChange"
+  > {
+  onLoadMore?: () => void;
+  hasMore?: boolean;
+  loadingMore?: boolean;
 }
 
 const DynamicTable = <T extends RowData>({
   columns,
   data,
   onEdit,
-  page,
-  rowsPerPage,
-  totalItems,
-  onPageChange,
   showEditAction = true,
-  hidePageNumber = false,
   loading,
   sortBy,
   sortOrder,
   onSortChange,
-}: DynamicTablePropsWithHide<T>) => {
-  const handlePrevious = () => onPageChange(Math.max(page - 1, 0));
-  const handleNext = () => {
-    const maxPage = Math.ceil(totalItems / rowsPerPage) - 1;
-    onPageChange(Math.min(page + 1, maxPage));
-  };
+  onLoadMore,
+  hasMore = false,
+  loadingMore = false,
+}: DynamicTablePropsWithInfinite<T>) => {
+  const observer = useRef<IntersectionObserver | null>(null);
+  const loadMoreRef = useRef<HTMLTableRowElement | null>(null);
+
+  const handleObserver = useCallback(
+    (entries: IntersectionObserverEntry[]) => {
+      const target = entries[0];
+      if (target.isIntersecting && hasMore && !loadingMore && onLoadMore) {
+        onLoadMore();
+      }
+    },
+    [hasMore, loadingMore, onLoadMore],
+  );
+
+  useEffect(() => {
+    if (loadMoreRef.current && onLoadMore) {
+      if (observer.current) observer.current.disconnect();
+      observer.current = new IntersectionObserver(handleObserver, {
+        threshold: 1.0,
+      });
+      observer.current.observe(loadMoreRef.current);
+    }
+    return () => observer.current?.disconnect();
+  }, [data, handleObserver, onLoadMore]);
 
   return (
     <Box
@@ -136,7 +157,6 @@ const DynamicTable = <T extends RowData>({
                       ) : (
                         col.label
                       )}
-                      {/* {col.label} */}
                     </TableCell>
                   );
                 })}
@@ -194,27 +214,35 @@ const DynamicTable = <T extends RowData>({
                     showEditAction={showEditAction}
                   />
                 ))}
+                {onLoadMore &&
+                  loadingMore &&
+                  data.length > 0 &&
+                  [...Array(4)].map((_, idx) => (
+                    <TableRow key={`loading-more-skeleton-${idx}`}>
+                      <TableCell
+                        colSpan={columns.length + (showEditAction ? 1 : 0)}
+                      >
+                        <Skeleton
+                          variant="rectangular"
+                          height="1.3rem"
+                          sx={{ borderRadius: "0.5rem", my: 1 }}
+                          animation="wave"
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                {onLoadMore && (
+                  <TableRow ref={loadMoreRef} style={{ height: 0 }} />
+                )}
               </TableBody>
             )}
           </Table>
         </TableContainer>
-        {!loading && data.length > 0 ? (
-          <PaginationControls
-            page={page}
-            rowsPerPage={rowsPerPage}
-            totalItems={totalItems}
-            onPrevious={handlePrevious}
-            onNext={handleNext}
-            hidePageNumber={hidePageNumber}
-          />
-        ) : (
-          ""
-        )}
       </Paper>
     </Box>
   );
 };
 
 export default DynamicTable as <T extends RowData>(
-  props: DynamicTablePropsWithHide<T>,
+  props: DynamicTablePropsWithInfinite<T>,
 ) => JSX.Element;

@@ -55,7 +55,9 @@ export default function ProductOrderLayout({
       <CommonLayout>
         <main
           className={
-            showRightSection ? "main-content" : "main-content-deep-nesting"
+            showRightSection
+              ? "main-content-productOrder"
+              : "main-content-deep-nesting"
           }
         >
           {children}
