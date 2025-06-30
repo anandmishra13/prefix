@@ -162,12 +162,28 @@ const CustomDropdown: React.FC<
         value={value}
         onChange={handleChange}
         input={
-          <OutlinedInput notched={false} classes={{ root: "custom-select" }} />
+          <OutlinedInput
+            notched={false}
+            classes={{ root: "custom-select" }}
+            sx={{
+              "& .MuiSelect-select": {
+                color: "#475466",
+                fontWeight: 600,
+              },
+              "& .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#475466",
+              },
+            }}
+          />
         }
         IconComponent={() => <ExpandMoreIcon className="custom-select-icon" />}
         inputProps={{
           "aria-label": "Select Product Type",
           classes: { root: "custom-select-text" },
+          style: {
+            color: "#475466",
+            fontWeight: 600,
+          },
         }}
         MenuProps={{
           PaperProps: {
