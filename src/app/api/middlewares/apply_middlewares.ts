@@ -6,6 +6,8 @@ import { verifyPermissions } from "./verify_permissions";
 export const applyCustomMiddlewares = async (request: NextRequest) => {
   const { pathname } = new URL(request.url);
   const { azureUserId, name, azureAdRole } = await validateToken(request);
-  await findOrInitUser(azureUserId, name);
+  const session = await findOrInitUser(azureUserId, name);
   await verifyPermissions(pathname, azureAdRole);
+
+  return session;
 };

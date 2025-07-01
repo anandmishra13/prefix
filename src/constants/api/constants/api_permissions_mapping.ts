@@ -17,5 +17,11 @@ export const PERMISSION_MAPPING = {
   "/api/product_types/list": [
     { moduleName: MODULE.PRODUCT_TYPES, action: ACTION.READ },
   ],
+  "/api/role_mappings/list": [
+    { moduleName: MODULE.ROLE_MAPPINGS, action: ACTION.READ },
+  ],
+  "/api/role_mappings/update": [
+    { moduleName: MODULE.ROLE_MAPPINGS, action: ACTION.INSERT },
+  ],
   "/api/users/list": [{ moduleName: MODULE.USERS, action: ACTION.READ }],
 } as Record<string, Array<{ moduleName: string; action: string }>>;
