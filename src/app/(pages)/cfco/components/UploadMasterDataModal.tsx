@@ -234,7 +234,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
                   color: "#FFF",
                 }}
               >
-                Upload
+                Submit
               </Button>
             </>
           )}

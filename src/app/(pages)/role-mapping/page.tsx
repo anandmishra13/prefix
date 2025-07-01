@@ -1,6 +1,6 @@
 "use client";
 import PageContentWrapper from "@/components/PageWrapper";
-import RoleMappingWrapper from "@/components/RoleMapping";
+import RoleMappingWrapper from "@/app/(pages)/role-mapping/components/RoleMapping";
 import { useState } from "react";
 import { RoleMappingItem } from "@/app/(pages)/role-mapping/interface/index";
 
