@@ -28,11 +28,15 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
       {/* Main row */}
       <TableRow hover sx={{ height: 36 }}>
         <TableCell sx={{ ...subTableCellStyle, width: 40 }}>
-          <IconButton size="small" onClick={() => setOpen(!open)}>
+          <IconButton
+            size="small"
+            onClick={() => setOpen(!open)}
+            sx={{ marginLeft: "7.5px" }}
+          >
             {open ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
           </IconButton>
         </TableCell>
-        <TableCell
+        {/* <TableCell
           sx={{
             ...tableCellStyle,
             width: 100,
@@ -43,7 +47,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
           }}
         >
           {row.type}
-        </TableCell>
+        </TableCell> */}
         <TableCell
           sx={{
             ...tableCellStyle,
