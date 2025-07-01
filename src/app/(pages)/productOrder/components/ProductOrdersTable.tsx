@@ -2,19 +2,15 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
-import {
-  ProductOrderData,
-  ProductOrdersTableProps,
-  ReqBody,
-} from "../interface";
+import { ProductOrderData, ReqBody } from "../interface";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
 import { formatDateMMDDYYYY } from "@/utils/formatters";
 import ProductOrderActionButtons from "./ProductOrderActionButtons";
 import { useRouter } from "next/navigation";
+import { selectSearchQuery } from "@/app/store/searchSlice";
+import { useSelector, useDispatch } from "react-redux";
 
-export default function ProductOrdersTable({
-  search,
-}: ProductOrdersTableProps) {
+export default function ProductOrdersTable() {
   const { productTypeCode, productTypeName } = useAppSelector(
     (state) => state.productType,
   );
@@ -26,6 +22,8 @@ export default function ProductOrdersTable({
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const router = useRouter();
+  const searchQuery = useSelector(selectSearchQuery);
+  const dispatch = useDispatch();
 
   const fetchData = useCallback(
     async (pageToFetch: number, reset = false) => {
@@ -57,9 +55,9 @@ export default function ProductOrdersTable({
           pageLimit: 10,
           page: pageToFetch,
         };
-        if (search) {
+        if (searchQuery) {
           reqBody.filters = {
-            itemNumber: search,
+            itemNumber: searchQuery,
             ...reqBody.filters,
           };
         }
@@ -94,14 +92,14 @@ export default function ProductOrdersTable({
         setLoadingMore(false);
       }
     },
-    [sortOrder, sortBy, productTypeCode, search],
+    [sortOrder, sortBy, productTypeCode, searchQuery],
   );
 
   useEffect(() => {
     setLoading(true);
     setPage(1);
     fetchData(1, true);
-  }, [search, productTypeCode, sortBy, sortOrder, fetchData]);
+  }, [searchQuery, productTypeCode, sortBy, sortOrder, fetchData, dispatch]);
 
   const handleLoadMore = useCallback(() => {
     if (!loadingMore && hasMore) {

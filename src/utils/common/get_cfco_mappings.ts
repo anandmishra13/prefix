@@ -28,5 +28,5 @@ export const getCFCOMappings = (mapping: Array<MappingItem>) => {
     optionsMap[mappingItem.identifier] = availableOptions;
   });
 
-  return [optionsMap, dictionary];
+  return [dictionary, optionsMap];
 };

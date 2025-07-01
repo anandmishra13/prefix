@@ -8,9 +8,25 @@ import Icon from "@/components/IconConfig";
 import { getBreadcrumbLabels, getHrefByIndex } from "@/utils/app/breadcrumbs";
 import { breadcrumbMap } from "@/app/lib/breadcrumbs/map";
 
+const handleDynamicRoute = (pathname: string) => {
+  const parentRoute = pathname.split("/").filter(Boolean);
+  if (parentRoute[0] === "history") {
+    if (pathname.includes("view")) {
+      return "/history/details";
+    } else if (pathname.includes("edit")) {
+      return "/history/clone";
+    } else {
+      return pathname;
+    }
+  } else {
+    return pathname;
+  }
+};
+
 const DynamicBreadcrumbs: React.FC = () => {
   const pathname = usePathname();
-  const breadcrumbLabels = getBreadcrumbLabels(pathname, breadcrumbMap);
+  const dynamicPath = handleDynamicRoute(pathname);
+  const breadcrumbLabels = getBreadcrumbLabels(dynamicPath, breadcrumbMap);
 
   return (
     <Breadcrumbs

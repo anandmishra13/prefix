@@ -2,6 +2,7 @@
 import { ColumnDefinition } from "@/interfaces/table";
 import Chip from "@mui/material/Chip";
 import HistoryActionButtons from "./HistoryActionButtons";
+import { Tooltip } from "@mui/material";
 // import HistoryActionButtons from "./HistoryActionButtons";
 
 export const historyColumns: ColumnDefinition[] = [
@@ -16,6 +17,24 @@ export const historyColumns: ColumnDefinition[] = [
     id: "name",
     label: "Name",
     sortable: false,
+    render: (value: unknown) => {
+      const text = typeof value === "string" ? value : "";
+      return (
+        <Tooltip title={text} arrow placement="bottom">
+          <span
+            style={{
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              display: "inline-block",
+              maxWidth: 150,
+            }}
+          >
+            {text}
+          </span>
+        </Tooltip>
+      );
+    },
   },
   {
     id: "updatedBy",
@@ -45,6 +64,24 @@ export const historyColumns: ColumnDefinition[] = [
     label: "Last Submitted",
     sortByName: "createdAt",
     sortable: true,
+    render: (value: unknown) => {
+      const text = typeof value === "string" ? value : "";
+      return (
+        <Tooltip title={text} arrow placement="bottom">
+          <span
+            style={{
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              display: "inline-block",
+              maxWidth: 150,
+            }}
+          >
+            {text}
+          </span>
+        </Tooltip>
+      );
+    },
   },
   {
     id: "submissionVersion",
