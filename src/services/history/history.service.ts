@@ -1,10 +1,11 @@
-import { HistoryData, STATUS_LABEL } from "@/app/(pages)/history/interface";
+import { HistoryData } from "@/app/(pages)/history/types/interface";
 import { formatDateMMDDYYYY } from "@/utils/formatters";
 import {
   ReqBody,
   Filters,
   IncludeFields,
-} from "@/app/(pages)/history/interface";
+} from "@/app/(pages)/history/types/interface";
+import { STATUS_LABEL } from "@/app/(pages)/history/types/enum";
 
 interface FetchHistoryParams {
   page: number;

@@ -2,7 +2,7 @@ export type FieldItem = {
   label: string;
   key: string;
   original?: string;
-  submitted?: string;
+  submitted?: string | number;
   visibleIn?: string;
 };
 

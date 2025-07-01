@@ -54,7 +54,7 @@ export default function ProductOrdersTable({
           orderBy: sortOrder,
           sortBy: sortBy,
           maxPageLimit: false,
-          pageLimit: 10,
+          pageLimit: 15,
           page: pageToFetch,
         };
         if (search) {

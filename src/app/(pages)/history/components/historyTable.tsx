@@ -3,11 +3,12 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { historyColumns } from "@/app/(pages)/history/components/HistoryColumn";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
-import { HistoryData, HistoryTableProps } from "../interface";
+import { HistoryData, HistoryTableProps } from "../types/interface";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
-// import moment from "moment";
+// import { fetchHistoryData } from "@/services/history/history.service";
+import { useSelector, useDispatch } from "react-redux";
+import { selectSearchQuery } from "@/app/store/searchSlice";
 
-// Define the API response type for history
 interface HistoryApiResponseItem {
   itemNumber: string;
   itemNumberVersion: string;
@@ -28,6 +29,8 @@ export default function HistoryTable({ search }: HistoryTableProps) {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const { productTypeCode } = useAppSelector((state) => state.productType);
+  const searchQuery = useSelector(selectSearchQuery);
+  const dispatch = useDispatch();
 
   const fetchData = useCallback(
     async (pageToFetch: number, reset = false) => {
@@ -52,11 +55,11 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           includeLookupVersionDetails: false,
           orderBy: sortOrder,
           sortBy: sortBy,
-          pageLimit: 10,
+          pageLimit: 15,
           page: pageToFetch,
           filters: {
             productTypeCode: productTypeCode,
-            ...(search ? { globalSearch: search.toLowerCase() } : {}),
+            ...(searchQuery ? { globalSearch: searchQuery } : {}),
           },
         };
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
@@ -93,14 +96,23 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         setLoadingMore(false);
       }
     },
-    [sortOrder, sortBy, productTypeCode, search],
+    [sortOrder, sortBy, productTypeCode, searchQuery],
   );
 
   useEffect(() => {
     setLoading(true);
     setPage(1);
+    if (!productTypeCode) return;
     fetchData(1, true);
-  }, [search, productTypeCode, sortBy, sortOrder, fetchData]);
+  }, [
+    search,
+    productTypeCode,
+    sortBy,
+    sortOrder,
+    fetchData,
+    searchQuery,
+    dispatch,
+  ]);
 
   const handleLoadMore = useCallback(() => {
     if (!loadingMore && hasMore) {
