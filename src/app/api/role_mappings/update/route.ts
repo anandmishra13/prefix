@@ -3,16 +3,22 @@ import { UpdateRoleMappingsRequestSchema } from "./models";
 import { ExecuteUpdateRoleMappings } from "./update_role_mappings";
 import { applyCustomMiddlewares } from "../../middlewares/apply_middlewares";
 import { CustomAPIError } from "@/utils/api/custom_error";
+import { SessionSchema } from "../../middlewares/models";
 
 export async function POST(request: NextRequest) {
   try {
-    await applyCustomMiddlewares(request);
+    const session = await applyCustomMiddlewares(request);
 
     const rawBody = await request.json();
 
     const reqJson = UpdateRoleMappingsRequestSchema.parse(rawBody);
 
-    const [res, statusCode] = await ExecuteUpdateRoleMappings(reqJson);
+    const parsedSession = SessionSchema.parse(session);
+
+    const [res, statusCode] = await ExecuteUpdateRoleMappings(
+      reqJson,
+      parsedSession,
+    );
 
     return NextResponse.json(res, { status: statusCode });
   } catch (error) {

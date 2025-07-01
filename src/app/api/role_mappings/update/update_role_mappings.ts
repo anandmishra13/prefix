@@ -6,13 +6,15 @@ import { CustomAPIError } from "@/utils/api/custom_error";
 import { roleMappings } from "@/db/schema";
 import { inArray } from "drizzle-orm";
 import { giveDiffArr } from "@/utils/api/diff_arr";
+import { SessionSchemaDetails } from "../../middlewares/models";
 
 export const ExecuteUpdateRoleMappings = async (
   req: UpdateRoleMappingsRequest,
+  session: SessionSchemaDetails,
 ): Promise<[object, number]> => {
   const [res, statusCode] = await db.transaction(async (tx) => {
     try {
-      const res = await UpdateRoleMappings(req, tx);
+      const res = await UpdateRoleMappings(req, session, tx);
       return [res, 200];
     } catch (error) {
       try {
@@ -28,6 +30,7 @@ export const ExecuteUpdateRoleMappings = async (
 
 const UpdateRoleMappings = async (
   req: UpdateRoleMappingsRequest,
+  session: SessionSchemaDetails,
   tx: TxType,
 ) => {
   const systemRoleIds = Object.keys(req.roleMappings);
@@ -55,13 +58,18 @@ const UpdateRoleMappings = async (
     });
   }
 
-  const toBeUpdated: Array<{ id: string; azureAdRole: string }> = [];
+  const toBeUpdated: Array<{
+    id: string;
+    azureAdRole: string;
+    createdBy: string;
+  }> = [];
 
   existingMappings.forEach((item) => {
     if (req.roleMappings[item.id] != item.azureAdRole) {
       toBeUpdated.push({
         id: item.id,
         azureAdRole: req.roleMappings[item.id],
+        createdBy: session.id,
       });
     }
   });

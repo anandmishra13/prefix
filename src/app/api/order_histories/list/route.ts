@@ -7,6 +7,7 @@ import { CustomAPIError } from "@/utils/api/custom_error";
 export async function GET(request: NextRequest) {
   try {
     await applyCustomMiddlewares(request);
+
     const { searchParams } = new URL(request.url);
 
     const parsedParams = JSON.parse(
