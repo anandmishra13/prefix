@@ -8,6 +8,7 @@ import { useAppSelector } from "@/app/hooks/reduxHooks";
 // import { fetchHistoryData } from "@/services/history/history.service";
 import { useSelector, useDispatch } from "react-redux";
 import { selectSearchQuery } from "@/app/store/searchSlice";
+import { formatDateTimeMMDDYYYY } from "@/utils/formatters";
 
 interface HistoryApiResponseItem {
   itemNumber: string;
@@ -81,7 +82,8 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           name: item?.orderName ?? "--",
           updatedBy: item?.userDetails?.name || "--",
           status: item?.pipelineStatus || "--",
-          lastSubmitted: item?.createdAt || "--",
+          lastSubmitted:
+            formatDateTimeMMDDYYYY(item?.createdAt as string) || "--",
         }));
         if (reset) {
           setData(transformedData);
