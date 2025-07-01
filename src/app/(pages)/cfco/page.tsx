@@ -29,11 +29,14 @@ export default function Cfco() {
   );
   const [cfcoData, setCfcoData] = useState<CFData[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    setLoading(true);
     if (!productTypeId) {
       setCfcoData([]);
       setError(null);
+      setLoading(false);
       return;
     }
     const fetchData = async () => {
@@ -42,6 +45,7 @@ export default function Cfco() {
         const rawList = await fetchCfcoEntries(productTypeId);
         const mapped = populateCfcoData(rawList);
         setCfcoData(mapped);
+        setLoading(false);
       } catch (err: unknown) {
         if (
           err &&
@@ -53,6 +57,7 @@ export default function Cfco() {
         } else {
           setError("Unknown error");
         }
+        setLoading(false);
       }
     };
     fetchData();
@@ -61,7 +66,7 @@ export default function Cfco() {
   return (
     <PageContentWrapper>
       <CommonLayout>
-        <CFCOExpandableTable data={cfcoData} error={error} />
+        <CFCOExpandableTable data={cfcoData} error={error} loading={loading} />
       </CommonLayout>
     </PageContentWrapper>
   );

@@ -11,6 +11,7 @@ import {
   TableSortLabel,
   TableBody,
   IconButton,
+  Skeleton,
 } from "@mui/material";
 import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
 import { CFData, HeadCell } from "@/interfaces/cfco";
@@ -33,11 +34,13 @@ const headCells: HeadCell[] = [
 interface CFCOExpandableTableProps {
   data: CFData[];
   error?: string | null;
+  loading?: boolean;
 }
 
 const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
   data,
   error,
+  loading,
 }) => {
   const [orderBy, setOrderBy] = useState<keyof CFData>("id");
   const [order, setOrder] = useState<"asc" | "desc">("asc");
@@ -65,19 +68,26 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
           maxHeight: "calc(100vh - 9rem)",
         }}
       >
-        <Table stickyHeader sx={{ width: "100%" }}>
+        <Table
+          stickyHeader
+          sx={{ minWidth: 800, width: "100%", tableLayout: "fixed" }}
+        >
           <TableHead>
             <TableRow>
-              <TableCell sx={tableHeaderStyle}>
+              <TableCell sx={{ ...tableHeaderStyle, fontWeight: "bold" }}>
                 <IconButton
                   size="small"
+                  sx={{ color: "#0a0908" }}
                   onClick={() => setAllExpanded((prev) => !prev)}
                 >
                   {allExpanded ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                 </IconButton>
               </TableCell>
               {headCells.map((headCell) => (
-                <TableCell key={headCell.id} sx={tableHeaderStyle}>
+                <TableCell
+                  key={headCell.id}
+                  sx={{ ...tableHeaderStyle, fontWeight: "bold" }}
+                >
                   <TableSortLabel
                     active={orderBy === headCell.id}
                     direction={orderBy === headCell.id ? order : "asc"}
@@ -90,7 +100,20 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
             </TableRow>
           </TableHead>
           <TableBody>
-            {error ? (
+            {loading ? (
+              [...Array(8)].map((_, index) => (
+                <TableRow key={`skeleton-${index}`}>
+                  <TableCell colSpan={headCells.length + 1}>
+                    <Skeleton
+                      variant="rectangular"
+                      height="1.5rem"
+                      sx={{ borderRadius: "0.5rem" }}
+                      animation="wave"
+                    />
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : error ? (
               <TableRow>
                 <TableCell
                   colSpan={headCells.length + 1}
@@ -98,6 +121,12 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
                   style={{ color: "red" }}
                 >
                   {error}
+                </TableCell>
+              </TableRow>
+            ) : data.length === 0 && !loading ? (
+              <TableRow>
+                <TableCell colSpan={headCells.length + 1} align="center">
+                  No data found
                 </TableCell>
               </TableRow>
             ) : (

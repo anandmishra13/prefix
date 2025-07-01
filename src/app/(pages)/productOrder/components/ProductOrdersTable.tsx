@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
 import {
   ProductOrderData,
@@ -9,7 +9,6 @@ import {
 } from "../interface";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
 import { formatDateMMDDYYYY } from "@/utils/formatters";
-import debounce from "lodash/debounce";
 import ProductOrderActionButtons from "./ProductOrderActionButtons";
 import { useRouter } from "next/navigation";
 
@@ -19,19 +18,19 @@ export default function ProductOrdersTable({
   const { productTypeCode, productTypeName } = useAppSelector(
     (state) => state.productType,
   );
-  const [page, setPage] = useState(0);
   const [data, setData] = useState<ProductOrderData[]>([]);
-  const rowsPerPage = 10;
-  const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
   const [sortBy, setSortBy] = useState<string>("itemNumber");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    const fetchData = async () => {
+  const fetchData = useCallback(
+    async (pageToFetch: number, reset = false) => {
+      setLoadingMore(true);
       try {
-        setLoading(true);
         const reqBody: ReqBody = {
           filters: {
             productTypeCode: productTypeCode,
@@ -55,8 +54,8 @@ export default function ProductOrdersTable({
           orderBy: sortOrder,
           sortBy: sortBy,
           maxPageLimit: false,
-          pageLimit: rowsPerPage,
-          page: page + 1,
+          pageLimit: 10,
+          page: pageToFetch,
         };
         if (search) {
           reqBody.filters = {
@@ -82,22 +81,35 @@ export default function ProductOrdersTable({
           productFamilyFromOriginProduct:
             item.attributes?.productFamilyFromOriginProduct || "",
         }));
-        setData(transformedData);
-        setTotalItems(json.totalCount || transformedData.length);
-        setPage(json.page ? json.page - 1 : 0);
+        if (reset) {
+          setData(transformedData);
+        } else {
+          setData((prev) => [...prev, ...transformedData]);
+        }
+        setHasMore(transformedData.length > 0);
+      } catch {
+        setHasMore(false);
+      } finally {
         setLoading(false);
-      } catch (err) {
-        console.error("Error loading product orders:", err);
+        setLoadingMore(false);
       }
-    };
-    const debouncedSearch = debounce(() => {
-      fetchData();
-    }, 700);
-    debouncedSearch();
-    return () => {
-      debouncedSearch.cancel();
-    };
-  }, [page, search, productTypeCode, sortBy, sortOrder]);
+    },
+    [sortOrder, sortBy, productTypeCode, search],
+  );
+
+  useEffect(() => {
+    setLoading(true);
+    setPage(1);
+    fetchData(1, true);
+  }, [search, productTypeCode, sortBy, sortOrder, fetchData]);
+
+  const handleLoadMore = useCallback(() => {
+    if (!loadingMore && hasMore) {
+      const nextPage = page + 1;
+      setPage(nextPage);
+      fetchData(nextPage);
+    }
+  }, [page, loadingMore, hasMore, fetchData]);
 
   const handleEdit = () => {
     router.push("productOrder/edit");
@@ -153,7 +165,7 @@ export default function ProductOrdersTable({
         ),
       },
     ],
-    [productTypeName],
+    [productTypeName, handleEdit],
   );
 
   const memoizedData = useMemo(() => data, [data]);
@@ -162,17 +174,14 @@ export default function ProductOrdersTable({
     <DynamicTable
       columns={columns}
       data={memoizedData}
-      page={page}
-      rowsPerPage={rowsPerPage}
-      totalItems={totalItems}
-      onPageChange={setPage}
       showEditAction={false}
-      loading={loading}
-      hidePageNumber={true}
-      onEdit={handleEdit}
+      loading={loading && page === 1}
       sortBy={sortBy}
       sortOrder={sortOrder}
       onSortChange={handleSortChange}
+      onLoadMore={handleLoadMore}
+      hasMore={hasMore}
+      loadingMore={loadingMore}
     />
   );
 }

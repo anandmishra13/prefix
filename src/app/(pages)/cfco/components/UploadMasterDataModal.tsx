@@ -29,6 +29,10 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
   const [step, setStep] = useState<"upload" | "review">("upload");
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [snackbarType, setSnackbarType] = useState<
+    "success" | "error" | "info" | "warning"
+  >("success");
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -76,26 +80,34 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
       formData.append("lookup_version", "4af28a55-b142-4348-bc7c-e1ee39578a3e");
 
       const response = await UploadMasterDataApi(formData);
-      console.log(response);
 
-      if (response.error) {
+      if (response?.error) {
+        setSnackbarType("error");
+        setMessage(response.error);
+        setShowSnackbar(true);
         return;
       }
 
-      if (response.response?.data) {
-        console.log(response.response.data);
+      if (response?.response?.data) {
         setSheetData(response.response.data);
+        setMessage("New version of file has been uploaded successfully");
+        setSnackbarType("success");
+        setShowSnackbar(true);
         setStep("review");
       } else {
-        alert("No data received from the server.");
+        setSnackbarType("error");
+        setMessage("No data received from the server.");
+        setShowSnackbar(true);
       }
     } catch (err) {
-      console.error("Error uploading file:", err);
-      alert("Failed to upload file. Please try again.");
+      setSnackbarType("error");
+      setMessage(`Unhandled error: ${err}`);
+      setShowSnackbar(true);
     } finally {
       setIsLoading(false);
     }
   };
+
   const handleBack = () => setStep("upload");
   const handleUpload = () => {
     setShowSnackbar(true);
@@ -232,7 +244,8 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
       <CustomSnackbar
         open={showSnackbar}
         onClose={() => setShowSnackbar(false)}
-        message="New version of file has been uploaded successfully"
+        message={message}
+        severity={snackbarType}
       />
     </>
   );
