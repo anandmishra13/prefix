@@ -5,18 +5,19 @@ import { useRouter } from "next/navigation";
 import { Box, Tooltip } from "@mui/material";
 import Icon from "@/components/IconConfig";
 import styles from "@/app/(pages)/history/history.module.scss";
-import { ActionProps } from "../interface";
+import { ActionProps } from "../types/interface";
 
 const HistoryActionButtons: React.FC<ActionProps> = ({ orderIdVersion }) => {
   const router = useRouter();
 
   const handleView = () => {
     const orderId = orderIdVersion.split(" ");
-    router.push(`/history/${orderId[0]}`);
+    router.push(`/history/${orderId[0]}/view`);
   };
 
   const handleClone = () => {
-    router.push(`/history/clone`);
+    const orderId = orderIdVersion.split(" ");
+    router.push(`/history/${orderId[0]}/clone`);
   };
 
   return (

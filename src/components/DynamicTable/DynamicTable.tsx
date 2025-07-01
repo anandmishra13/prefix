@@ -176,7 +176,7 @@ const DynamicTable = <T extends RowData>({
             </TableHead>
             {loading ? (
               <TableBody sx={tableContainerStyle}>
-                {[...Array(10)].map((_, index) => (
+                {[...Array(15)].map((_, index) => (
                   <TableRow key={index}>
                     <TableCell
                       colSpan={

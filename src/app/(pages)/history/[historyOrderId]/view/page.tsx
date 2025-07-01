@@ -1,21 +1,23 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import {
-  Box,
-  Checkbox,
-  CircularProgress,
-  Divider,
-  Typography,
-} from "@mui/material";
+import React, { useEffect, useState, use } from "react";
+import { Box, Checkbox, Divider, Typography } from "@mui/material";
 import ProductDetails from "@/components/orderDetails/ProductOrderDetails";
 import EditProductOrder from "@/components/orderDetails/EditProductOrder";
-import SystemFields from "@/components/orderDetails/SystemFields";
 import historyDetailsDummyData from "@/dummy_data/history_data.json";
 import styles from "@/app/(pages)/history/history.module.scss";
+import SpinnerLoader from "@/components/SpinnerLoader";
+import { HistoryData, ReqBody, ViewProps } from "../../types/interface";
+import { useAppSelector } from "@/app/hooks/reduxHooks";
+import SystemFields from "@/components/orderDetails/SystemFields";
+// import { formatDateMMDDYYYY } from "@/utils/formatters";
 
-const HistoryDetailsPage = () => {
+const HistoryDetailsPage = ({ params }: ViewProps) => {
   const [loading, setLoading] = useState(true);
+  const { historyOrderId } = use(params);
+  const { productTypeCode } = useAppSelector((state) => state.productType);
+  const [data, setData] = useState<HistoryData>();
+  // const [systemFields, setSystemFields] = useState<SystemFields>()
 
   const dummyData = {
     productDetails: historyDetailsDummyData.productDetails,
@@ -25,10 +27,67 @@ const HistoryDetailsPage = () => {
   };
 
   useEffect(() => {
-    setLoading(false);
-  }, []);
+    setLoading(true);
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const reqBody: ReqBody = {
+          includeFields: {
+            orderHistories: [
+              "itemNumber",
+              "createdAt",
+              "submissionVersion",
+              "itemNumberVersion",
+              "pipelineStatus",
+              "productTypeId",
+              "orderName",
+              "decodedOrderData",
+              "productNo",
+              "unitId",
+              "dataServerArea",
+              "alarmServerArea",
+              "processArea",
+              "",
+            ],
+            users: ["name"],
+          },
+          paginationDataRequired: true,
+          includeUserDetails: true,
+          includeProductTypeDetails: false,
+          includeLookupVersionDetails: false,
+          // orderBy: sortOrder,
+          // sortBy: sortBy,
+          pageLimit: 1, //add 1 for single page
+          // page: page + 1,
+          filters: {
+            productTypeCode: productTypeCode,
+            itemNumber: historyOrderId,
+            // submissionVersion: "01"
+          },
+        };
+        const encodedData = encodeURIComponent(JSON.stringify(reqBody));
+        const response = await fetch(
+          `/api/order_histories/list?data=${encodedData}`,
+        );
 
-  if (loading) return <CircularProgress />;
+        if (!response.ok) throw new Error("Failed to fetch product orders");
+
+        const json = await response.json();
+        // const list = json?.list || [];
+
+        setData(json.list[0]);
+        console.log("data", json.list[0]);
+        setLoading(false);
+      } catch (err) {
+        console.error("Error loading product orders:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [productTypeCode, historyOrderId]);
+
+  if (loading) return <SpinnerLoader open={true} />;
 
   return (
     <Box className={styles.historyDetailsContainer}>
@@ -38,19 +97,19 @@ const HistoryDetailsPage = () => {
           {
             key: "productType",
             label: "Product Type",
-            submitted: dummyData.productDetails.productType,
+            submitted: data?.orderName,
             visibleIn: "both",
           },
           {
             key: "orderId",
             label: "Order ID",
-            submitted: dummyData.productDetails.orderId,
+            submitted: data?.productNo,
             visibleIn: "both",
           },
           {
             key: "cfcoVersion",
             label: "CF-CO Version",
-            submitted: dummyData.productDetails.cfcoVersion,
+            submitted: "--",
             visibleIn: "both",
           },
           {
@@ -68,7 +127,7 @@ const HistoryDetailsPage = () => {
           {
             key: "submissionVersion",
             label: "Submission Version",
-            submitted: dummyData.productDetails.submissionVersion,
+            submitted: data?.submissionVersion,
             visibleIn: "view",
           },
           {
