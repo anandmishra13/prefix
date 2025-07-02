@@ -36,6 +36,13 @@
       "when": 1750831780995,
       "tag": "0004_permisson_uq_const",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1751456565267,
+      "tag": "0005_prod_type_ord_hist_cols",
+      "breakpoints": true
     }
   ]
 }
