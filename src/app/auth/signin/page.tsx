@@ -1,5 +1,5 @@
-"use client";  
-import { useEffect } from "react";  
+"use client";
+import { useEffect } from "react";
 import { signIn } from "next-auth/react";
 
 export default function SignInPage() {
