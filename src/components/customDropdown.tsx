@@ -8,7 +8,6 @@ import {
   OutlinedInput,
   SelectChangeEvent,
 } from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import "@/styles/globals.scss";
 import { CustomDropdownProps } from "@/interfaces/dropDown";
 import { useAppDispatch } from "@/app/hooks/reduxHooks";
@@ -17,6 +16,7 @@ import {
   setProductTypeName,
   setProductTypeId,
 } from "@/features/productType/productTypeSlice";
+import { CustomDropdownIcon } from "./customDropdownIcon";
 
 interface Option {
   value: string;
@@ -176,7 +176,7 @@ const CustomDropdown: React.FC<
             }}
           />
         }
-        IconComponent={() => <ExpandMoreIcon className="custom-select-icon" />}
+        IconComponent={CustomDropdownIcon}
         inputProps={{
           "aria-label": "Select Product Type",
           classes: { root: "custom-select-text" },
