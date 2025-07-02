@@ -89,7 +89,9 @@ export const rolePermissions = pgTable(
 export const productTypes = pgTable("product_types", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
+  fileNameUsed: varchar("file_name_used", { length: 255 }).notNull(),
   productTypeCode: varchar("product_type_code", { length: 255 }).notNull(),
+  identifierCode: varchar("identifier_code", { length: 255 }),
   createdByUserId: uuid("created_by_user_id")
     .notNull()
     .references(() => users.id),
@@ -163,6 +165,7 @@ export const orderHistories = pgTable(
       length: 255,
     }).notNull(),
     orderName: varchar("order_name", { length: 255 }).notNull(),
+    clonedFromVersion: varchar("cloned_from_version", { length: 255 }),
     productTypeId: uuid("product_type_id")
       .notNull()
       .references(() => productTypes.id),
@@ -182,7 +185,8 @@ export const orderHistories = pgTable(
     dataServerArea: varchar("data_server_area", { length: 255 }),
     alarmServerArea: varchar("alarm_server_area", { length: 255 }),
     processArea: varchar("process_area", { length: 255 }),
-    changedOrderData: jsonb("changed_order_data").notNull(),
+    encodedChangedOrderData: jsonb("encoded_changed_order_data").notNull(),
+    decodedChangedOrderData: jsonb("decoded_changed_order_data").notNull(),
     remarks: text("remarks"),
     createdByUserId: uuid("created_by_user_id")
       .notNull()
@@ -194,7 +198,6 @@ export const orderHistories = pgTable(
   (table) => [
     uniqueIndex("order_histories_item_number_submission_version_unique").on(
       table.itemNumber,
-      table.itemNumberVersion,
       table.submissionVersion,
     ),
   ],
