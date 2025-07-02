@@ -15,6 +15,25 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
+  // pages: {
+  //     signIn: '/auth/signin',
+  //     signOut: '/auth/signout',
+  // },
+  // callbacks: {
+  //   async signOut({ token }) {
+  //     // Clear any custom token data
+  //     if (token?.accessToken) {
+  //       // You could revoke the token here if needed
+  //       console.log("Clearing access token");
+  //     }
+  //     return true;
+  //   },
+  // },
+  // events: {
+  //   async signOut({ token }) {
+  //     console.log("User signed out - clearing session");
+  //   },
+  // },
   secret: process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
