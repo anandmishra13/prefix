@@ -2,12 +2,17 @@ import { NextRequest } from "next/server";
 import { validateToken } from "./validate_token";
 import { findOrInitUser } from "./find_or_init_user";
 import { verifyPermissions } from "./verify_permissions";
+import { SessionSchema } from "./models";
 
 export const applyCustomMiddlewares = async (request: NextRequest) => {
   const { pathname } = new URL(request.url);
-  const { azureUserId, name, azureAdRole } = await validateToken(request);
-  const session = await findOrInitUser(azureUserId, name);
-  await verifyPermissions(pathname, azureAdRole);
+  const {
+    name,
+    sub: azureUserId,
+    roles: azureAdRoles,
+  } = await validateToken(request);
+  const session = await findOrInitUser(azureUserId as string, name as string);
+  await verifyPermissions(pathname, azureAdRoles as Array<string>);
 
-  return session;
+  return SessionSchema.parse(session);
 };

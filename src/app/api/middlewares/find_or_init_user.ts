@@ -6,7 +6,7 @@ import { CustomAPIError } from "@/utils/api/custom_error";
 export const findOrInitUser = async (
   azureUserId: string,
   name: string,
-): Promise<[object, number]> => {
+): Promise<object> => {
   const res = await db.transaction(async (tx) => {
     try {
       const reqFields = {
@@ -43,7 +43,7 @@ export const findOrInitUser = async (
           .returning(reqFields);
       }
 
-      return [res[0], 200];
+      return res[0];
     } catch (error) {
       try {
         tx.rollback();
@@ -57,5 +57,5 @@ export const findOrInitUser = async (
     }
   });
 
-  return [res, 200];
+  return res;
 };

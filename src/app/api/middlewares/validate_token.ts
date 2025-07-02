@@ -1,12 +1,27 @@
 import { NextRequest } from "next/server";
+import { getToken } from "next-auth/jwt";
+import { CustomAPIError } from "@/utils/api/custom_error";
 
-export const validateToken = async (request: NextRequest) => {
-  //todo: if all these three not present then return next response with error
-  const sessionData = {
-    azureAdRole: request.headers.get("azureAdRole") || "",
-    name: request.headers.get("name") || "",
-    azureUserId: request.headers.get("azureUserId") || "",
-  };
+export const validateToken = async (req: NextRequest) => {
+  try {
+    const res =
+      (await getToken({
+        req,
+        secret: process.env.NEXTAUTH_SECRET,
+      })) || {};
 
-  return sessionData;
+    if (!res?.sub || !res?.name) {
+      throw new Error("Invalid or expired session token!");
+    }
+
+    res.roles = res?.roles || ["dev"]; //todo : to be removed
+
+    return res;
+  } catch (err) {
+    throw new CustomAPIError({
+      statusCode: 401,
+      clientMessage: "Invalid or expired session token!",
+      innerError: err,
+    });
+  }
 };

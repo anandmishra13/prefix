@@ -4,7 +4,10 @@ import { PERMISSION_MAPPING } from "@/constants/api/constants/api_permissions_ma
 import { permissions, roleMappings, rolePermissions } from "@/db/schema";
 import { CustomAPIError } from "@/utils/api/custom_error";
 
-export const verifyPermissions = async (route: string, azureAdRole: string) => {
+export const verifyPermissions = async (
+  route: string,
+  azureAdRoles: Array<string>,
+) => {
   const reqPermissions = PERMISSION_MAPPING[route];
 
   if (!reqPermissions)
@@ -32,7 +35,7 @@ export const verifyPermissions = async (route: string, azureAdRole: string) => {
     .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
     .where(
       and(
-        eq(roleMappings.azureAdRole, azureAdRole),
+        inArray(roleMappings.azureAdRole, azureAdRoles),
         inArray(
           sql`(${permissions.moduleName}, ${permissions.action})`,
           permissionTuples,
