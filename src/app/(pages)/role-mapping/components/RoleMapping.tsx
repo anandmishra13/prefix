@@ -105,6 +105,15 @@ const RoleMappingWrapper: React.FC<Props> = ({
               InputProps={{
                 readOnly: true,
               }}
+              //Need this css here otherwise it's not working properly.
+              sx={{
+                "& .MuiInputBase-input": {
+                  padding: "5.5px 12px",
+                },
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: "8px",
+                },
+              }}
             />
 
             {/* Azure AD Roles - Editable only in edit mode */}
