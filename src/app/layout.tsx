@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import TopNavbar from "@/components/navbars/TopNavbar";
 import SideNavbar from "@/components/navbars/SideNavbar";
 import { Box, Toolbar } from "@mui/material";
+import "@/styles/globals.scss";
 import { SessionProvider } from "next-auth/react";
 import Providers from "./providers";
 import AzureAuthGuard from "./AzureAuthGuard";

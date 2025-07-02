@@ -8,7 +8,6 @@ import {
   OutlinedInput,
   SelectChangeEvent,
 } from "@mui/material";
-import "@/styles/globals.scss";
 import { CustomDropdownProps } from "@/interfaces/dropDown";
 import { useAppDispatch } from "@/app/hooks/reduxHooks";
 import {
