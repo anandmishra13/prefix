@@ -23,13 +23,20 @@ import {
   tableContainerStyle,
 } from "./DynamicTable/table.styles";
 
-const headCells: HeadCell[] = [
-  { id: "type", label: "Type" },
-  { id: "id", label: "Identifier" },
-  { id: "description", label: "Description" },
-  { id: "parent", label: "Parent" },
-  { id: "comment", label: "Comment" },
+interface HeadCellWithWidth extends HeadCell {
+  width?: string | number;
+}
+
+const headCells: HeadCellWithWidth[] = [
+  // { id: "type", label: "Type", width: "10%" },
+  { id: "id", label: "Identifier", width: "15%" },
+  { id: "description", label: "Description", width: "40%" },
+  { id: "parent", label: "Parent", width: "10%" },
+  { id: "comment", label: "Comment", width: "35%" },
 ];
+
+// Expand button column width
+const EXPAND_COLUMN_WIDTH = "60px";
 
 interface CFCOExpandableTableProps {
   data: CFData[];
@@ -74,7 +81,15 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
         >
           <TableHead>
             <TableRow>
-              <TableCell sx={{ ...tableHeaderStyle, fontWeight: "bold" }}>
+              <TableCell
+                sx={{
+                  ...tableHeaderStyle,
+                  fontWeight: "bold",
+                  width: EXPAND_COLUMN_WIDTH,
+                  minWidth: EXPAND_COLUMN_WIDTH,
+                  maxWidth: EXPAND_COLUMN_WIDTH,
+                }}
+              >
                 <IconButton
                   size="small"
                   sx={{ color: "#0a0908" }}
@@ -86,7 +101,13 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
               {headCells.map((headCell) => (
                 <TableCell
                   key={headCell.id}
-                  sx={{ ...tableHeaderStyle, fontWeight: "bold" }}
+                  sx={{
+                    ...tableHeaderStyle,
+                    fontWeight: "bold",
+                    width: headCell.width,
+                    minWidth: headCell.width,
+                    maxWidth: headCell.width,
+                  }}
                 >
                   <TableSortLabel
                     active={orderBy === headCell.id}
