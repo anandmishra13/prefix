@@ -26,29 +26,72 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
   return (
     <>
       {/* Main row */}
-      <TableRow hover>
+      <TableRow hover sx={{ height: 36 }}>
         <TableCell sx={{ ...subTableCellStyle, width: 40 }}>
-          <IconButton size="small" onClick={() => setOpen(!open)}>
+          <IconButton
+            size="small"
+            onClick={() => setOpen(!open)}
+            sx={{ marginLeft: "7.5px" }}
+          >
             {open ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
           </IconButton>
         </TableCell>
-        <TableCell sx={{ ...tableCellStyle, width: 100 }}>{row.type}</TableCell>
-        <TableCell sx={{ ...tableCellStyle, width: 160 }}>{row.id}</TableCell>
+        {/* <TableCell
+          sx={{
+            ...tableCellStyle,
+            width: 100,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            maxWidth: 120,
+          }}
+        >
+          {row.type}
+        </TableCell> */}
+        <TableCell
+          sx={{
+            ...tableCellStyle,
+            width: 160,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            maxWidth: 180,
+          }}
+        >
+          {row.id}
+        </TableCell>
         <TableCell
           sx={{
             ...tableCellStyle,
             width: 200,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            maxWidth: 220,
           }}
         >
           {row.description}
         </TableCell>
-        <TableCell sx={{ ...tableCellStyle, width: 160 }}>
+        <TableCell
+          sx={{
+            ...tableCellStyle,
+            width: 160,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            maxWidth: 180,
+          }}
+        >
           {row.parent}
         </TableCell>
         <TableCell
           sx={{
             ...tableCellStyle,
             width: 240,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            maxWidth: 260,
           }}
         >
           {row.comment}
@@ -58,12 +101,30 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
       {/* Collapsed children rows */}
       {open &&
         row.children.map((co) => (
-          <TableRow key={co.id}>
+          <TableRow key={co.id} sx={{ height: 36 }}>
             <TableCell sx={{ ...subTableCellStyle, width: 40 }} />
-            <TableCell sx={{ ...tableCellStyle, width: 100 }}>
+            <TableCell
+              sx={{
+                ...subTableCellStyle,
+                width: 100,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                maxWidth: 120,
+              }}
+            >
               {co.type}
             </TableCell>
-            <TableCell sx={{ ...tableCellStyle, width: 160 }}>
+            <TableCell
+              sx={{
+                ...tableCellStyle,
+                width: 160,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                maxWidth: 180,
+              }}
+            >
               {co.id}
             </TableCell>
             <TableCell
@@ -73,11 +134,21 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
+                maxWidth: 220,
               }}
             >
               {co.description}
             </TableCell>
-            <TableCell sx={{ ...tableCellStyle, width: 160 }}>
+            <TableCell
+              sx={{
+                ...tableCellStyle,
+                width: 160,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                maxWidth: 180,
+              }}
+            >
               {co.parent}
             </TableCell>
             <TableCell
@@ -87,6 +158,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
+                maxWidth: 260,
               }}
             >
               {co.comment}

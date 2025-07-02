@@ -23,6 +23,7 @@ const iconMap = {
   clock: "assets/icons/clock.svg",
   clone: "assets/icons/clone.svg",
   close: "assets/icons/close.svg",
+  inputClose: "assets/icons/close.png",
   configuration: "assets/icons/configuration.svg",
   connect: "assets/icons/connect.svg",
   dashboard: "assets/icons/dashboard.svg",
@@ -63,6 +64,7 @@ const Icon: React.FC<IconProps> = ({
   return (
     <Image
       src={`/${src}`}
+      priority={false}
       width={size}
       height={size}
       alt={alt ?? name}

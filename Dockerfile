@@ -1,7 +1,6 @@
 # Install dependencies
 FROM node:22-slim AS deps
 WORKDIR /app
-# Only copy package manifests to leverage Docker cache
 COPY package.json package-lock.json ./
 RUN npm ci
 
@@ -11,19 +10,32 @@ WORKDIR /app
 COPY . .
 RUN npm run build
 
-# Production image
+# Production image with SSH
 FROM node:22-slim AS runner
 WORKDIR /app
 
-# Only copy production dependencies
+# Install production dependencies and SSH server
 COPY --from=deps /app/node_modules ./node_modules
-# Copy build output and necessary files
+RUN apt-get update \
+ && apt-get install -y openssh-server \
+ && mkdir /var/run/sshd
+
+# Copy build artifacts
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/next.config.ts ./next.config.ts
 COPY --from=builder /app/package.json ./package.json
 
-# Expose the port and define startup
-EXPOSE 3000
+# Configure SSH: set root password and permit root login
+RUN echo "root:Docker!" | chpasswd \
+ && sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config \
+ && sed -i 's@session\s*required\s*pam_loginuid.so@session optional pam_loginuid.so@' /etc/pam.d/sshd
+
+# Expose both HTTP and SSH ports
+EXPOSE 3000 2222
+
 ENV NODE_ENV=production
-CMD ["npm", "run", "start"]
+
+# Start SSHD then launch Next.js
+CMD service ssh start \
+ && npm run start

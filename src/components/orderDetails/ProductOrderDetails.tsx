@@ -21,7 +21,7 @@ const ProductDetails: React.FC<Props> = ({ productDetails, mode }) => {
 
   return (
     <Box p={2} sx={{ backgroundColor: "white", borderRadius: 2 }}>
-      <Typography gutterBottom fontSize="1rem">
+      <Typography gutterBottom fontSize="1rem" fontWeight={"600"}>
         Product Details
       </Typography>
 
@@ -45,14 +45,14 @@ const ProductDetails: React.FC<Props> = ({ productDetails, mode }) => {
           >
             <Typography
               variant="subtitle2"
-              fontSize="0.7rem"
+              fontSize="0.9rem"
               color="text.secondary"
             >
               {field.label}
             </Typography>
             <Box sx={{ display: "flex", alignItems: "center" }}>
               <Typography
-                fontSize="0.75rem"
+                fontSize="0.9rem"
                 color={
                   field.original && field.original !== field.submitted
                     ? "primary"
@@ -61,13 +61,14 @@ const ProductDetails: React.FC<Props> = ({ productDetails, mode }) => {
               >
                 {field.submitted}
               </Typography>
-              {field.label === "Submission History" && (
+              {(field.label === "Submission History" ||
+                field.label === "Submission Version") && (
                 <IconButton
                   onClick={() => setOpen(true)}
                   sx={{ color: "#0288D1" }}
                   aria-label="View Submission History"
                 >
-                  <Icon name="info" size={15} />
+                  <Icon name="view" size={15} />
                 </IconButton>
               )}
             </Box>
@@ -75,7 +76,7 @@ const ProductDetails: React.FC<Props> = ({ productDetails, mode }) => {
               <Typography
                 variant="caption"
                 color="text.secondary"
-                fontSize="0.65rem"
+                fontSize="0.9rem"
               >
                 Original: {field.original}
               </Typography>

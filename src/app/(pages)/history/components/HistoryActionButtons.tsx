@@ -2,38 +2,46 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Box } from "@mui/material";
-import Icon from "../../../../components/IconConfig";
+import { Box, Tooltip } from "@mui/material";
+import Icon from "@/components/IconConfig";
+import styles from "@/app/(pages)/history/history.module.scss";
+import { ActionProps } from "../types/interface";
 
-interface Props {
-  orderIdVersion: string;
-}
-
-const HistoryActionButtons: React.FC<Props> = ({ orderIdVersion }) => {
+const HistoryActionButtons: React.FC<ActionProps> = ({ orderIdVersion }) => {
   const router = useRouter();
 
   const handleView = () => {
-    router.push(`/history/details`);
+    const orderId = orderIdVersion.split(" ");
+    router.push(`/history/${orderId[0]}/view`);
   };
 
   const handleClone = () => {
-    alert("Clone " + orderIdVersion);
+    const orderId = orderIdVersion.split(" ");
+    router.push(`/history/${orderId[0]}/clone`);
   };
 
   return (
-    <Box display="flex" alignItems="center" justifyContent="center" gap={1}>
-      <Icon
-        name="clone"
-        size={16}
-        style={{ cursor: "pointer" }}
-        onClick={handleClone}
-      />
-      <Icon
-        name="view"
-        size={16}
-        style={{ cursor: "pointer" }}
-        onClick={handleView}
-      />
+    <Box className={styles.historyButtons}>
+      <Tooltip title="Clone" arrow placement="left">
+        <span>
+          <Icon
+            name="clone"
+            size={16}
+            style={{ cursor: "pointer" }}
+            onClick={handleClone}
+          />
+        </span>
+      </Tooltip>
+      <Tooltip title="View" arrow placement="right">
+        <span>
+          <Icon
+            name="view"
+            size={16}
+            style={{ cursor: "pointer" }}
+            onClick={handleView}
+          />
+        </span>
+      </Tooltip>
     </Box>
   );
 };

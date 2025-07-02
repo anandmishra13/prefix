@@ -1,11 +1,16 @@
-import PageContentWrapper from "@/components/PageWrapper";
-import ProductOrdersClient from "@/components/ProductOrdersClient";
+"use client";
 
-export default function ProductOrder() {
+import PageContentWrapper from "@/components/PageWrapper";
+import ProductOrdersTable from "./components/ProductOrdersTable";
+import styles from "./productOrders.module.scss";
+
+export default function ProductOrderPage() {
   return (
     <>
       <PageContentWrapper>
-        <ProductOrdersClient />
+        <div className={styles.tableWrapper}>
+          <ProductOrdersTable />
+        </div>
       </PageContentWrapper>
     </>
   );

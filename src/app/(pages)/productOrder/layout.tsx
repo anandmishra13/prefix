@@ -1,71 +1,67 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import CommonLayout from "@/components/CommonLayout";
-import SubNav from "@/components/CommonSubNav";
+import SubNav from "@/components/navbars/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
-import Icon from "@/components/IconConfig";
-
 import { Box } from "@mui/material";
-import { useProductTypes } from "@/services/productTypes/useProductTypes";
-import Cookies from "js-cookie";
+import { usePathname } from "next/navigation";
+import styles from "@/app/(pages)/productOrder/productOrder.module.scss";
+import { useDispatch } from "react-redux";
+import { setSearchQuery } from "@/app/store/searchSlice";
 
 export default function ProductOrderLayout({
   children,
 }: {
   children: React.ReactNode;
+  modal?: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const showRightSection = pathname === "/productOrder";
   const [searchValue, setSearchValue] = useState("");
-  const [defaultProductType, setDefaultProductType] = useState<
-    string | undefined
-  >(undefined);
+  const dispatch = useDispatch();
 
-  const { productTypeOptions } = useProductTypes(defaultProductType);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchValue(value);
+  };
 
-  // Read cookie once on mount
-  useEffect(() => {
-    const cookieValue = Cookies.get("productType");
-    if (cookieValue) {
-      setDefaultProductType(cookieValue);
-    }
-  }, []);
+  const onSearch = (event: string) => {
+    const trimmed = event.trim();
+    dispatch(setSearchQuery(trimmed));
+  };
 
   return (
-    <CommonLayout>
-      <Box className="product-order-layout">
-        <SubNav
-          rightSection={
-            <Box
-              className="product-order-subnav-right"
-              display="flex"
-              alignItems="center"
-              gap={2}
-            >
-              <Icon name="refresh" size={20} />
-
-              <Box
-                position="relative"
-                display="inline-flex"
-                alignItems="center"
-              >
-                <CustomDropdown
-                  defaultOption={defaultProductType ?? ""}
-                  allOptions={productTypeOptions}
-                />
-              </Box>
-
+    <Box className={styles.productOrderLayout}>
+      <SubNav
+        rightSection={
+          showRightSection ? (
+            <>
+              <CustomDropdown />
               <CustomSearchBar
                 keyword="Order ID"
                 value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
+                onSearch={onSearch}
+                sx={{ paddingInline: "0.7rem" }}
+                onChange={(e) => handleChange(e)}
               />
-            </Box>
+            </>
+          ) : null
+        }
+      />
+      <CommonLayout>
+        <main
+          className={
+            showRightSection
+              ? "main-content-productOrder"
+              : "main-content-deep-nesting"
           }
-        />
-
-        <main className=" main-content">{children}</main>
-      </Box>
-    </CommonLayout>
+        >
+          {children}
+        </main>
+      </CommonLayout>
+    </Box>
+    // </CommonLayout>
   );
 }

@@ -20,6 +20,7 @@ import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_looku
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
 import { BASE_SUBM_VERSION } from "@/constants/api/constants/submission_versions";
 import { CustomAPIError } from "@/utils/api/custom_error";
+import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
 
 interface ListProductTypesResponse {
   list: Array<{
@@ -44,7 +45,7 @@ interface ListLookupVersionsResponse {
 }
 
 interface ListLookupEntriesResponse {
-  list: Array<object>;
+  list: Array<MappingItem>;
   [key: string]: unknown;
 }
 
@@ -91,12 +92,14 @@ export const ExecuteGetEditPageOrderData = async (
 
   const [tactonData, mappings] = mappingRes.value;
   const metadata = metadataRes.value;
+  const [dictionary, optionsMap] = getCFCOMappings(mappings);
 
   return [
     {
       metadata: updateMetadata(metadata, tactonData),
-      configurationString: tactonData,
-      mapping: mappings,
+      originalData: tactonData,
+      dictionary,
+      optionsMap,
     },
     200,
   ];

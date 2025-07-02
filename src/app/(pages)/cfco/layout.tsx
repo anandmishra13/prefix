@@ -1,13 +1,12 @@
 "use client";
 
-import CommonLayout from "@/components/CommonLayout";
-import SubNav from "@/components/CommonSubNav";
+import SubNav from "@/components/navbars/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import Icon from "@/components/IconConfig";
-import Modal from "@/components/Modal/Modal";
+import UploadMasterDataModal from "./components/UploadMasterDataModal";
 import { Box, Button } from "@mui/material";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 export default function CfcoLayout({
   children,
@@ -15,38 +14,55 @@ export default function CfcoLayout({
   children: React.ReactNode;
 }) {
   const [modalOpen, setModalOpen] = useState(false);
-  const [searchValue, setSearchValue] = useState(""); // <-- Added state
+  const [searchValue, setSearchValue] = useState("");
+  const [productTypeId, setProductTypeId] = useState<string>("");
+
+  useEffect(() => {}, [productTypeId]);
+
   return (
-    <CommonLayout>
-      <Box className="cfco-layout-container">
-        <SubNav
-          rightSection={
-            <Box className="cfco-subnav-right">
-              <Button
-                variant="contained"
-                startIcon={<Icon name="add" size={15} />}
-                onClick={() => setModalOpen(true)}
-                className="cfco-upload-btn"
-              >
-                Upload New Version
-              </Button>
+    <Box className="cfco-layout-container">
+      <SubNav
+        rightSection={
+          <Box className="cfco-subnav-right">
+            <Button
+              variant="contained"
+              startIcon={<Icon name="add" size={15} />}
+              onClick={() => setModalOpen(true)}
+              className="cfco-upload-btn"
+            >
+              Upload New Version
+            </Button>
 
-              <CustomSearchBar
-                keyword="Identifier"
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-              />
+            <CustomSearchBar
+              keyword="Identifier"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              sx={{ width: "20%", paddingInline: "0.7rem" }}
+            />
 
-              <CustomDropdown width={140} />
-              <CustomDropdown width={120} fetchVersions={true} />
-            </Box>
-          }
-        />
+            <CustomDropdown width={100} onChange={setProductTypeId} />
+            <CustomDropdown width={100} fetchVersions={true} />
+          </Box>
+        }
+      />
 
-        <main className="main-content">{children}</main>
+      <main
+        className="main-content"
+        style={{ height: "calc(100vh - 3rem) !important" }}
+      >
+        {React.isValidElement(children)
+          ? React.cloneElement(
+              children as React.ReactElement<Record<string, unknown>>,
+              { productTypeId },
+            )
+          : children}
+      </main>
 
-        <Modal open={modalOpen} onClose={() => setModalOpen(false)} />
-      </Box>
-    </CommonLayout>
+      <UploadMasterDataModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+      />
+      {/* </CommonLayout> */}
+    </Box>
   );
 }

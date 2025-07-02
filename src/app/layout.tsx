@@ -1,76 +1,86 @@
 "use client";
 
 import { ReactNode } from "react";
-import TopNavbar from "@/components/TopNavbar";
-import SideNavbar from "@/components/SideNavbar";
+import TopNavbar from "@/components/navbars/TopNavbar";
+import SideNavbar from "@/components/navbars/SideNavbar";
 import { Box, Toolbar } from "@mui/material";
+import { SessionProvider } from "next-auth/react";
 import Providers from "./providers";
+import AzureAuthGuard from "./AzureAuthGuard";
 
-const drawerWidth = 240;
+const drawerWidth = 250;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" style={{ height: "100%" }}>
-      <head />
+    <html lang="en">
       <body
         style={{
           margin: 0,
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          overflow: "hidden", // prevent body scroll and horizontal scroll
+          padding: 0,
+          height: "100vh",
+          overflow: "hidden",
         }}
       >
-        <Providers>
-          {/* Top Navbar */}
-          <Box
-            component="header"
-            sx={{
-              flexShrink: 0, // don't shrink
-              background: "#FFFFF",
-            }}
-          >
-            <TopNavbar />
-          </Box>
+        <SessionProvider>
+          <AzureAuthGuard>
+            <Providers>
+              {/* Top Navbar */}
+              <Box
+                component="header"
+                sx={{
+                  flexShrink: 0,
+                  backgroundColor: "#FFFFFF",
+                }}
+              >
+                <TopNavbar />
+              </Box>
 
-          {/* Main content area: sidebar + main */}
-          <Box
-            component="main"
-            sx={{
-              zIndex: 9,
-              display: "flex",
-              flexGrow: 1,
-              height: 0, // important: lets flexGrow control height instead of default min-height
-              overflow: "hidden", // prevent horizontal scroll
-            }}
-          >
-            {/* Sidebar */}
-            <Box
-              sx={{
-                width: drawerWidth,
-                flexShrink: 0,
-                borderRight: "1px solid #ddd", // optional border
-                overflowY: "auto", // sidebar can scroll vertically if needed
-              }}
-            >
-              <SideNavbar />
-            </Box>
+              {/* Main Layout */}
+              <Box
+                sx={{
+                  display: "flex",
+                  height: "100vh", // Adjust based on TopNavbar height
+                  overflow: "hidden",
+                }}
+              >
+                {/* Sidebar */}
+                <Box
+                  sx={{
+                    width: drawerWidth,
+                    flexShrink: 0,
+                    borderRight: "1px solid #ddd",
+                    overflowY: "auto",
+                  }}
+                >
+                  <SideNavbar />
+                </Box>
 
-            {/* Page content */}
-            <Box
-              sx={{
-                flexGrow: 1,
-                p: 0,
-                paddingTop: "1rem",
-                height: "100%",
-              }}
-            >
-              {/* Add toolbar spacer if TopNavbar uses MUI Toolbar height */}
-              <Toolbar variant="dense" />
-              {children}
-            </Box>
-          </Box>
-        </Providers>
+                {/* Page Content */}
+                <Box
+                  sx={{
+                    flexGrow: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    backgroundColor: "#F2F4F8",
+                  }}
+                >
+                  {/* Top spacer for nav height */}
+                  <Toolbar variant="dense" />
+
+                  {/* Scrollable content */}
+                  <Box
+                    sx={{
+                      flexGrow: 1,
+                      padding: "1rem",
+                    }}
+                  >
+                    {children}
+                  </Box>
+                </Box>
+              </Box>
+            </Providers>
+          </AzureAuthGuard>
+        </SessionProvider>
       </body>
     </html>
   );

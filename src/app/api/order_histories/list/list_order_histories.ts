@@ -61,7 +61,7 @@ type OrderHistoriesSelection = SelectedFieldsFor<
 } & {
   userDetails?: SelectedFieldsFor<typeof usersColumnns>;
 } & {
-  lookupVersionsDetails?: SelectedFieldsFor<typeof lookupVersionsColumnns>;
+  lookupVersionDetails?: SelectedFieldsFor<typeof lookupVersionsColumnns>;
 };
 
 export const ExecuteListOrderHistories = async (
@@ -172,18 +172,18 @@ const getSelectFields = (req: ListOrderHistoriesRequest) => {
     req.includeLookupVersionDetails === true &&
     req.includeFields.lookupVersions
   ) {
-    selectFields.lookupVersionsDetails = {};
+    selectFields.lookupVersionDetails = {};
 
     if (
       !req.includeFields.lookupVersions ||
       req.includeFields.lookupVersions.length === 0
     ) {
-      selectFields.lookupVersionsDetails = { ...lookupVersions };
+      selectFields.lookupVersionDetails = { ...lookupVersions };
     }
 
     req.includeFields.lookupVersions.forEach((field) => {
       if (field in lookupVersionsColNames) {
-        (selectFields.lookupVersionsDetails as { [key: string]: PgColumn })[
+        (selectFields.lookupVersionDetails as { [key: string]: PgColumn })[
           field
         ] = lookupVersionsColumnns[field as keyof lookupVersionsColumnnsType];
       }
