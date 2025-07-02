@@ -1,6 +1,7 @@
 import { getTactonAccessToken } from "@/utils/api/get_auth_token";
 import { deleteItemFromCache } from "./in_mem_cache";
 import { TACTON_TOKEN } from "@/constants/api/constants/tacton_access_token";
+import { CustomAPIError } from "@/utils/api/custom_error";
 
 interface RequestOptions {
   body?: string | null;
@@ -41,12 +42,20 @@ export async function tactonApiRequest(
 
     if (response.status !== 200) {
       const errorText = await response.text();
-      throw new Error(errorText);
+      throw new CustomAPIError({
+        clientMessage: "Something went wrong with Tacton!",
+        innerError: errorText,
+        statusCode: 500,
+      });
     }
 
     return response;
   } catch (error) {
     console.error("Tacton API Request Error:", error);
-    throw error;
+    throw new CustomAPIError({
+      clientMessage: "Something went wrong with Tacton!",
+      innerError: error,
+      statusCode: 500,
+    });
   }
 }

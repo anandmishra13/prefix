@@ -15,29 +15,29 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
-  // pages: {
-  //     signIn: '/auth/signin',
-  //     signOut: '/auth/signout',
-  // },
-  // callbacks: {
-  //   async signOut({ token }) {
-  //     // Clear any custom token data
-  //     if (token?.accessToken) {
-  //       // You could revoke the token here if needed
-  //       console.log("Clearing access token");
-  //     }
-  //     return true;
-  //   },
-  // },
-  // events: {
-  //   async signOut({ token }) {
-  //     console.log("User signed out - clearing session");
-  //   },
-  // },
+  events: {
+    async signOut() {
+      console.log("User signed out - clearing session");
+    },
+  },
   secret: process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
   },
+  // callbacks: {
+  //   async jwt({ token, account, profile }) {
+  //     // On initial sign in, grab roles from the ID token `profile`
+  //     if (account && profile && Array.isArray((profile as any).roles)) {
+  //       token.roles = (profile as any).roles
+  //     }
+  //     return token
+  //   },
+  //   async session({ session, token }) {
+  //     // Expose them in `session.user.roles`
+  //     session.user.roles = token.roles as string[] || []
+  //     return session
+  //   },
+  // }
 };
 
 const handler = NextAuth(authOptions);
