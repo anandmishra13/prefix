@@ -83,18 +83,17 @@ const EditProductOrderPage = () => {
   }, [params, router]);
 
   const handleFieldChange = (key: string, newValue: string) => {
-    console.log(key, newValue);
-    // setOrderFields((prev) =>
-    //   prev.map((field) =>
-    //     field.key === key ? { ...field, value: newValue } : field,
-    //   ),
-    // );
+    setOrderFields((prev) =>
+      prev.map((field) =>
+        field.key === key ? { ...field, value: newValue } : field,
+      ),
+    );
 
-    // setSystemFields((prev) =>
-    //   prev.map((field) =>
-    //     field.key === key ? { ...field, value: newValue } : field,
-    //   ),
-    // );
+    setSystemFields((prev) =>
+      prev.map((field) =>
+        field.key === key ? { ...field, value: newValue } : field,
+      ),
+    );
   };
 
   const handlePaxChange = (key: "major" | "minor", value: string) => {
