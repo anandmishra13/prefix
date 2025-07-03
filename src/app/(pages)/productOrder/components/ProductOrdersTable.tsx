@@ -15,7 +15,7 @@ import { selectSearchQuery } from "@/app/store/searchSlice";
 export default function ProductOrdersTable() {
   const router = useRouter();
   const searchQuery = useSelector(selectSearchQuery);
-  const { productTypeCode, productTypeName } = useAppSelector(
+  const { productTypeCode, productTypeName, productTypeId } = useAppSelector(
     (state) => state.productType,
   );
 
@@ -31,7 +31,6 @@ export default function ProductOrdersTable() {
     async (pageToFetch: number, reset = false) => {
       setLoadingMore(true);
       if (!productTypeCode) {
-        // 🚫 Don't fetch if productTypeCode is null/empty
         setData([]);
         setHasMore(false);
         // setLoading(false);
@@ -127,9 +126,14 @@ export default function ProductOrdersTable() {
     }
   }, [page, loadingMore, hasMore, fetchData]);
 
-  const handleEdit = () => {
-    router.push("productOrder/edit");
-  };
+  const handleEdit = useCallback(
+    (row: ProductOrderData) => {
+      router.push(
+        `/productOrder/edit/${productTypeId}/${row.itemNumber}/${row.version}`,
+      );
+    },
+    [productTypeId, router],
+  );
 
   const handleSortChange = (columnId: string) => {
     if (sortBy === columnId) {
@@ -177,7 +181,7 @@ export default function ProductOrdersTable() {
         label: "Actions",
         align: "center",
         render: (_: unknown, row: ProductOrderData) => (
-          <ProductOrderActionButtons orderId={row.id} onEdit={handleEdit} />
+          <ProductOrderActionButtons order={row} onEdit={handleEdit} />
         ),
       },
     ],
