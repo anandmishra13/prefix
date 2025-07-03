@@ -61,11 +61,12 @@ const UserAvatarDropdown = ({ onLogout }: { onLogout: () => void }) => {
   //   };
 
   const handleLogout = () => {
+    const tenantId = process.env.AZURE_AD_TENANT_ID;
     setLoading(true);
     signOut({
-      redirect: true,
-      callbackUrl: `${process.env.NEXT_PUBLIC_AZURE_LOGOUT_REDIRECT_URI}`,
+      redirect: false,
     });
+    window.location.href = `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/logout?post_logout_redirect_uri=${encodeURIComponent(window.location.origin)}`;
     handleClose();
     onLogout();
   };
