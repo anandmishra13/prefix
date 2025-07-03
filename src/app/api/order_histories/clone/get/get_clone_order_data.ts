@@ -60,19 +60,23 @@ export const ExecuteGetCloneOrderData = async (
     req.includeEncodedData,
   );
 
-  const mappings = await getRespectiveCFCOs(
-    orderHistory,
-    orderHistory.encodedOrderData,
-  );
+  let mappings: Array<MappingItem> = [];
+  let dictionary: Record<string, string> = {};
+  let optionsMap: Record<string, string[]> = {};
+  if (req.includeMappingAndDictionary) {
+    mappings = await getRespectiveCFCOs(
+      orderHistory,
+      orderHistory.encodedOrderData,
+    );
 
-  const [dictionary, optionsMap] = getCFCOMappings(mappings);
+    [dictionary, optionsMap] = getCFCOMappings(mappings);
+  }
 
   return [
     {
       metadata: getOrderMetadata(orderHistory),
       orderHistory,
-      dictionary,
-      optionsMap,
+      ...(req.includeMappingAndDictionary ? { dictionary, optionsMap } : {}),
     },
     200,
   ];
@@ -136,8 +140,26 @@ const getRespectiveCFCOs = async (
   orderHistory: OrderHistoryItem,
   encodedOrderData: TactonItem,
 ) => {
+  let encodedOrderDataObject: Record<string, string> = {};
+  if (encodedOrderData?.attributes?.configurationString)
+    encodedOrderDataObject = JSON.parse(
+      encodedOrderData.attributes.configurationString,
+    );
+  else {
+    if (encodedOrderData?.mappedSection)
+      encodedOrderDataObject = {
+        ...encodedOrderData.mappedSection,
+        ...encodedOrderDataObject,
+      };
+    if (encodedOrderData?.unmappedSection)
+      encodedOrderDataObject = {
+        ...encodedOrderData.unmappedSection,
+        ...encodedOrderDataObject,
+      };
+  }
+
   const identifiers = [
-    ...Object.keys(JSON.parse(encodedOrderData.attributes.configurationString)),
+    ...Object.keys(encodedOrderDataObject),
     ...Object.keys(orderHistory.encodedChangedOrderData.mappedSection || {}),
     ...Object.keys(orderHistory.encodedChangedOrderData.unmappedSection || {}),
   ];
@@ -185,7 +207,8 @@ const getOrderMetadata = (orderHistory: OrderHistoryItem) => {
       itemNumber: orderHistory.itemNumber,
       version: orderHistory.itemNumberVersion,
       submissionVersion: orderHistory.submissionVersion,
-      finalizedDate: orderHistory.encodedOrderData.attributes.finalizedDate,
+      finalizedDate:
+        orderHistory.encodedOrderData?.attributes?.finalizedDate || "NA",
       submittedAt: orderHistory.createdAt,
     },
   };
