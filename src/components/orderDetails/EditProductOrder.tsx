@@ -160,12 +160,7 @@ const EditProductOrder: React.FC<Props> = ({
                   fullWidth
                   size="small"
                   value={paxVersion.major}
-                  sx={{
-                    "& .MuiInputBase-input": {
-                      fontSize: "12px",
-                      backgroundColor: "#F9FAFB",
-                    },
-                  }}
+                  className="inputCustomStyle"
                   onChange={(e) => onPaxChange("major", e.target.value)}
                 />
               </Box>
@@ -188,12 +183,7 @@ const EditProductOrder: React.FC<Props> = ({
                   fullWidth
                   size="small"
                   value={paxVersion.minor}
-                  sx={{
-                    "& .MuiInputBase-input": {
-                      fontSize: "12px",
-                      backgroundColor: "#F9FAFB",
-                    },
-                  }}
+                  className="inputCustomStyle"
                   onChange={(e) => onPaxChange("minor", e.target.value)}
                 />
               </Box>
