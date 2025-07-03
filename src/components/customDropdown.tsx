@@ -48,6 +48,7 @@ const CustomDropdown: React.FC<
   defaultOption = "",
   fetchVersions = false,
   onChange,
+  disabled,
 }) => {
   const safeDefaultOption = defaultOption || "";
   const safeAllOptions = allOptions || [];
@@ -160,6 +161,7 @@ const CustomDropdown: React.FC<
       <Select
         value={value}
         onChange={handleChange}
+        disabled={disabled}
         input={
           <OutlinedInput
             notched={false}
