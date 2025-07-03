@@ -91,6 +91,7 @@ const EditProductOrder: React.FC<Props> = ({
                     width={280}
                     defaultOption={field.value}
                     allOptions={field.options}
+                    disabled={field.disabled}
                   />
                 ) : (
                   <Typography

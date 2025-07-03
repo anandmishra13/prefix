@@ -7,6 +7,7 @@ export type FieldItem = {
   original?: string;
   options?: Option[];
   editable?: boolean;
+  disabled?: boolean;
 };
 
 export interface Props {
@@ -16,4 +17,12 @@ export interface Props {
   paxVersion: { major: string; minor: string };
   onChange: (key: string, value: string) => void;
   onPaxChange: (key: "major" | "minor", value: string) => void;
+}
+
+export interface ProductDetailData {
+  productType: string;
+  orderId: string;
+  cfcoVersion: string;
+  finalizedAt: string;
+  submissionHistory: string;
 }
