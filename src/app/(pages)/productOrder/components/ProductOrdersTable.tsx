@@ -11,7 +11,7 @@ import { selectSearchQuery } from "@/app/store/searchSlice";
 import { useSelector, useDispatch } from "react-redux";
 
 export default function ProductOrdersTable() {
-  const { productTypeCode, productTypeName } = useAppSelector(
+  const { productTypeCode, productTypeName, productTypeId } = useAppSelector(
     (state) => state.productType,
   );
   const [data, setData] = useState<ProductOrderData[]>([]);
@@ -109,9 +109,14 @@ export default function ProductOrdersTable() {
     }
   }, [page, loadingMore, hasMore, fetchData]);
 
-  const handleEdit = () => {
-    router.push("productOrder/edit");
-  };
+  const handleEdit = useCallback(
+    (row: ProductOrderData) => {
+      router.push(
+        `/productOrder/edit/${productTypeId}/${row.itemNumber}/${row.version}`,
+      );
+    },
+    [productTypeId, router],
+  );
 
   const handleSortChange = (columnId: string) => {
     if (sortBy === columnId) {
@@ -159,7 +164,7 @@ export default function ProductOrdersTable() {
         label: "Actions",
         align: "center",
         render: (_: unknown, row: ProductOrderData) => (
-          <ProductOrderActionButtons orderId={row.id} onEdit={handleEdit} />
+          <ProductOrderActionButtons order={row} onEdit={handleEdit} />
         ),
       },
     ],
