@@ -21,27 +21,31 @@ export function parseOrderFieldsFromConfig(
 
   return Object.entries(config).map(([cfKey, coCode]) => {
     const label = dictionary[cfKey] || cfKey;
+
     const hasValidCO = !!dictionary[coCode];
     const original = hasValidCO ? dictionary[coCode] : coCode;
 
     const rawOptions = optionsMap[cfKey] || [];
-    const options = rawOptions.map((opt) => ({
+
+    let options = rawOptions.map((opt: string) => ({
       value: opt,
       label: dictionary[opt] || opt,
     }));
 
-    const coInOptions = rawOptions.includes(coCode);
-    const fallbackOption = !coInOptions
-      ? [{ value: coCode, label: coCode }]
-      : options;
+    if (coCode && !rawOptions.includes(coCode)) {
+      options = [
+        { value: coCode, label: dictionary[coCode] || coCode },
+        ...options,
+      ];
+    }
 
     return {
       key: cfKey,
       label,
       original,
       value: coCode,
-      options: fallbackOption,
-      disabled: !coInOptions,
+      options,
+      disabled: rawOptions.length === 0,
     };
   });
 }
