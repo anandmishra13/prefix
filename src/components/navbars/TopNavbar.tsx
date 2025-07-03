@@ -18,10 +18,7 @@ export default function TopNavbar() {
             </Box>
 
             <Box className={styles.topNavFlexCenter}>
-              <UserAvatarDropdown
-                userName="Bapi Roy"
-                onLogout={() => console.log("Logged out")}
-              />
+              <UserAvatarDropdown onLogout={() => console.log("Logged out")} />
             </Box>
           </Box>
         </Toolbar>
