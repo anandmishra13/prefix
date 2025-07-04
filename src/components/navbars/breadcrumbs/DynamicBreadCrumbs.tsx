@@ -14,7 +14,7 @@ const handleDynamicRoute = (pathname: string): string => {
   const routeMap: Record<string, (path: string) => string> = {
     history: (path) => {
       if (path.includes("view")) return "/history/details";
-      if (path.includes("edit")) return "/history/clone";
+      if (path.includes("clone")) return "/history/clone";
       return path;
     },
     productOrder: (path) => {

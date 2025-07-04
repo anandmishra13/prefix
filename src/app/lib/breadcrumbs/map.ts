@@ -6,7 +6,7 @@ export const breadcrumbMap: BreadcrumbMap = {
   "/productOrder/edit": ["Home", "Product Orders", "Edit"],
   "/cfco": ["Home", "CF/CO Mapping"],
   "/history": ["Home", "History"],
-  "/history/details": ["Home", "History", "History Details"],
+  "/history/details": ["Home", "History", "View"],
   "/history/clone": ["Home", "History", "Clone Order"],
   "/role-mapping": ["Home", "Role Mapping"],
 };

@@ -97,7 +97,7 @@ const HistoryDetailsPage = () => {
 
   return (
     <Box className={styles.historyDetailsContainer}>
-      <ProductDetails
+      {/* <ProductDetails
         mode="view"
         productDetails={[
           {
@@ -108,8 +108,8 @@ const HistoryDetailsPage = () => {
           },
           {
             key: "orderId",
-            label: "Order ID",
-            submitted: data?.metadata.orderDetails.itemNumber,
+            label: "Order ID (Version)",
+            submitted: `${data?.metadata.orderDetails.itemNumber} (${data?.metadata.orderDetails.version})`,
             visibleIn: "both",
           },
           {
@@ -118,14 +118,14 @@ const HistoryDetailsPage = () => {
             submitted: data?.metadata.lookupVersionDetails.versionName,
             visibleIn: "both",
           },
-          {
-            key: "finalizedAt",
-            label: "Finalized At",
-            submitted: formatDateTimeMMDDYYYY(
-              data?.metadata.orderDetails.finalizedDate as string,
-            ),
-            visibleIn: "both",
-          },
+          // {
+          //   key: "finalizedAt",
+          //   label: "Finalized At",
+          //   submitted: formatDateTimeMMDDYYYY(
+          //     data?.metadata.orderDetails.finalizedDate as string,
+          //   ),
+          //   visibleIn: "both",
+          // },
           {
             key: "submittedAt",
             label: "Submitted At",
@@ -137,14 +137,51 @@ const HistoryDetailsPage = () => {
           {
             key: "submissionVersion",
             label: "Submission Version",
-            submitted: data?.metadata.orderDetails.version,
-            visibleIn: "view",
+            submitted: data?.metadata.orderDetails.submissionVersion,
+            visibleIn: "both",
+          },
+          // {
+          //   key: "history",
+          //   label: "Submission History",
+          //   submitted: `${data?.metadata.orderDetails.version} Times Submitted`,
+          //   visibleIn: "edit",
+          // },
+        ]}
+      /> */}
+      <ProductDetails
+        mode="edit"
+        productDetails={[
+          {
+            key: "productType",
+            label: "Product Type",
+            submitted: data?.metadata.productTypeDetails.name,
+            visibleIn: "both",
           },
           {
-            key: "history",
+            key: "orderId",
+            label: "Order ID (Version)",
+            submitted: `${data?.metadata.orderDetails.itemNumber} (${data?.metadata.orderDetails.version})`,
+            visibleIn: "both",
+          },
+          {
+            key: "cfcoVersion",
+            label: "CF-CO Version",
+            submitted: data?.metadata.lookupVersionDetails.versionName,
+            visibleIn: "both",
+          },
+          {
+            key: "submittedAt",
+            label: "Submitted At",
+            submitted: formatDateTimeMMDDYYYY(
+              data?.metadata.orderDetails.submittedAt as string,
+            ),
+            visibleIn: "both",
+          },
+          {
+            key: "submissionHistory",
             label: "Submission History",
-            submitted: `${data?.metadata.orderDetails.version} Times Submitted`,
-            visibleIn: "edit",
+            submitted: data?.metadata.orderDetails.submissionVersion,
+            visibleIn: "both",
           },
         ]}
       />

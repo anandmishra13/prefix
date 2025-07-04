@@ -28,6 +28,7 @@ export interface PaxVersion {
 export interface ProductDetailData {
   productType: string;
   orderId: string;
+  version: number;
   cfcoVersion: string;
   finalizedAt: string;
   submissionHistory: string;
