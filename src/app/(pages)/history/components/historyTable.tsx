@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState, useMemo, useCallback } from "react";
-import { historyColumns } from "@/app/(pages)/history/components/HistoryColumn";
 import DynamicTable from "@/components/DynamicTable/DynamicTable";
 import { HistoryData, HistoryTableProps } from "../types/interface";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
@@ -9,6 +8,9 @@ import { useAppSelector } from "@/app/hooks/reduxHooks";
 import { useSelector, useDispatch } from "react-redux";
 import { selectSearchQuery } from "@/app/store/searchSlice";
 import { formatDateTimeMMDDYYYY } from "@/utils/formatters";
+import HistoryActionButtons from "./HistoryActionButtons";
+import { Chip, Tooltip } from "@mui/material";
+import { useRouter } from "next/navigation";
 
 interface HistoryApiResponseItem {
   itemNumber: string;
@@ -19,6 +21,7 @@ interface HistoryApiResponseItem {
   createdAt?: string;
   submissionVersion?: string;
   productTypeId?: string;
+  id: string;
 }
 
 export default function HistoryTable({ search }: HistoryTableProps) {
@@ -32,6 +35,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
   const { productTypeCode } = useAppSelector((state) => state.productType);
   const searchQuery = useSelector(selectSearchQuery);
   const dispatch = useDispatch();
+  const router = useRouter();
 
   const fetchData = useCallback(
     async (pageToFetch: number, reset = false) => {
@@ -47,6 +51,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
               "pipelineStatus",
               "productTypeId",
               "orderName",
+              "id",
             ],
             users: ["name"],
           },
@@ -82,6 +87,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           name: item?.orderName ?? "--",
           updatedBy: item?.userDetails?.name || "--",
           status: item?.pipelineStatus || "--",
+          id: item?.id,
           lastSubmitted:
             formatDateTimeMMDDYYYY(item?.createdAt as string) || "--",
         }));
@@ -135,9 +141,122 @@ export default function HistoryTable({ search }: HistoryTableProps) {
     }
   };
 
+  const handleEdit = useCallback(
+    (row: HistoryData, type: string) => {
+      console.log("row", row, type);
+      if (type === "view") {
+        router.push(`/history/view/${row.id}`);
+      } else {
+        router.push(`/history/clone/${row.id}`);
+      }
+    },
+    [router],
+  );
+
+  const columns = useMemo(
+    () => [
+      {
+        id: "orderIdVersion",
+        label: "Order ID (Version)",
+        sortable: false,
+        render: (_: unknown, row: HistoryData) =>
+          `${row.itemNumber} (${row.itemNumberVersion})`,
+      },
+      {
+        id: "name",
+        label: "Name",
+        sortable: false,
+        render: (_: unknown, row: HistoryData) => {
+          return (
+            <Tooltip title={row.name} arrow placement="bottom">
+              <span
+                style={{
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  display: "inline-block",
+                  maxWidth: 150,
+                }}
+              >
+                {row.name}
+              </span>
+            </Tooltip>
+          );
+        },
+      },
+      {
+        id: "updatedBy",
+        label: "Updated By",
+        sortByName: "userName",
+        sortable: true,
+      },
+      {
+        id: "status",
+        label: "Status",
+        sortable: false,
+        render: (_: unknown, row: HistoryData) => (
+          <Chip
+            label={String(row.pipelineStatus ?? "-")}
+            size="small"
+            sx={{
+              backgroundColor:
+                row.pipelineStatus === "Failed" ? "#FEE4E2" : "#ECFDF3",
+              color: row.pipelineStatus === "Failed" ? "#D92D20" : "#027A48",
+              fontWeight: 500,
+              fontSize: "0.7rem",
+            }}
+          />
+        ),
+      },
+      {
+        id: "lastSubmitted",
+        label: "Last Submitted",
+        sortByName: "createdAt",
+        sortable: true,
+        render: (_: unknown, row: HistoryData) => {
+          return (
+            <Tooltip title={row.lastSubmitted} arrow placement="bottom">
+              <span
+                style={{
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  display: "inline-block",
+                  maxWidth: 150,
+                }}
+              >
+                {row.lastSubmitted}
+              </span>
+            </Tooltip>
+          );
+        },
+      },
+      {
+        id: "submissionVersion",
+        label: "Submission Version",
+        align: "center",
+        sortable: false,
+        render: (_: unknown, row: HistoryData) => `${row.submissionVersion}`,
+      },
+      {
+        id: "actions",
+        label: "Action",
+        align: "center",
+        sortable: false,
+        render: (_: unknown, row: HistoryData) => (
+          <HistoryActionButtons
+            order={row}
+            onEdit={(row, type) => handleEdit(row, type)}
+          />
+        ),
+      },
+    ],
+    [handleEdit],
+  );
+
   return (
     <DynamicTable
-      columns={historyColumns}
+      columns={columns}
       data={memoizedData}
       showEditAction={false}
       loading={loading && page === 1}
