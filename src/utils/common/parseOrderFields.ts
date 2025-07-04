@@ -11,7 +11,6 @@ export function parseOrderFieldsFromConfig(
   configurationString: ConfigurationString,
 ): FieldItem[] {
   let config: Record<string, string> = {};
-
   try {
     config = JSON.parse(configurationString);
   } catch (e) {

@@ -19,12 +19,12 @@ export const systemField: FieldItem[] = [
   },
   {
     label: "Alarm Server Area",
-    key: "alarmserverarea",
+    key: "alarmServerArea",
     value: "",
   },
   {
     label: "Process Area",
-    key: "processarea",
+    key: "processArea",
     value: "",
   },
 ];
@@ -35,4 +35,5 @@ export const ProductDetail: ProductDetailData = {
   cfcoVersion: "",
   finalizedAt: "",
   submissionHistory: "",
+  version: 0,
 };
