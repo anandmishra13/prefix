@@ -57,6 +57,7 @@ const EditProductOrderPage = () => {
           cfcoVersion: json.metadata.lookupVersionDetails.versionName,
           finalizedAt: json.metadata.orderDetails.finalizedDate,
           submissionHistory: json.metadata.orderDetails.submissionVersion,
+          version: json.metadata.orderDetails.version,
         });
 
         const orderFields = parseOrderFieldsFromConfig(
@@ -107,6 +108,10 @@ const EditProductOrderPage = () => {
     // alert("Product order saved successfully!");
   };
 
+  const handleCancel = () => {
+    router.push("/productOrder");
+  };
+
   if (loading) return <SpinnerLoader open={true} />;
 
   return (
@@ -131,8 +136,8 @@ const EditProductOrderPage = () => {
               },
               {
                 key: "orderId",
-                label: "Order ID",
-                submitted: productDetails.orderId,
+                label: "Order ID (Version)",
+                submitted: `${productDetails.orderId} (${productDetails.version})`,
                 visibleIn: "both",
               },
               {
@@ -188,6 +193,7 @@ const EditProductOrderPage = () => {
             color: "#00886F",
             borderColor: "#00886F",
           }}
+          onClick={handleCancel}
         >
           Cancel
         </Button>

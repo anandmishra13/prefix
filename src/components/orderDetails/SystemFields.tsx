@@ -46,7 +46,7 @@ const SystemFields: React.FC<Props> = ({
                 <Typography
                   variant="subtitle1"
                   fontSize="0.8rem"
-                  color="#00886F"
+                  color="#334053"
                   fontWeight={500}
                 >
                   {field.value}
@@ -109,7 +109,8 @@ const SystemFields: React.FC<Props> = ({
               <Typography
                 variant="subtitle1"
                 fontSize="0.8rem"
-                color="#00886F"
+                color="#334053"
+                marginLeft={"1rem"}
                 fontWeight={500}
               >
                 {paxVersion?.major}
@@ -128,7 +129,8 @@ const SystemFields: React.FC<Props> = ({
               <Typography
                 variant="subtitle1"
                 fontSize="0.8rem"
-                color="#00886F"
+                color="#334053"
+                marginLeft={"1rem"}
                 fontWeight={500}
               >
                 {paxVersion?.minor}

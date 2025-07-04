@@ -17,7 +17,7 @@ const EditProductOrder: React.FC<Props> = ({
   return (
     <Box sx={{ backgroundColor: "white", borderRadius: 2, padding: 2 }}>
       <Typography gutterBottom fontSize={"1rem"} fontWeight={"600"}>
-        Edit Product Order
+        {mode === "view" ? "Product Order" : "Edit Product Order"}
       </Typography>
 
       <Divider sx={{ mb: 2 }} />
