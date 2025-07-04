@@ -9,7 +9,7 @@ import {
   Button,
 } from "@mui/material";
 import KeyboardArrowDown from "@mui/icons-material/KeyboardArrowDown";
-import { signOut } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { useGlobalLoader } from "@/app/context/GlobalLoaderContext";
 
 const getInitials = (name: string) => {
@@ -37,16 +37,11 @@ const getRandomColor = () => {
   return colors[Math.floor(Math.random() * colors.length)];
 };
 
-const UserAvatarDropdown = ({
-  userName = "Remy Sharp",
-  onLogout,
-}: {
-  userName?: string;
-  onLogout: () => void;
-}) => {
+const UserAvatarDropdown = ({ onLogout }: { onLogout: () => void }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
-
+  const { data: session } = useSession();
+  const userName: string = session?.user?.name || "John Doe";
   const initials = useMemo(() => getInitials(userName), [userName]);
   const bgColor = useMemo(() => getRandomColor(), []); // only once on mount
 
@@ -66,11 +61,12 @@ const UserAvatarDropdown = ({
   //   };
 
   const handleLogout = () => {
+    const tenantId = process.env.AZURE_AD_TENANT_ID;
     setLoading(true);
     signOut({
-      redirect: true,
-      callbackUrl: `${process.env.NEXT_PUBLIC_AZURE_LOGOUT_REDIRECT_URI}`,
+      redirect: false,
     });
+    window.location.href = `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/logout?post_logout_redirect_uri=${encodeURIComponent(window.location.origin)}`;
     handleClose();
     onLogout();
   };
@@ -80,16 +76,27 @@ const UserAvatarDropdown = ({
       <Button
         onClick={handleOpen}
         startIcon={
-          <Avatar
-            sx={{
-              width: 30,
-              height: 30,
-              fontSize: 12,
-              bgcolor: bgColor,
-            }}
-          >
-            {initials}
-          </Avatar>
+          session?.user.image ? (
+            <Avatar
+              sx={{
+                width: 30,
+                height: 30,
+              }}
+              alt={userName}
+              src={session.user.image}
+            />
+          ) : (
+            <Avatar
+              sx={{
+                width: 30,
+                height: 30,
+                fontSize: 12,
+                bgcolor: bgColor,
+              }}
+            >
+              {initials}
+            </Avatar>
+          )
         }
         endIcon={<KeyboardArrowDown sx={{ fontSize: 20 }} />}
         sx={{
