@@ -120,6 +120,17 @@ const HistoryClone = () => {
     router.push("/history");
   };
 
+  const handleOrderFieldChange = (cfKey: string, newValue: string) => {
+    console.log("cfKey", cfKey, "newValue", newValue);
+    // setOrderFields((prev) => {
+    //   if(prev){
+    //     return (prev.map((field) =>
+    //       field.key === cfKey ? { ...field, value: newValue } : field
+    //     ))
+    //   }
+    // });
+  };
+
   if (loading) return <SpinnerLoader open={true} />;
 
   return (
@@ -177,6 +188,7 @@ const HistoryClone = () => {
             onChange={handleFieldChange}
             onPaxChange={handlePaxChange}
             mode="edit"
+            handleOrderFieldChange={handleOrderFieldChange}
           />
         </Box>
       </PageContentWrapper>

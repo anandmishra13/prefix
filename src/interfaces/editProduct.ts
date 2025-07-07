@@ -15,9 +15,11 @@ export interface Props {
   mode: string;
   orderFields: FieldItem[];
   systemFields: FieldItem[];
-  paxVersion: PaxVersion;
+  paxVersion?: PaxVersion;
   onChange: (key: string, value: string) => void;
   onPaxChange: (key: "major" | "minor", value: string) => void;
+  onValidityChange?: (isValid: boolean) => void;
+  handleOrderFieldChange: (key: string, value: string) => void;
 }
 
 export interface PaxVersion {

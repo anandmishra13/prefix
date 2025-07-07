@@ -19,9 +19,11 @@ const EditProductOrderPage = () => {
   const params = useParams();
   const router = useRouter();
   const hasFetched = useRef(false);
+
   const [productDetails, setProductDetails] =
     useState<ProductDetailData>(ProductDetail);
   const [systemFields, setSystemFields] = useState<FieldItem[]>(systemField);
+  const [isFormValid, setIsFormValid] = useState<boolean>(false);
 
   useEffect(() => {
     const paramsData = params?.params || [];
@@ -97,15 +99,23 @@ const EditProductOrderPage = () => {
     );
   };
 
+  const handleOrderFieldChange = (cfKey: string, newValue: string) => {
+    setOrderFields((prev) =>
+      prev.map((field) =>
+        field.key === cfKey ? { ...field, value: newValue } : field,
+      ),
+    );
+  };
+
   const handlePaxChange = (key: "major" | "minor", value: string) => {
     setPaxVersion((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleSubmit = () => {
-    // console.log("Order Fields:", orderFields);
-    // console.log("System Fields:", systemFields);
-    // console.log("PAX Version:", paxVersion);
-    // alert("Product order saved successfully!");
+    console.log("Order Fields:", orderFields);
+    console.log("System Fields:", systemFields);
+    console.log("PAX Version:", paxVersion);
+    // console.log('data', data)
   };
 
   const handleCancel = () => {
@@ -170,6 +180,8 @@ const EditProductOrderPage = () => {
             onChange={handleFieldChange}
             onPaxChange={handlePaxChange}
             mode="edit"
+            onValidityChange={setIsFormValid}
+            handleOrderFieldChange={handleOrderFieldChange}
           />
         </Box>
       </PageContentWrapper>
@@ -198,6 +210,7 @@ const EditProductOrderPage = () => {
           Cancel
         </Button>
         <Button
+          disabled={!isFormValid}
           onClick={handleSubmit}
           variant="contained"
           sx={{
