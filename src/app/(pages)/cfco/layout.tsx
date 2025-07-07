@@ -30,7 +30,7 @@ export default function CfcoLayout({
 
   useEffect(() => {
     dispatch(clearCFCOSearchQuery());
-  }, [pathname]);
+  }, [dispatch, pathname]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;

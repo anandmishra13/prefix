@@ -158,7 +158,7 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
                   {error}
                 </TableCell>
               </TableRow>
-            ) : data.length === 0 && !loading ? (
+            ) : sortedData.length === 0 && !loading ? (
               <TableRow>
                 <TableCell colSpan={headCells.length + 1} align="center">
                   No data found
