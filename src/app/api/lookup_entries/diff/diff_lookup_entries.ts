@@ -1,4 +1,4 @@
-import { DiffLookupEntriesRequest } from "./models";
+import { DiffAndUploadLookupEntriesRequest } from "../common_models/diff_and_upload_req_body";
 import { validateFileNameAndGetInfo } from "../common_validations/validate_file_name";
 import { validateProductType } from "../common_validations/validate_product_type";
 import { validateVersionNameUniqueness } from "../common_validations/validate_version_name_uniqueness";
@@ -45,7 +45,7 @@ interface DiffEntry {
 }
 
 export const executeDiffLookupEntries = async (
-  req: DiffLookupEntriesRequest,
+  req: DiffAndUploadLookupEntriesRequest,
 ): Promise<[object, number]> => {
   //todo: optimize
   const newCFCOs = await applyReqValidationsAndExtractCFCOs(req);
@@ -60,7 +60,7 @@ export const executeDiffLookupEntries = async (
 };
 
 const applyReqValidationsAndExtractCFCOs = async (
-  req: DiffLookupEntriesRequest,
+  req: DiffAndUploadLookupEntriesRequest,
 ) => {
   const [versionName, productTypeFileName] = validateFileNameAndGetInfo(
     req.file.name,

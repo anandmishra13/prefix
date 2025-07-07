@@ -1,7 +1,7 @@
 import { z } from "zod";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-export const DiffLookupEntriesRequestSchema = z.object({
+export const DiffAndUploadLookupEntriesRequestSchema = z.object({
   productTypeId: z.string().uuid(),
   file: z
     .instanceof(File, {
@@ -21,6 +21,6 @@ export const DiffLookupEntriesRequestSchema = z.object({
     }),
 });
 
-export type DiffLookupEntriesRequest = z.infer<
-  typeof DiffLookupEntriesRequestSchema
+export type DiffAndUploadLookupEntriesRequest = z.infer<
+  typeof DiffAndUploadLookupEntriesRequestSchema
 >;

@@ -9,6 +9,10 @@ export const PERMISSION_MAPPING = {
   "/api/lookup_entries/list": [
     { moduleName: MODULE.LOOKUP_ENTRIES, action: ACTION.READ },
   ],
+  "/api/lookup_entries/upload": [
+    { moduleName: MODULE.LOOKUP_ENTRIES, action: ACTION.READ },
+    { moduleName: MODULE.LOOKUP_ENTRIES, action: ACTION.INSERT },
+  ],
   "/api/lookup_versions/list": [
     { moduleName: MODULE.LOOKUP_VERSIONS, action: ACTION.READ },
   ],

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { executeDiffLookupEntries } from "./diff_lookup_entries";
-import { DiffLookupEntriesRequestSchema } from "./models";
+import { DiffAndUploadLookupEntriesRequestSchema } from "../common_models/diff_and_upload_req_body";
 import { applyCustomMiddlewares } from "../../middlewares/apply_middlewares";
 import { CustomAPIError } from "@/utils/api/custom_error";
 
@@ -14,7 +14,8 @@ export async function POST(request: NextRequest) {
       file: rawFormData.get("file") as File | null,
     };
 
-    const parsedFormData = DiffLookupEntriesRequestSchema.parse(payload);
+    const parsedFormData =
+      DiffAndUploadLookupEntriesRequestSchema.parse(payload);
 
     const [res, statusCode] = await executeDiffLookupEntries(parsedFormData);
 
