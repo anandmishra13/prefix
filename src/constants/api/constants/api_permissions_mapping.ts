@@ -24,6 +24,9 @@ export const PERMISSION_MAPPING = {
   ],
   "/api/orders_data/edit/get": [
     { moduleName: MODULE.ORDERS_DATA, action: ACTION.READ },
+  ],
+  "/api/orders_data/edit/submit": [
+    { moduleName: MODULE.ORDERS_DATA, action: ACTION.READ },
     { moduleName: MODULE.ORDER_HISTORIES, action: ACTION.INSERT },
   ],
   "/api/orders_data/list": [
