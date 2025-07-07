@@ -83,7 +83,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
 
       if (response?.error) {
         setSnackbarType("error");
-        setMessage(response.error);
+        setMessage(response?.response?.message || response.error);
         setShowSnackbar(true);
         return;
       }
