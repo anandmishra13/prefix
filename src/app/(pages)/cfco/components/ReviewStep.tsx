@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { Box, Typography } from "@mui/material";
 import CustomSearchBar from "@/components/CustomSearchBar";
-import { ChangeType } from "@/constants/common/lookup_entries_upload";
+import { ChangeTypes } from "@/constants/common/enums/lookup_entries_upload";
 import {
   AddCircle,
   RemoveCircle,
@@ -11,13 +11,13 @@ import {
 
 const getChangeTypeIcon = (type: string) => {
   switch (type) {
-    case ChangeType.ADDED:
+    case ChangeTypes.ADDED:
       return <AddCircle style={{ color: "green", verticalAlign: "middle" }} />;
-    case ChangeType.MODIFIED:
+    case ChangeTypes.MODIFIED:
       return <Edit style={{ color: "orange", verticalAlign: "middle" }} />;
-    case ChangeType.REMOVED:
+    case ChangeTypes.REMOVED:
       return <RemoveCircle style={{ color: "red", verticalAlign: "middle" }} />;
-    case ChangeType.UNCHANGED:
+    case ChangeTypes.UNCHANGED:
     default:
       return <CheckCircle style={{ color: "gray", verticalAlign: "middle" }} />;
   }
