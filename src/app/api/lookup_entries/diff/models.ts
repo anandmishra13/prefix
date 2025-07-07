@@ -1,14 +1,26 @@
 import { z } from "zod";
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-export const CFCODataSchema = z.object({
-  Type: z.string(),
-  Identifier: z.string() || z.number(),
-  Description: z.string(),
-  Parent: z.string(),
-  // "Comment 1": z.string().optional(),
-  // "Comment 2": z.string().optional(),
+export const DiffLookupEntriesRequestSchema = z.object({
+  productTypeId: z.string().uuid(),
+  file: z
+    .instanceof(File, {
+      message: "File is required and must be a browser File.",
+    })
+    .refine((file) => file.name.toLowerCase().endsWith(".xlsx"), {
+      message: "Only .xlsx files are allowed.",
+    })
+    .refine(
+      (file) =>
+        file.type ===
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      { message: "File must be a valid Excel .xlsx document." },
+    )
+    .refine((file) => file.size <= MAX_FILE_SIZE, {
+      message: "File must be smaller than 10MB.",
+    }),
 });
 
-export const CFCODataArraySchema = z.array(CFCODataSchema);
-
-export type CFCODataRow = z.infer<typeof CFCODataSchema>;
+export type DiffLookupEntriesRequest = z.infer<
+  typeof DiffLookupEntriesRequestSchema
+>;

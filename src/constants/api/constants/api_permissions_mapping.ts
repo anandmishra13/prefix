@@ -2,6 +2,10 @@ import { MODULE } from "@/constants/api/enums/module_names";
 import { ACTION } from "@/constants/api/enums/actions";
 
 export const PERMISSION_MAPPING = {
+  "/api/lookup_entries/diff": [
+    { moduleName: MODULE.LOOKUP_ENTRIES, action: ACTION.READ },
+    { moduleName: MODULE.LOOKUP_ENTRIES, action: ACTION.INSERT },
+  ],
   "/api/lookup_entries/list": [
     { moduleName: MODULE.LOOKUP_ENTRIES, action: ACTION.READ },
   ],
