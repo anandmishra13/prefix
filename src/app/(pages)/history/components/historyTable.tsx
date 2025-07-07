@@ -32,7 +32,9 @@ export default function HistoryTable({ search }: HistoryTableProps) {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const { productTypeCode } = useAppSelector((state) => state.productType);
+  const { productTypeCode, productTypeId } = useAppSelector(
+    (state) => state.productType,
+  );
   const searchQuery = useSelector(selectSearchQuery);
   const dispatch = useDispatch();
   const router = useRouter();
@@ -64,7 +66,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           pageLimit: 15,
           page: pageToFetch,
           filters: {
-            productTypeCode: productTypeCode,
+            productTypeId: productTypeId,
             ...(searchQuery ? { globalSearch: searchQuery } : {}),
           },
         };
