@@ -16,8 +16,8 @@ import { ExecuteListLookEntries } from "../list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "../list/models";
 import { CFCODataArraySchemaType } from "../common_models/cfco_file_entries_schema";
 import { lookupEntriesColNames } from "@/constants/api/constants/column_names";
-import { ChangeType } from "@/constants/common/lookup_entries_upload";
-import { CFCOFileFieldsSchemaType } from "../common_models/cfco_file_fields_schema";
+import { ChangeTypes } from "@/constants/common/enums/lookup_entries_upload";
+import { DiffEntry } from "@/constants/common/enums/diff_entry";
 
 interface ListLookupEntriesResponse {
   list: Array<{
@@ -31,17 +31,6 @@ interface ListLookupEntriesResponse {
     [key: string]: unknown;
   }>;
   [key: string]: unknown;
-}
-
-interface DiffEntry {
-  "Change Type": ChangeType;
-  Type: string;
-  Identifier: string;
-  Description: string;
-  Parent: string;
-  ChangedField?: keyof CFCOFileFieldsSchemaType;
-  "Old Value"?: string;
-  "New Value"?: string;
 }
 
 export const executeDiffLookupEntries = async (
@@ -127,54 +116,54 @@ const getGeneratedDiff = (
     if (!c) {
       // entirely new row
       diffs.push({
-        "Change Type": ChangeType.ADDED,
-        Type: n.Type,
-        Identifier: n.Identifier,
-        Description: n.Description,
-        Parent: n.Parent,
+        changeType: ChangeTypes.ADDED,
+        type: n.Type,
+        identifier: n.Identifier,
+        description: n.Description,
+        parent: n.Parent,
       });
     } else {
       // existed before — compare the three fields
       if (c.Type !== n.Type) {
         diffs.push({
-          "Change Type": ChangeType.MODIFIED,
-          Type: n.Type,
-          Identifier: n.Identifier,
-          Description: n.Description,
-          Parent: n.Parent,
-          ChangedField: "Type",
-          "Old Value": c.Type,
-          "New Value": n.Type,
+          changeType: ChangeTypes.MODIFIED,
+          type: n.Type,
+          identifier: n.Identifier,
+          description: n.Description,
+          parent: n.Parent,
+          changedField: "type",
+          oldValue: c.Type,
+          newValue: n.Type,
         });
       } else if (c.Description !== n.Description) {
         diffs.push({
-          "Change Type": ChangeType.MODIFIED,
-          Type: n.Type,
-          Identifier: n.Identifier,
-          Description: n.Description,
-          Parent: n.Parent,
-          ChangedField: "Description",
-          "Old Value": c.Description,
-          "New Value": n.Description,
+          changeType: ChangeTypes.MODIFIED,
+          type: n.Type,
+          identifier: n.Identifier,
+          description: n.Description,
+          parent: n.Parent,
+          changedField: "description",
+          oldValue: c.Description,
+          newValue: n.Description,
         });
       } else if (c.Parent !== n.Parent) {
         diffs.push({
-          "Change Type": ChangeType.MODIFIED,
-          Type: n.Type,
-          Identifier: n.Identifier,
-          Description: n.Description,
-          Parent: n.Parent,
-          ChangedField: "Parent",
-          "Old Value": c.Parent,
-          "New Value": n.Parent,
+          changeType: ChangeTypes.MODIFIED,
+          type: n.Type,
+          identifier: n.Identifier,
+          description: n.Description,
+          parent: n.Parent,
+          changedField: "parent",
+          oldValue: c.Parent,
+          newValue: n.Parent,
         });
       } else {
         diffs.push({
-          "Change Type": ChangeType.UNCHANGED,
-          Type: n.Type,
-          Identifier: n.Identifier,
-          Description: n.Description,
-          Parent: n.Parent,
+          changeType: ChangeTypes.UNCHANGED,
+          type: n.Type,
+          identifier: n.Identifier,
+          description: n.Description,
+          parent: n.Parent,
         });
       }
     }
@@ -184,11 +173,11 @@ const getGeneratedDiff = (
   for (const c of currCFCOs) {
     if (!newMap.has(c.Identifier)) {
       diffs.push({
-        "Change Type": ChangeType.REMOVED,
-        Type: c.Type,
-        Identifier: c.Identifier,
-        Description: c.Description,
-        Parent: c.Parent,
+        changeType: ChangeTypes.REMOVED,
+        type: c.Type,
+        identifier: c.Identifier,
+        description: c.Description,
+        parent: c.Parent,
       });
     }
   }
