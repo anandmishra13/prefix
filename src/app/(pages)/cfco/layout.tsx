@@ -30,7 +30,7 @@ export default function CfcoLayout({
 
   useEffect(() => {
     dispatch(clearCFCOSearchQuery());
-  }, [pathname]);
+  }, [dispatch, pathname]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -65,7 +65,7 @@ export default function CfcoLayout({
             />
 
             <CustomDropdown width={100} onChange={setProductTypeId} />
-            <CustomDropdown width={100} fetchVersions={true} />
+            <CustomDropdown width={240} fetchVersions={true} />
           </Box>
         }
       />

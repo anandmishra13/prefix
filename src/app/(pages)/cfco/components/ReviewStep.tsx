@@ -8,6 +8,7 @@ import {
   Edit,
   CheckCircle,
 } from "@mui/icons-material";
+import { DiffEntry } from "@/constants/common/enums/diff_entry";
 
 const getChangeTypeIcon = (type: string) => {
   switch (type) {
@@ -23,12 +24,10 @@ const getChangeTypeIcon = (type: string) => {
   }
 };
 
-type RowData = Record<string, string | number>;
-
 interface ReviewStepProps {
   selectedFile: File | null;
   fileURL: string | null;
-  sheetData: RowData[];
+  sheetData: DiffEntry[];
 }
 
 const ReviewStep: React.FC<ReviewStepProps> = ({
@@ -38,7 +37,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const filteredData = useMemo<RowData[]>(() => {
+  const filteredData = useMemo<DiffEntry[]>(() => {
     if (!searchQuery) return sheetData;
     const query = searchQuery.toLowerCase();
     return sheetData.filter((row) =>
@@ -124,8 +123,8 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                 <tr key={idx}>
                   {Object.entries(row).map(([key, value], i, arr) => {
                     const isLast = i === arr.length - 1;
-                    const noWrap = key === "Identifier" || key === "Parent";
-                    const isChangeType = key === "Change Type";
+                    const noWrap = key === "identifier" || key === "parent";
+                    const isChangeType = key === "changeType";
 
                     return (
                       <td

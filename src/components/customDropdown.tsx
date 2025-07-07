@@ -30,9 +30,24 @@ interface ApiProductType {
   productTypeCode?: string;
 }
 
+// interface ApiVersion {
+//   id: string;
+//   versionName: string;
+// }
+
 interface ApiVersion {
   id: string;
   versionName: string;
+  createdAt: string;
+  productTypeDetails: {
+    id: string;
+    name: string;
+    isActive: boolean;
+    productTypeCode: string;
+  };
+  userDetails: {
+    name: string;
+  };
 }
 
 const CustomDropdown: React.FC<
@@ -71,7 +86,9 @@ const CustomDropdown: React.FC<
             // Fetch version data from backend
             const requestBody = {
               filters: {},
-              includeFields: { lookupVersions: ["id", "versionName"] },
+              includeFields: {
+                lookupVersions: ["id", "versionName", "createdAt"],
+              },
               orderBy: "desc",
               pageLimit: 100,
               page: 1,
@@ -82,11 +99,32 @@ const CustomDropdown: React.FC<
             );
             const responseData = await res.json();
             if (!res.ok) throw new Error("Failed to fetch versions");
+            // console.log(responseData, "responseData");
+
             const versions: ApiVersion[] = responseData?.list || [];
-            const apiOptions: Option[] = versions.map((ver) => ({
-              value: ver.id,
-              label: ver.versionName,
-            }));
+
+            const apiOptions: Option[] = versions.map((ver: ApiVersion) => {
+              const versionName = ver.versionName;
+              const productName: string = ver.userDetails?.name;
+              const createdDate = new Date(ver.createdAt).toLocaleDateString(
+                "en-US",
+                {
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit",
+                },
+              );
+
+              return {
+                value: ver.id,
+                label: `${versionName} - ${productName} - ${createdDate}`,
+              };
+            });
+
+            // const apiOptions: Option[] = versions.map((ver) => ({
+            //   value: ver.id,
+            //   label: ver.versionName,
+            // }));
             setOptions(apiOptions);
             if (apiOptions.length > 0) {
               setValue(apiOptions[0].value);

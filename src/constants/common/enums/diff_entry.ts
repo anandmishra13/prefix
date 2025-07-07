@@ -6,7 +6,7 @@ export interface DiffEntry {
   identifier: string;
   description: string;
   parent: string;
-  changedField?: "parent" | "type" | "description";
+  changedField?: "parent" | "type" | "description" | string;
   oldValue?: string;
   newValue?: string;
 }

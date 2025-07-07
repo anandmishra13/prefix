@@ -18,7 +18,7 @@ const getInitials = (name: string) => {
     .map((n) => n[0])
     .join("")
     .toUpperCase()
-    .slice(0, 1);
+    .slice(0, 2);
 };
 
 const getRandomColor = () => {
@@ -77,20 +77,10 @@ const UserAvatarDropdown = ({ onLogout }: { onLogout: () => void }) => {
         onClick={handleOpen}
         startIcon={
           session?.user.image ? (
-            <Avatar
-              sx={{
-                width: 30,
-                height: 30,
-              }}
-              alt={userName}
-              src={session.user.image}
-            />
+            <Avatar alt={userName} src={session.user.image} />
           ) : (
             <Avatar
               sx={{
-                width: 30,
-                height: 30,
-                fontSize: 12,
                 bgcolor: bgColor,
               }}
             >
