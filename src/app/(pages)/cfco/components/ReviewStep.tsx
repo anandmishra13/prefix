@@ -1,34 +1,33 @@
 import React, { useState, useMemo } from "react";
 import { Box, Typography } from "@mui/material";
 import CustomSearchBar from "@/components/CustomSearchBar";
-import { ChangeType } from "@/constants/common/lookup_entries_upload";
+import { ChangeTypes } from "@/constants/common/enums/lookup_entries_upload";
 import {
   AddCircle,
   RemoveCircle,
   Edit,
   CheckCircle,
 } from "@mui/icons-material";
+import { DiffEntry } from "@/constants/common/enums/diff_entry";
 
 const getChangeTypeIcon = (type: string) => {
   switch (type) {
-    case ChangeType.ADDED:
+    case ChangeTypes.ADDED:
       return <AddCircle style={{ color: "green", verticalAlign: "middle" }} />;
-    case ChangeType.MODIFIED:
+    case ChangeTypes.MODIFIED:
       return <Edit style={{ color: "orange", verticalAlign: "middle" }} />;
-    case ChangeType.REMOVED:
+    case ChangeTypes.REMOVED:
       return <RemoveCircle style={{ color: "red", verticalAlign: "middle" }} />;
-    case ChangeType.UNCHANGED:
+    case ChangeTypes.UNCHANGED:
     default:
       return <CheckCircle style={{ color: "gray", verticalAlign: "middle" }} />;
   }
 };
 
-type RowData = Record<string, string | number>;
-
 interface ReviewStepProps {
   selectedFile: File | null;
   fileURL: string | null;
-  sheetData: RowData[];
+  sheetData: DiffEntry[];
 }
 
 const ReviewStep: React.FC<ReviewStepProps> = ({
@@ -38,7 +37,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const filteredData = useMemo<RowData[]>(() => {
+  const filteredData = useMemo<DiffEntry[]>(() => {
     if (!searchQuery) return sheetData;
     const query = searchQuery.toLowerCase();
     return sheetData.filter((row) =>
@@ -124,8 +123,8 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                 <tr key={idx}>
                   {Object.entries(row).map(([key, value], i, arr) => {
                     const isLast = i === arr.length - 1;
-                    const noWrap = key === "Identifier" || key === "Parent";
-                    const isChangeType = key === "Change Type";
+                    const noWrap = key === "identifier" || key === "parent";
+                    const isChangeType = key === "changeType";
 
                     return (
                       <td
