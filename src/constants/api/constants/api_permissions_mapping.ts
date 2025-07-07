@@ -20,6 +20,11 @@ export const PERMISSION_MAPPING = {
     { moduleName: MODULE.ORDER_HISTORIES, action: ACTION.READ },
     { moduleName: MODULE.ORDER_HISTORIES, action: ACTION.INSERT },
   ],
+  "/api/order_histories/clone/submit": [
+    { moduleName: MODULE.ORDERS_DATA, action: ACTION.READ },
+    { moduleName: MODULE.ORDER_HISTORIES, action: ACTION.READ },
+    { moduleName: MODULE.ORDER_HISTORIES, action: ACTION.INSERT },
+  ],
   "/api/order_histories/list": [
     { moduleName: MODULE.ORDER_HISTORIES, action: ACTION.READ },
   ],
