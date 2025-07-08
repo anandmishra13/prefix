@@ -3,6 +3,7 @@ FROM node:22-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
+
 # Build the Next.js app
 FROM deps AS builder
 WORKDIR /app
