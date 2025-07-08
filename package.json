@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
+    "prestart": "npx tsx src/db/migrate.ts",
     "start": "next start",
     "lint": "next lint",
     "prepare": "husky install",
