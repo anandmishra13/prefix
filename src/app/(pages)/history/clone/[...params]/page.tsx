@@ -317,7 +317,7 @@ const HistoryClone = () => {
             Cancel
           </Button>
           <Button
-            disabled={!isFormValid && isFormChanged}
+            disabled={!isFormValid}
             onClick={handleSubmit}
             variant="contained"
             sx={{
