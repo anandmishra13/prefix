@@ -8,6 +8,13 @@ pool:
   vmImage: ubuntu-latest
 
 stages:
+  - stage: Debug
+    jobs:
+      - job: PrintBranch
+        steps:
+          - script: echo "Branch: $(Build.SourceBranchName)"
+            displayName: Print Branch Name
+
   - stage: DeployDev
     condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'dev'))
     variables:
@@ -55,3 +62,11 @@ stages:
               tags: |
                 $(Build.BuildId)
                 latest
+
+  - stage: NoOp
+    condition: not(or(eq(variables['Build.SourceBranchName'], 'dev'), eq(variables['Build.SourceBranchName'], 'uat')))
+    jobs:
+      - job: Log
+        steps:
+          - script: echo "No deployment for branch $(Build.SourceBranchName)"
+            displayName: Log Unsupported Branch
