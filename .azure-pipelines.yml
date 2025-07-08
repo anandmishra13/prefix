@@ -1,7 +1,6 @@
 trigger:
   branches:
     include:
-      - dev
       - uat
 
 pool:
@@ -25,7 +24,6 @@ stages:
             displayName: Build & Push to ACR (Dev)
             inputs:
               command: buildAndPush
-              containerRegistry: $(registryConnection)
               repository: $(repository)
               dockerfile: Dockerfile
               tags: |
@@ -49,9 +47,9 @@ stages:
             displayName: Build & Push to ACR (UAT)
             inputs:
               command: buildAndPush
-              containerRegistry: $(registryConnection)
               repository: $(repository)
               dockerfile: Dockerfile
               tags: |
                 $(Build.BuildId)
                 latest
+ 
