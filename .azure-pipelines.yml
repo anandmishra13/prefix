@@ -1,24 +1,69 @@
+parameters:
+  - name: environment
+    type: string
+    default: dev
+    values:
+      - dev
+      - uat
+
 trigger:
-  - test
+  branches:
+    include:
+      - test
+      - uat
 
 pool:
   vmImage: ubuntu-latest
 
-variables:
-  - group: web-configurator-dev-vg
-  - name: imageName
-    value: $(ACR_REGISTRY)/webconfiguratordev:$(Build.BuildId)
-  - name: imageNameLatest
-    value: $(ACR_REGISTRY)/webconfiguratordev:latest
+stages:
+  - stage: DeployDev
+    condition: eq('${{ parameters.environment }}', 'dev')
+    variables:
+      - group: web-configurator-dev-vg
+      - name: imageName
+        value: $(ACR_REGISTRY)/webconfiguratordev:$(Build.BuildId)
+      - name: imageNameLatest
+        value: $(ACR_REGISTRY)/webconfiguratordev:latest
+      - name: repository
+        value: webconfiguratordev/webconfiguratordev
+      - name: registryConnection
+        value: Web-Configurator-ACR-Connection-Dev
+    jobs:
+      - job: BuildAndPush
+        steps:
+          - task: Docker@2
+            displayName: Build & Push to ACR (Dev)
+            inputs:
+              command: buildAndPush
+              containerRegistry: ${{ variables.registryConnection }}
+              repository: ${{ variables.repository }}
+              dockerfile: Dockerfile
+              tags: |
+                $(Build.BuildId)
+                latest
 
-steps:
-  - task: Docker@2
-    displayName: Build & Push to ACR
-    inputs:
-      command: buildAndPush
-      containerRegistry: "Web-Configurator-ACR-Connection-Dev"
-      repository: "webconfiguratordev/webconfiguratordev"
-      dockerfile: "Dockerfile"
-      tags: |
-        $(Build.BuildId)
-        latest
+  - stage: DeployUAT
+    condition: eq('${{ parameters.environment }}', 'uat')
+    variables:
+      - group: web-configurator-uat-vg
+      - name: imageName
+        value: $(ACR_REGISTRY)/webconfiguratoruat:$(Build.BuildId)
+      - name: imageNameLatest
+        value: $(ACR_REGISTRY)/webconfiguratoruat:latest
+      - name: repository
+        value: webconfiguratoruat/webconfiguratoruat
+      - name: registryConnection
+        value: Web-Configurator-ACR-Connection-UAT
+    jobs:
+      - job: BuildAndPush
+        steps:
+          - task: Docker@2
+            displayName: Build & Push to ACR (UAT)
+            inputs:
+              command: buildAndPush
+              containerRegistry: ${{ variables.registryConnection }}
+              repository: ${{ variables.repository }}
+              dockerfile: Dockerfile
+              tags: |
+                $(Build.BuildId)
+                latest
