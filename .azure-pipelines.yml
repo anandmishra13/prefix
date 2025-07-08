@@ -25,8 +25,8 @@ stages:
             displayName: Build & Push to ACR (Dev)
             inputs:
               command: buildAndPush
-              containerRegistry: ${{ variables.registryConnection }}
-              repository: ${{ variables.repository }}
+              containerRegistry: $(registryConnection)
+              repository: $(repository)
               dockerfile: Dockerfile
               tags: |
                 $(Build.BuildId)
@@ -49,17 +49,9 @@ stages:
             displayName: Build & Push to ACR (UAT)
             inputs:
               command: buildAndPush
-              containerRegistry: ${{ variables.registryConnection }}
-              repository: ${{ variables.repository }}
+              containerRegistry: $(registryConnection)
+              repository: $(repository)
               dockerfile: Dockerfile
               tags: |
                 $(Build.BuildId)
                 latest
-
-  - stage: NoOp
-    condition: not(or(eq(variables['Build.SourceBranchName'], 'dev'), eq(variables['Build.SourceBranchName'], 'uat')))
-    jobs:
-      - job: Log
-        steps:
-          - script: echo "No deployment for branch $(Build.SourceBranchName)"
-            displayName: Log Unsupported Branch
