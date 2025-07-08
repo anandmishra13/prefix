@@ -36,6 +36,13 @@ jobs:
         value: $(ACR_REGISTRY)/webconfiguratoruat:latest
     steps:
       - task: Docker@2
+        displayName: Login to ACR (UAT)
+        inputs:
+          command: login
+          containerRegistry: $(ACR_REGISTRY)
+          username: $(ACR_USERNAME)
+          password: $(ACR_PASSWORD)
+      - task: Docker@2
         displayName: Build & Push to ACR (UAT)
         inputs:
           command: buildAndPush
