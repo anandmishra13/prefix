@@ -25,6 +25,16 @@ export const authOptions: NextAuthOptions = {
     strategy: "jwt",
   },
   callbacks: {
+    async jwt({ token, account, profile }) {
+      if (
+        account &&
+        profile &&
+        Array.isArray((profile as { roles?: string[] }).roles)
+      ) {
+        token.roles = (profile as { roles?: string[] }).roles;
+      }
+      return token;
+    },
     async session({ session, token }) {
       session.user.roles = (token.roles as string[]) || [];
       return session;
