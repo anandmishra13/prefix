@@ -33,7 +33,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       <DialogContent>
         <DialogContentText>{message}</DialogContentText>
       </DialogContent>
-      <DialogActions sx={{ padding: 7 }}>
+      <DialogActions sx={{ padding: "15px 12px" }}>
         <Button
           onClick={onClose}
           variant="contained"

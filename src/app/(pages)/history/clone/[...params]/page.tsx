@@ -148,7 +148,7 @@ const HistoryClone = () => {
     setShowSnackbar(true);
     setMessage("Submission failed!");
     setSnackbarType("error");
-    console.error("❌ Submission failed:", error);
+    console.error("Submission failed:", error);
   };
 
   const handleSubmit = async () => {
@@ -224,7 +224,7 @@ const HistoryClone = () => {
 
   const handleConfirmDiscard = () => {
     setOpen(false);
-    router.push("/productOrder");
+    router.push("/history");
   };
 
   if (loading && loadingType === "fetch") return <SpinnerLoader open={true} />;
