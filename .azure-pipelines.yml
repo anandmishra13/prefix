@@ -1,24 +1,47 @@
 trigger:
   - test
+  - uat
 
 pool:
   vmImage: ubuntu-latest
 
-variables:
-  - group: web-configurator-dev-vg
-  - name: imageName
-    value: $(ACR_REGISTRY)/webconfiguratordev:$(Build.BuildId)
-  - name: imageNameLatest
-    value: $(ACR_REGISTRY)/webconfiguratordev:latest
+jobs:
+  - job: BuildAndPushDev
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/test')
+    variables:
+      - group: web-configurator-dev-vg
+      - name: imageName
+        value: $(ACR_REGISTRY)/webconfiguratordev:$(Build.BuildId)
+      - name: imageNameLatest
+        value: $(ACR_REGISTRY)/webconfiguratordev:latest
+    steps:
+      - task: Docker@2
+        displayName: Build & Push to ACR (Dev)
+        inputs:
+          command: buildAndPush
+          containerRegistry: "Web-Configurator-ACR-Connection-Dev"
+          repository: "webconfiguratordev/webconfiguratordev"
+          dockerfile: "Dockerfile"
+          tags: |
+            $(Build.BuildId)
+            latest
 
-steps:
-  - task: Docker@2
-    displayName: Build & Push to ACR
-    inputs:
-      command: buildAndPush
-      containerRegistry: "Web-Configurator-ACR-Connection-Dev"
-      repository: "webconfiguratordev/webconfiguratordev"
-      dockerfile: "Dockerfile"
-      tags: |
-        $(Build.BuildId)
-        latest
+  - job: BuildAndPushUAT
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/uat')
+    variables:
+      - group: web-configurator-uat-vg
+      - name: imageName
+        value: $(ACR_REGISTRY)/webconfiguratoruat:$(Build.BuildId)
+      - name: imageNameLatest
+        value: $(ACR_REGISTRY)/webconfiguratoruat:latest
+    steps:
+      - task: Docker@2
+        displayName: Build & Push to ACR (UAT)
+        inputs:
+          command: buildAndPush
+          containerRegistry: "Web-Configurator-ACR-Connection-UAT"
+          repository: "webconfiguratoruat/webconfiguratoruat"
+          dockerfile: "Dockerfile"
+          tags: |
+            $(Build.BuildId)
+            latest
