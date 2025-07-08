@@ -26,8 +26,7 @@ stages:
         value: $(ACR_REGISTRY)/webconfiguratordev:latest
       - name: repository
         value: webconfiguratordev/webconfiguratordev
-      - name: registryConnection
-        value: Web-Configurator-ACR-Connection-Dev
+
     jobs:
       - job: BuildAndPush
         steps:
@@ -52,8 +51,7 @@ stages:
         value: $(ACR_REGISTRY)/webconfiguratoruat:latest
       - name: repository
         value: webconfiguratoruat/webconfiguratoruat
-      - name: registryConnection
-        value: Web-Configurator-ACR-Connection-UAT
+ 
     jobs:
       - job: BuildAndPush
         steps:
