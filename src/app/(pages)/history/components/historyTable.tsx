@@ -93,12 +93,13 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           lastSubmitted:
             formatDateTimeMMDDYYYY(item?.createdAt as string) || "--",
         }));
+
         if (reset) {
           setData(transformedData);
         } else {
           setData((prev) => [...prev, ...transformedData]);
         }
-        setHasMore(transformedData.length > 0);
+        setHasMore(json.totalCount === transformedData.length);
       } catch {
         setHasMore(false);
       } finally {

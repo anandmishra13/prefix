@@ -21,6 +21,7 @@ interface Option {
   value: string;
   label: string;
   productTypeCode?: string;
+  subValue?: string;
 }
 
 interface ApiProductType {
@@ -117,7 +118,8 @@ const CustomDropdown: React.FC<
 
               return {
                 value: ver.id,
-                label: `${versionName} - ${productName} - ${createdDate}`,
+                label: versionName,
+                subValue: `Created by ${productName} updated on ${createdDate}`,
               };
             });
 
@@ -200,6 +202,10 @@ const CustomDropdown: React.FC<
         value={value}
         onChange={handleChange}
         disabled={disabled}
+        renderValue={(selected) => {
+          const selectedOption = options.find((opt) => opt.value === selected);
+          return selectedOption?.label || "";
+        }}
         input={
           <OutlinedInput
             notched={false}
@@ -227,24 +233,32 @@ const CustomDropdown: React.FC<
         MenuProps={{
           PaperProps: {
             className: "custom-select-menu",
-            style: { minWidth: width, maxWidth: 400 },
+            style: { minWidth: fetchVersions ? 250 : width, maxWidth: 400 },
           },
         }}
       >
-        {options.map(({ value, label }) => (
+        {options.map(({ value, label, subValue }) => (
           <MenuItem
             key={value}
             value={value}
             style={{
-              maxWidth: 380,
+              maxWidth: 350,
               overflow: "visible",
               whiteSpace: "normal",
               textOverflow: "initial",
               wordBreak: "break-word",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
             }}
             title={label}
           >
-            {label}
+            <span style={{ fontWeight: 600 }}>{label}</span>
+            {fetchVersions && subValue && (
+              <span style={{ fontSize: "12px", color: "#6B7280" }}>
+                {subValue}
+              </span>
+            )}
           </MenuItem>
         ))}
       </Select>
