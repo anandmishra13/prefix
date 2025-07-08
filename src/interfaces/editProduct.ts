@@ -34,6 +34,7 @@ export interface ProductDetailData {
   orderId: string;
   version: number;
   cfcoVersion: string;
-  finalizedAt: string;
+  finalizedAt?: string;
   submissionHistory: string;
+  submittedAt?: string;
 }

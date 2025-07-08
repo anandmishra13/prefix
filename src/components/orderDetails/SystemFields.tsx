@@ -25,6 +25,7 @@ const SystemFields: React.FC<Props> = ({
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   const validateField = (key: string, value: string): string => {
+    console.log("key", key, value);
     switch (key) {
       case "productNo":
         if (!value.trim()) return "Product No is required";
@@ -32,8 +33,8 @@ const SystemFields: React.FC<Props> = ({
           ? ""
           : "Must be two digits from 01 to 99";
       case "unitId": {
-        if (!value.trim()) return "Unit Id is required";
-        const num = parseInt(value);
+        if (!value) return "Unit Id is required";
+        const num = parseInt(value, 10);
         return !/^[0-9]+$/.test(value) || num < 1 || num > 254
           ? "Must be between 1 and 254"
           : "";
@@ -63,6 +64,7 @@ const SystemFields: React.FC<Props> = ({
   };
 
   useEffect(() => {
+    console.log("systemFields", systemFields);
     const allValidSystemFields = systemFields.every((field) => {
       const error = validateField(field.key!, field.value!);
       return !error;

@@ -16,6 +16,9 @@ import {
 } from "@/app/(pages)/productOrder/constants/systemFields";
 import styles from "@/app/(pages)/history/history.module.scss";
 import { parseOrderHistoryFieldsFromConfig } from "@/utils/common/parseOrderHistoryFieldsFromConfig";
+import CustomSnackbar from "@/components/CustomSnackbar";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { AlertType } from "@/app/(pages)/productOrder/interface";
 
 const HistoryClone = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
@@ -27,7 +30,22 @@ const HistoryClone = () => {
   const [productDetails, setProductDetails] =
     useState<ProductDetailData>(ProductDetail);
   const [systemFields, setSystemFields] = useState<FieldItem[]>(systemField);
+  const [isFormValid, setIsFormValid] = useState<boolean>(false);
+  const [loadingType, setLoadingType] = useState<string>("");
+  const [showSnackbar, setShowSnackbar] = useState(false);
+  const [message, setMessage] = useState("");
+  const [snackbarType, setSnackbarType] = useState<AlertType>("success");
+  const [open, setOpen] = useState(false);
+  const [isFormChanged, setIsFormChanged] = useState<boolean>(false);
+  const [itemData, setItemData] = useState<{
+    clonedFromOrderHistoryId: string;
+  }>();
 
+  const showNotification = (type: AlertType, msg: string) => {
+    setSnackbarType(type);
+    setMessage(msg);
+    setShowSnackbar(true);
+  };
   useEffect(() => {
     const paramsData = params?.params || [];
 
@@ -35,6 +53,7 @@ const HistoryClone = () => {
 
     const fetchOrderData = async () => {
       setLoading(true);
+      setLoadingType("fetch");
       try {
         const reqBody = {
           orderHistoryId: paramsData[0],
@@ -56,7 +75,7 @@ const HistoryClone = () => {
           productType: json.metadata.productTypeDetails.name,
           orderId: json.metadata.orderDetails.itemNumber,
           cfcoVersion: json.metadata.lookupVersionDetails.versionName,
-          finalizedAt: json.metadata.orderDetails.finalizedDate,
+          submittedAt: json.metadata.orderDetails.submittedAt,
           submissionHistory: json.metadata.orderDetails.submissionVersion,
           version: json.metadata.orderDetails.version,
         });
@@ -81,8 +100,15 @@ const HistoryClone = () => {
           major: json.orderHistory.paxMajor,
           minor: json.orderHistory.paxMinor,
         });
+        setItemData({
+          clonedFromOrderHistoryId: paramsData[0],
+        });
       } catch (error) {
         console.error(error);
+        showNotification("error", "Failed to fetch the data");
+        setTimeout(() => {
+          router.push("/history");
+        }, 3000);
       } finally {
         setLoading(false);
       }
@@ -110,126 +136,220 @@ const HistoryClone = () => {
     setPaxVersion((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSubmit = () => {
-    // console.log("Order Fields:", orderFields);
-    // console.log("System Fields:", systemFields);
-    // console.log("PAX Version:", paxVersion);
-    // alert("Product order saved successfully!");
+  const handleSuccess = () => {
+    setLoading(false);
+    setShowSnackbar(true);
+    setMessage("Successfully submitted");
+    setSnackbarType("success");
+  };
+
+  const handleError = (error: unknown) => {
+    setLoading(false);
+    setShowSnackbar(true);
+    setMessage("Submission failed!");
+    setSnackbarType("error");
+    console.error("❌ Submission failed:", error);
+  };
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    const mapped: Record<string, string> = {};
+    const unmapped: Record<string, string> = {};
+
+    orderFields.forEach((order) => {
+      if (order.key) {
+        const value = order.value || "";
+        if (order.source === "mapped") {
+          mapped[order.key] = value;
+        } else {
+          unmapped[order.key] = value;
+        }
+      }
+    });
+
+    const systemFieldsPayload: Record<string, string | number> =
+      systemFields.reduce(
+        (acc, field) => {
+          acc[field.key!] = field.value || "";
+          return acc;
+        },
+        {} as Record<string, string | number>,
+      );
+    systemFieldsPayload.paxMajor = +paxVersion.major;
+    systemFieldsPayload.paxMinor = +paxVersion.minor;
+    systemFieldsPayload.unitId = +systemFieldsPayload.unitId;
+
+    const payload = {
+      ...itemData,
+      systemFields: systemFieldsPayload,
+      changedOrderData: {
+        mappedSection: mapped,
+        unmappedSection: unmapped,
+      },
+    };
+    try {
+      const res = await fetch("/api/order_histories/clone/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      handleSuccess();
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   const handleCancel = () => {
-    router.push("/history");
+    if (isFormChanged) {
+      setOpen(true);
+    } else {
+      router.push("/history");
+    }
   };
 
   const handleOrderFieldChange = (cfKey: string, newValue: string) => {
-    console.log("cfKey", cfKey, "newValue", newValue);
-    // setOrderFields((prev) => {
-    //   if(prev){
-    //     return (prev.map((field) =>
-    //       field.key === cfKey ? { ...field, value: newValue } : field
-    //     ))
-    //   }
-    // });
+    setIsFormChanged(true);
+    setOrderFields((prev) =>
+      prev.map((field) =>
+        field.key === cfKey ? { ...field, value: newValue } : field,
+      ),
+    );
   };
 
-  if (loading) return <SpinnerLoader open={true} />;
+  const handleConfirmDiscard = () => {
+    setOpen(false);
+    router.push("/productOrder");
+  };
+
+  if (loading && loadingType === "fetch") return <SpinnerLoader open={true} />;
 
   return (
-    <Box className={styles.historyDetailsContainer}>
-      <PageContentWrapper>
+    <>
+      <Box className={styles.historyDetailsContainer}>
+        <PageContentWrapper>
+          <Box
+            display="flex"
+            flexDirection="column"
+            gap={4}
+            overflow={"hidden"}
+            mb={"10%"}
+          >
+            {/* Product Summary */}
+            <ProductDetails
+              mode="edit"
+              productDetails={[
+                {
+                  key: "productType",
+                  label: "Product Type",
+                  submitted: productDetails.productType,
+                  visibleIn: "both",
+                },
+                {
+                  key: "orderId",
+                  label: "Order ID (Version)",
+                  submitted: `${productDetails.orderId} (${productDetails.version})`,
+                  visibleIn: "both",
+                },
+                {
+                  key: "cfcoVersion",
+                  label: "CF-CO Version",
+                  submitted: productDetails.cfcoVersion,
+                  visibleIn: "both",
+                },
+                {
+                  key: "submittedAt",
+                  label: "Submitted At",
+                  submitted: formatDateTimeMMDDYYYY(
+                    productDetails.submittedAt ?? "",
+                  ),
+                  visibleIn: "both",
+                },
+                {
+                  key: "submissionHistory",
+                  label: "Submission History",
+                  submitted: productDetails.submissionHistory,
+                  visibleIn: "edit",
+                },
+              ]}
+            />
+
+            {/* Editable Form */}
+            <EditProductOrder
+              orderFields={orderFields}
+              systemFields={systemFields as FieldItem[]}
+              paxVersion={paxVersion}
+              onChange={handleFieldChange}
+              onPaxChange={handlePaxChange}
+              mode="edit"
+              onValidityChange={setIsFormValid}
+              handleOrderFieldChange={handleOrderFieldChange}
+            />
+          </Box>
+        </PageContentWrapper>
         <Box
           display="flex"
-          flexDirection="column"
-          gap={4}
-          overflow={"hidden"}
-          mb={"10%"}
+          justifyContent="flex-end"
+          gap={2}
+          bgcolor="white"
+          p={2}
+          pr={4}
+          position={"absolute"}
+          bottom={"0%"}
+          right={"0%"}
+          width={"100%"}
+          borderTop="1px solid #eee"
         >
-          {/* Product Summary */}
-          <ProductDetails
-            mode="edit"
-            productDetails={[
-              {
-                key: "productType",
-                label: "Product Type",
-                submitted: productDetails.productType,
-                visibleIn: "both",
-              },
-              {
-                key: "orderId",
-                label: "Order ID (Version)",
-                submitted: `${productDetails.orderId} (${productDetails.version})`,
-                visibleIn: "both",
-              },
-              {
-                key: "cfcoVersion",
-                label: "CF-CO Version",
-                submitted: productDetails.cfcoVersion,
-                visibleIn: "both",
-              },
-              {
-                key: "finalizedAt",
-                label: "Finalized At",
-                submitted: formatDateTimeMMDDYYYY(productDetails.finalizedAt),
-                visibleIn: "both",
-              },
-              {
-                key: "submissionHistory",
-                label: "Submission History",
-                submitted: productDetails.submissionHistory,
-                visibleIn: "edit",
-              },
-            ]}
-          />
-
-          {/* Editable Form */}
-          <EditProductOrder
-            orderFields={orderFields}
-            systemFields={systemFields as FieldItem[]}
-            paxVersion={paxVersion}
-            onChange={handleFieldChange}
-            onPaxChange={handlePaxChange}
-            mode="edit"
-            handleOrderFieldChange={handleOrderFieldChange}
-          />
+          <Button
+            variant="outlined"
+            sx={{
+              textTransform: "none",
+              color: "#00886F",
+              borderColor: "#00886F",
+            }}
+            onClick={handleCancel}
+          >
+            Cancel
+          </Button>
+          <Button
+            disabled={!isFormValid || isFormChanged}
+            onClick={handleSubmit}
+            variant="contained"
+            sx={{
+              textTransform: "none",
+              backgroundColor: "#00886F",
+              color: "#FFF",
+            }}
+          >
+            Submit
+          </Button>
         </Box>
-      </PageContentWrapper>
-      <Box
-        display="flex"
-        justifyContent="flex-end"
-        gap={2}
-        bgcolor="white"
-        p={2}
-        pr={4}
-        position={"absolute"}
-        bottom={"0%"}
-        right={"0%"}
-        width={"100%"}
-        borderTop="1px solid #eee"
-      >
-        <Button
-          variant="outlined"
-          sx={{
-            textTransform: "none",
-            color: "#00886F",
-            borderColor: "#00886F",
-          }}
-          onClick={handleCancel}
-        >
-          Cancel
-        </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          sx={{
-            textTransform: "none",
-            backgroundColor: "#00886F",
-            color: "#FFF",
-          }}
-        >
-          Submit
-        </Button>
       </Box>
-    </Box>
+      {loading && loadingType === "submit" && (
+        <div className="overlay">
+          <SpinnerLoader open={true} />
+        </div>
+      )}
+      <CustomSnackbar
+        open={showSnackbar}
+        onClose={() => setShowSnackbar(false)}
+        message={message}
+        severity={snackbarType}
+      />
+      <ConfirmDialog
+        open={open}
+        title="Discard Changes?"
+        message="You have unsaved changes. Are you sure you want to discard them?"
+        onClose={() => setOpen(false)}
+        onConfirm={handleConfirmDiscard}
+        confirmText="Discard"
+        cancelText="Continue Editing"
+      />
+    </>
   );
 };
 

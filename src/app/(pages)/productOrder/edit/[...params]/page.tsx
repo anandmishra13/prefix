@@ -269,7 +269,9 @@ const EditProductOrderPage = () => {
               {
                 key: "finalizedAt",
                 label: "Finalized At",
-                submitted: formatDateTimeMMDDYYYY(productDetails.finalizedAt),
+                submitted: formatDateTimeMMDDYYYY(
+                  productDetails.finalizedAt ?? "",
+                ),
                 visibleIn: "both",
               },
               {
