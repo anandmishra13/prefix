@@ -9,6 +9,8 @@ export type FieldItem = {
   options?: Option[];
   editable?: boolean;
   disabled?: boolean;
+  source?: "mapped" | "unmapped";
+  placeholder?: string;
 };
 
 export interface Props {

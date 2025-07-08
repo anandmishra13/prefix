@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Typography, TextField } from "@mui/material";
+import { Box, Typography, TextField, MenuItem } from "@mui/material";
 import { FieldItem, PaxVersion } from "@/interfaces/editProduct";
 
 interface Props {
@@ -63,14 +63,25 @@ const SystemFields: React.FC<Props> = ({
   };
 
   useEffect(() => {
-    const allValid: boolean = systemFields.every((field) => {
+    const allValidSystemFields = systemFields.every((field) => {
       const error = validateField(field.key!, field.value!);
       return !error;
     });
+
+    const majorError = validateField(
+      "major",
+      paxVersion?.major?.toString() || "",
+    );
+    const minorError = validateField(
+      "minor",
+      paxVersion?.minor?.toString() || "",
+    );
+    const allValid = allValidSystemFields && !majorError && !minorError;
+
     if (onValidityChange) {
       onValidityChange(allValid);
     }
-  }, [systemFields, onValidityChange]);
+  }, [systemFields, paxVersion, onValidityChange]);
 
   return (
     <Box className="system-field-flex">
@@ -88,11 +99,41 @@ const SystemFields: React.FC<Props> = ({
                 color="#334053"
               >
                 {field.label}
+                {mode === "edit" && (
+                  <span style={{ color: "red", marginLeft: 2 }}>*</span>
+                )}
               </Typography>
 
               <Box flexBasis="66.33%">
                 {mode === "view" ? (
                   <Typography fontSize="0.8rem">{field.value}</Typography>
+                ) : field.label === "Process Area" ? (
+                  <TextField
+                    select
+                    fullWidth
+                    size="small"
+                    className="inputCustomStyle"
+                    value={field.value}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      onChange(field.key!, value);
+                      const error = validateField(field.key!, value);
+                      setErrors((prev) => ({ ...prev, [field.key!]: error }));
+                    }}
+                    onBlur={() => {
+                      setTouched((prev) => ({ ...prev, [field.key!]: true }));
+                      const error = validateField(field.key!, field.value!);
+                      setErrors((prev) => ({ ...prev, [field.key!]: error }));
+                    }}
+                    error={isTouched && Boolean(errorMsg)}
+                    helperText={isTouched && errorMsg}
+                  >
+                    {["USP", "DSP", "PREP"].map((option) => (
+                      <MenuItem key={option} value={option}>
+                        {option}
+                      </MenuItem>
+                    ))}
+                  </TextField>
                 ) : (
                   <TextField
                     fullWidth
@@ -122,7 +163,12 @@ const SystemFields: React.FC<Props> = ({
 
       {mode === "view" && paxVersion ? (
         <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
-          <Typography flexBasis="20.33%" fontSize="0.8rem" fontWeight={500}>
+          <Typography
+            flexBasis="20.33%"
+            color="#334053"
+            fontSize="0.8rem"
+            fontWeight={500}
+          >
             PAx Version
           </Typography>
           <Box display="flex" flexBasis="66.33%" flexWrap="wrap">
@@ -149,10 +195,14 @@ const SystemFields: React.FC<Props> = ({
           display="flex"
           justifyContent={"space-between"}
           gap={2}
-          flexWrap="wrap"
           alignItems={"center"}
         >
-          <Typography flexBasis="33.33%" variant="subtitle2" gutterBottom>
+          <Typography
+            flexBasis="33.33%"
+            color="#334053"
+            variant="subtitle2"
+            gutterBottom
+          >
             PAx Version
           </Typography>
           <Box
@@ -168,9 +218,13 @@ const SystemFields: React.FC<Props> = ({
                 display={"flex"}
                 alignItems={"center"}
                 variant="subtitle2"
+                color="#334053"
                 gutterBottom
               >
                 Major
+                {mode === "edit" && (
+                  <span style={{ color: "red", marginLeft: 2 }}>*</span>
+                )}
               </Typography>
               {(() => {
                 const errorMsg = errors["major"] || "";
@@ -206,9 +260,13 @@ const SystemFields: React.FC<Props> = ({
                 display={"flex"}
                 alignItems={"center"}
                 variant="subtitle2"
+                color="#334053"
                 gutterBottom
               >
                 Minor
+                {mode === "edit" && (
+                  <span style={{ color: "red", marginLeft: 2 }}>*</span>
+                )}
               </Typography>
               {(() => {
                 const errorMsg = errors["minor"] || "";
@@ -237,13 +295,6 @@ const SystemFields: React.FC<Props> = ({
                   />
                 );
               })()}
-              {/* <TextField
-                fullWidth
-                size="small"
-                value={paxVersion!.minor}
-                className="inputCustomStyle"
-                onChange={(e) => onPaxChange("minor", e.target.value)}
-              /> */}
             </Box>
           </Box>
         </Box>

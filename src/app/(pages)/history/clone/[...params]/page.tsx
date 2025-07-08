@@ -64,7 +64,8 @@ const HistoryClone = () => {
         const fields = parseOrderHistoryFieldsFromConfig(
           json.dictionary,
           json.optionsMap,
-          json.orderHistory.encodedOrderData.attributes.configurationString,
+          json.orderHistory.encodedOrderData.list[0].attributes
+            .configurationString,
           json.orderHistory.encodedChangedOrderData.mappedSection,
           json.orderHistory.encodedChangedOrderData.unmappedSection,
         );

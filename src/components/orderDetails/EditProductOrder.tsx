@@ -133,11 +133,6 @@ const EditProductOrder: React.FC<Props> = ({
             />
           </>
         )}
-
-        {/* PAX Version Fields */}
-        {/* {mode === "edit" && (
-
-        )} */}
       </Box>
     </Box>
   );
