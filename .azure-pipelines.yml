@@ -35,18 +35,11 @@ jobs:
       - name: imageNameLatest
         value: $(ACR_REGISTRY)/webconfiguratoruat:latest
     steps:
-      - task: AzureCLI@2
-        displayName: Login to ACR (UAT)
-        inputs:
-          azureSubscription: ''  # Leave blank or specify an Azure service connection if required
-          scriptType: 'bash'
-          scriptLocation: 'inlineScript'
-          inlineScript: |
-            az acr login --name $(ACR_REGISTRY) --username $(ACR_USERNAME) --password $(ACR_PASSWORD)
       - task: Docker@2
         displayName: Build & Push to ACR (UAT)
         inputs:
           command: buildAndPush
+          containerRegistry: "Web-Configurator-ACR-Connection-Dev"
           repository: "webconfiguratoruat/webconfiguratoruat"
           dockerfile: "Dockerfile"
           tags: |
