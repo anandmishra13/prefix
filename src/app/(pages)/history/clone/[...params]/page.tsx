@@ -60,12 +60,11 @@ const HistoryClone = () => {
           includeMappingAndDictionary: true,
           includeEncodedData: true,
         };
-        console.log(reqBody);
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
         const response = await fetch(
           `/api/order_histories/clone/get?data=${encodedData}`,
         );
-
+        console.log("response", response);
         if (!response.ok) {
           throw new Error("Failed to fetch product orders");
         }
@@ -119,6 +118,7 @@ const HistoryClone = () => {
   }, [params, router]);
 
   const handleFieldChange = (key: string, newValue: string) => {
+    setIsFormChanged(true);
     setOrderFields((prev) =>
       prev.map((field) =>
         field.key === key ? { ...field, value: newValue } : field,
@@ -153,6 +153,7 @@ const HistoryClone = () => {
 
   const handleSubmit = async () => {
     setLoading(true);
+    setLoadingType("submit");
     const mapped: Record<string, string> = {};
     const unmapped: Record<string, string> = {};
 
@@ -316,7 +317,7 @@ const HistoryClone = () => {
             Cancel
           </Button>
           <Button
-            disabled={!isFormValid || isFormChanged}
+            disabled={!isFormValid && isFormChanged}
             onClick={handleSubmit}
             variant="contained"
             sx={{

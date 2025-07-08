@@ -25,7 +25,6 @@ const SystemFields: React.FC<Props> = ({
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   const validateField = (key: string, value: string): string => {
-    console.log("key", key, value);
     switch (key) {
       case "productNo":
         if (!value.trim()) return "Product No is required";
@@ -64,7 +63,6 @@ const SystemFields: React.FC<Props> = ({
   };
 
   useEffect(() => {
-    console.log("systemFields", systemFields);
     const allValidSystemFields = systemFields.every((field) => {
       const error = validateField(field.key!, field.value!);
       return !error;
