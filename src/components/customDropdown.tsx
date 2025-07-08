@@ -21,6 +21,7 @@ interface Option {
   value: string;
   label: string;
   productTypeCode?: string;
+  subValue?: string;
 }
 
 interface ApiProductType {
@@ -30,9 +31,24 @@ interface ApiProductType {
   productTypeCode?: string;
 }
 
+// interface ApiVersion {
+//   id: string;
+//   versionName: string;
+// }
+
 interface ApiVersion {
   id: string;
   versionName: string;
+  createdAt: string;
+  productTypeDetails: {
+    id: string;
+    name: string;
+    isActive: boolean;
+    productTypeCode: string;
+  };
+  userDetails: {
+    name: string;
+  };
 }
 
 const CustomDropdown: React.FC<
@@ -71,7 +87,9 @@ const CustomDropdown: React.FC<
             // Fetch version data from backend
             const requestBody = {
               filters: {},
-              includeFields: { lookupVersions: ["id", "versionName"] },
+              includeFields: {
+                lookupVersions: ["id", "versionName", "createdAt"],
+              },
               orderBy: "desc",
               pageLimit: 100,
               page: 1,
@@ -82,11 +100,33 @@ const CustomDropdown: React.FC<
             );
             const responseData = await res.json();
             if (!res.ok) throw new Error("Failed to fetch versions");
+            // console.log(responseData, "responseData");
+
             const versions: ApiVersion[] = responseData?.list || [];
-            const apiOptions: Option[] = versions.map((ver) => ({
-              value: ver.id,
-              label: ver.versionName,
-            }));
+
+            const apiOptions: Option[] = versions.map((ver: ApiVersion) => {
+              const versionName = ver.versionName;
+              const productName: string = ver.userDetails?.name;
+              const createdDate = new Date(ver.createdAt).toLocaleDateString(
+                "en-US",
+                {
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit",
+                },
+              );
+
+              return {
+                value: ver.id,
+                label: versionName,
+                subValue: `Created by ${productName} updated on ${createdDate}`,
+              };
+            });
+
+            // const apiOptions: Option[] = versions.map((ver) => ({
+            //   value: ver.id,
+            //   label: ver.versionName,
+            // }));
             setOptions(apiOptions);
             if (apiOptions.length > 0) {
               setValue(apiOptions[0].value);
@@ -162,6 +202,10 @@ const CustomDropdown: React.FC<
         value={value}
         onChange={handleChange}
         disabled={disabled}
+        renderValue={(selected) => {
+          const selectedOption = options.find((opt) => opt.value === selected);
+          return selectedOption?.label || "";
+        }}
         input={
           <OutlinedInput
             notched={false}
@@ -189,24 +233,32 @@ const CustomDropdown: React.FC<
         MenuProps={{
           PaperProps: {
             className: "custom-select-menu",
-            style: { minWidth: width, maxWidth: 400 },
+            style: { minWidth: fetchVersions ? 250 : width, maxWidth: 400 },
           },
         }}
       >
-        {options.map(({ value, label }) => (
+        {options.map(({ value, label, subValue }) => (
           <MenuItem
             key={value}
             value={value}
             style={{
-              maxWidth: 380,
+              maxWidth: 350,
               overflow: "visible",
               whiteSpace: "normal",
               textOverflow: "initial",
               wordBreak: "break-word",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
             }}
             title={label}
           >
-            {label}
+            <span style={{ fontWeight: 600 }}>{label}</span>
+            {fetchVersions && subValue && (
+              <span style={{ fontSize: "12px", color: "#6B7280" }}>
+                {subValue}
+              </span>
+            )}
           </MenuItem>
         ))}
       </Select>

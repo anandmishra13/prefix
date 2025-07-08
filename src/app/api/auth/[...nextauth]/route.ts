@@ -24,20 +24,22 @@ export const authOptions: NextAuthOptions = {
   session: {
     strategy: "jwt",
   },
-  // callbacks: {
-  //   async jwt({ token, account, profile }) {
-  //     // On initial sign in, grab roles from the ID token `profile`
-  //     if (account && profile && Array.isArray((profile as any).roles)) {
-  //       token.roles = (profile as any).roles
-  //     }
-  //     return token
-  //   },
-  //   async session({ session, token }) {
-  //     // Expose them in `session.user.roles`
-  //     session.user.roles = token.roles as string[] || []
-  //     return session
-  //   },
-  // }
+  callbacks: {
+    async jwt({ token, account, profile }) {
+      if (
+        account &&
+        profile &&
+        Array.isArray((profile as { roles?: string[] }).roles)
+      ) {
+        token.roles = (profile as { roles?: string[] }).roles;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      session.user.roles = (token.roles as string[]) || [];
+      return session;
+    },
+  },
 };
 
 const handler = NextAuth(authOptions);

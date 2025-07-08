@@ -32,7 +32,9 @@ export default function HistoryTable({ search }: HistoryTableProps) {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const { productTypeCode } = useAppSelector((state) => state.productType);
+  const { productTypeCode, productTypeId } = useAppSelector(
+    (state) => state.productType,
+  );
   const searchQuery = useSelector(selectSearchQuery);
   const dispatch = useDispatch();
   const router = useRouter();
@@ -64,7 +66,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           pageLimit: 15,
           page: pageToFetch,
           filters: {
-            productTypeCode: productTypeCode,
+            productTypeId: productTypeId,
             ...(searchQuery ? { globalSearch: searchQuery } : {}),
           },
         };
@@ -91,12 +93,13 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           lastSubmitted:
             formatDateTimeMMDDYYYY(item?.createdAt as string) || "--",
         }));
+
         if (reset) {
           setData(transformedData);
         } else {
           setData((prev) => [...prev, ...transformedData]);
         }
-        setHasMore(transformedData.length > 0);
+        setHasMore(json.totalCount === transformedData.length);
       } catch {
         setHasMore(false);
       } finally {

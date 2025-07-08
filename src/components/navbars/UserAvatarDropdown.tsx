@@ -18,7 +18,7 @@ const getInitials = (name: string) => {
     .map((n) => n[0])
     .join("")
     .toUpperCase()
-    .slice(0, 1);
+    .slice(0, 2);
 };
 
 const getRandomColor = () => {
@@ -88,17 +88,19 @@ const UserAvatarDropdown = ({ onLogout }: { onLogout: () => void }) => {
           ) : (
             <Avatar
               sx={{
+                bgcolor: bgColor,
                 width: 30,
                 height: 30,
-                fontSize: 12,
-                bgcolor: bgColor,
+                fontSize: "12px !important",
               }}
             >
               {initials}
             </Avatar>
           )
         }
-        endIcon={<KeyboardArrowDown sx={{ fontSize: 20 }} />}
+        endIcon={
+          <KeyboardArrowDown sx={{ fontSize: 20, marginLeft: "-12px" }} />
+        }
         sx={{
           textTransform: "none",
           padding: "4px 8px",

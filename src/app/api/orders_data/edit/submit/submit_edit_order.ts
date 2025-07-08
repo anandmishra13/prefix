@@ -20,6 +20,8 @@ import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
 import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
+import { incrementNumericString } from "@/utils/api/increment_numric_string";
+import { submitToPipeline } from "@/utils/api/submit_to_azure_pipeline";
 
 interface ListLookupVersionsResponse {
   list: Array<{
@@ -48,6 +50,7 @@ interface ListOrdersDataResponse {
   [key: string]: unknown;
 }
 //todo: check individual functions functionality on different scenarios
+//todo: optimize
 export const ExecuteSubmitEditOrder = async (
   req: SubmitEditOrderRequest,
   session: SessionSchemaDetails,
@@ -230,19 +233,6 @@ export function haveSameKeys<
   return keys1.every((key) => keys2.includes(key));
 }
 
-const incrementNumericString = (input: string): string => {
-  if (!/^\d+$/.test(input)) {
-    throw new CustomAPIError({
-      clientMessage: "Something went wrong!",
-      innerError: `Invalid submission version input: ${input}`,
-      statusCode: 500,
-    });
-  }
-
-  const next = parseInt(input, 10) + 1;
-  return String(next).padStart(input.length, "0");
-};
-
 const decodeOrderData = async (
   productTypeId: string,
   changedOrderData: SubmitEditOrderRequest["changedOrderData"],
@@ -375,8 +365,4 @@ const createOrderHistory = async ({
     });
 
   return orderHistoryId;
-};
-
-const submitToPipeline = async () => {
-  return ["dummy", "dummy url"];
 };
