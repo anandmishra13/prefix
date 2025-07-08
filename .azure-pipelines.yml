@@ -1,15 +1,7 @@
-parameters:
-  - name: environment
-    type: string
-    default: dev
-    values:
-      - dev
-      - uat
-
 trigger:
   branches:
     include:
-      - test
+      - dev
       - uat
 
 pool:
@@ -17,7 +9,7 @@ pool:
 
 stages:
   - stage: DeployDev
-    condition: eq('${{ parameters.environment }}', 'dev')
+    condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'dev'))
     variables:
       - group: web-configurator-dev-vg
       - name: imageName
@@ -26,8 +18,6 @@ stages:
         value: $(ACR_REGISTRY)/webconfiguratordev:latest
       - name: repository
         value: webconfiguratordev/webconfiguratordev
-      - name: registryConnection
-        value: Web-Configurator-ACR-Connection-Dev
     jobs:
       - job: BuildAndPush
         steps:
@@ -43,7 +33,7 @@ stages:
                 latest
 
   - stage: DeployUAT
-    condition: eq('${{ parameters.environment }}', 'uat')
+    condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'uat'))
     variables:
       - group: web-configurator-uat-vg
       - name: imageName
@@ -52,8 +42,6 @@ stages:
         value: $(ACR_REGISTRY)/webconfiguratoruat:latest
       - name: repository
         value: webconfiguratoruat/webconfiguratoruat
-      - name: registryConnection
-        value: Web-Configurator-ACR-Connection-UAT
     jobs:
       - job: BuildAndPush
         steps:
