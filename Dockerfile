@@ -37,4 +37,4 @@ ENV NODE_ENV=production
 
 # Start SSHD then launch Next.js
 CMD service ssh start \
- && npm run migrate:push && npm run start
+ && npm run start
