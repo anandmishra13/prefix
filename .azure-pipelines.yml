@@ -39,7 +39,6 @@ jobs:
         displayName: Build & Push to ACR (UAT)
         inputs:
           command: buildAndPush
-          containerRegistry: "Web-Configurator-ACR-Connection-UAT"
           repository: "webconfiguratoruat/webconfiguratoruat"
           dockerfile: "Dockerfile"
           tags: |
