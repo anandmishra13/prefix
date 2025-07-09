@@ -23,7 +23,7 @@ export function formatDateTimeMMDDYYYY(dateString: string): string {
   hours = hours % 12;
   hours = hours ? hours : 12; // the hour '0' should be '12'
 
-  return `${mm}/${dd}/${yyyy}, ${hours}:${minutes}${ampm}`;
+  return `${mm}/${dd}/${yyyy} ${hours}:${minutes} ${ampm}`;
 }
 
 export function capitalizeFirstLetter(str: string) {

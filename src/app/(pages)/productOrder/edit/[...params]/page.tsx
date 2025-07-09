@@ -149,6 +149,9 @@ const EditProductOrderPage = () => {
     setShowSnackbar(true);
     setMessage("Successfully submitted");
     setSnackbarType("success");
+    setTimeout(() => {
+      router.push("/history");
+    }, 2000);
   };
 
   const handleError = (error: unknown) => {
@@ -224,13 +227,6 @@ const EditProductOrderPage = () => {
     setOpen(false);
     router.push("/productOrder");
   };
-
-  // const onValidityChange = (status: boolean) => {
-  //   if(paxVersion.major && paxVersion.minor !== '') {
-  //     setIsFormValid(status);
-  //     console.log('status', status, paxVersion.major)
-  //   }
-  // }
 
   if (loading && loadingType === "fetch") return <SpinnerLoader open={true} />;
 

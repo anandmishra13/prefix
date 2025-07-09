@@ -82,8 +82,6 @@ const HistoryClone = () => {
         const fields = parseOrderHistoryFieldsFromConfig(
           json.dictionary,
           json.optionsMap,
-          json.orderHistory.encodedOrderData.list[0].attributes
-            .configurationString,
           json.orderHistory.encodedChangedOrderData.mappedSection,
           json.orderHistory.encodedChangedOrderData.unmappedSection,
         );
@@ -141,6 +139,9 @@ const HistoryClone = () => {
     setShowSnackbar(true);
     setMessage("Successfully submitted");
     setSnackbarType("success");
+    setTimeout(() => {
+      router.push("/history");
+    }, 2000);
   };
 
   const handleError = (error: unknown) => {
