@@ -113,7 +113,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 120,
               }}
             >
-              {co.type}
+              {co.id}
             </TableCell>
             <TableCell
               sx={{
@@ -125,7 +125,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 180,
               }}
             >
-              {co.id}
+              {co.description}
             </TableCell>
             <TableCell
               sx={{
@@ -137,7 +137,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 220,
               }}
             >
-              {co.description}
+              {co.parent}
             </TableCell>
             <TableCell
               sx={{
@@ -149,7 +149,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 180,
               }}
             >
-              {co.parent}
+              {co.comment}
             </TableCell>
             <TableCell
               sx={{

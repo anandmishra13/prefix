@@ -54,6 +54,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
         identifier: item.identifier || "--",
         description: item.description ?? "--",
         parent: item.parent ?? "--",
+        comment: item.comment ?? "--",
         changedField: item.changedField ?? "--",
         oldValue: item.oldValue ?? "--",
         newValue: item.newValue ?? "--",
@@ -160,9 +161,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
           backdrop: { sx: { backgroundColor: "#D9D9D96B" } },
           paper: {
             sx: {
-              minWidth: 600,
-              maxWidth: "80vw",
-              width: "fit-content",
+              width: step === "upload" ? 600 : 900,
               borderRadius: 3,
             },
           },

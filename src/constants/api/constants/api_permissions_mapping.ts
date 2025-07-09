@@ -16,7 +16,13 @@ export const PERMISSION_MAPPING = {
   "/api/lookup_versions/list": [
     { moduleName: MODULE.LOOKUP_VERSIONS, action: ACTION.READ },
   ],
+  "/api/migrations/run": [],
   "/api/order_histories/clone/get": [
+    { moduleName: MODULE.ORDER_HISTORIES, action: ACTION.READ },
+    { moduleName: MODULE.ORDER_HISTORIES, action: ACTION.INSERT },
+  ],
+  "/api/order_histories/clone/submit": [
+    { moduleName: MODULE.ORDERS_DATA, action: ACTION.READ },
     { moduleName: MODULE.ORDER_HISTORIES, action: ACTION.READ },
     { moduleName: MODULE.ORDER_HISTORIES, action: ACTION.INSERT },
   ],
