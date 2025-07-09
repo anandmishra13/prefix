@@ -146,7 +146,6 @@ export default function HistoryTable({ search }: HistoryTableProps) {
 
   const handleEdit = useCallback(
     (row: HistoryData, type: string) => {
-      console.log("row", row, type);
       if (type === "view") {
         router.push(`/history/view/${row.id}`);
       } else {

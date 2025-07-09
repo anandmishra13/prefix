@@ -9,15 +9,19 @@ export type FieldItem = {
   options?: Option[];
   editable?: boolean;
   disabled?: boolean;
+  source?: "mapped" | "unmapped";
+  placeholder?: string;
 };
 
 export interface Props {
   mode: string;
   orderFields: FieldItem[];
   systemFields: FieldItem[];
-  paxVersion: PaxVersion;
+  paxVersion?: PaxVersion;
   onChange: (key: string, value: string) => void;
   onPaxChange: (key: "major" | "minor", value: string) => void;
+  onValidityChange?: (isValid: boolean) => void;
+  handleOrderFieldChange: (key: string, value: string) => void;
 }
 
 export interface PaxVersion {
@@ -30,6 +34,7 @@ export interface ProductDetailData {
   orderId: string;
   version: number;
   cfcoVersion: string;
-  finalizedAt: string;
+  finalizedAt?: string;
   submissionHistory: string;
+  submittedAt?: string;
 }
