@@ -28,6 +28,7 @@ interface ListLookupEntriesResponse {
     }>;
     identifier: string;
     description: string;
+    comment: string;
     [key: string]: unknown;
   }>;
   [key: string]: unknown;
@@ -120,6 +121,7 @@ const getGeneratedDiff = (
         type: n.Type,
         identifier: n.Identifier,
         description: n.Description,
+        comment: n.Comment,
         parent: n.Parent,
       });
     } else {
@@ -130,6 +132,7 @@ const getGeneratedDiff = (
           type: n.Type,
           identifier: n.Identifier,
           description: n.Description,
+          comment: n.Comment,
           parent: n.Parent,
           changedField: "type",
           oldValue: c.Type,
@@ -142,6 +145,7 @@ const getGeneratedDiff = (
           identifier: n.Identifier,
           description: n.Description,
           parent: n.Parent,
+          comment: n.Comment,
           changedField: "description",
           oldValue: c.Description,
           newValue: n.Description,
@@ -153,6 +157,7 @@ const getGeneratedDiff = (
           identifier: n.Identifier,
           description: n.Description,
           parent: n.Parent,
+          comment: n.Comment,
           changedField: "parent",
           oldValue: c.Parent,
           newValue: n.Parent,
@@ -163,6 +168,7 @@ const getGeneratedDiff = (
           type: n.Type,
           identifier: n.Identifier,
           description: n.Description,
+          comment: n.Comment,
           parent: n.Parent,
         });
       }
@@ -193,6 +199,7 @@ const flattenData = (currCfcos: ListLookupEntriesResponse["list"]) => {
       Identifier: group.identifier,
       Description: group.description,
       Parent: LOOKUP_ENTRY_TYPES.CF,
+      Comment: group.comment || "",
     });
 
     for (const co of group.availableIdentifiers || []) {
@@ -201,6 +208,7 @@ const flattenData = (currCfcos: ListLookupEntriesResponse["list"]) => {
         Identifier: co.identifier,
         Description: co.description,
         Parent: group.identifier,
+        Comment: "",
       });
     }
   }
