@@ -161,9 +161,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
           backdrop: { sx: { backgroundColor: "#D9D9D96B" } },
           paper: {
             sx: {
-              minWidth: 600,
-              maxWidth: "80vw",
-              width: "fit-content",
+              width: step === "upload" ? 600 : 900,
               borderRadius: 3,
             },
           },

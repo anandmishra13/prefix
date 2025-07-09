@@ -93,12 +93,13 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           lastSubmitted:
             formatDateTimeMMDDYYYY(item?.createdAt as string) || "--",
         }));
+
         if (reset) {
           setData(transformedData);
         } else {
           setData((prev) => [...prev, ...transformedData]);
         }
-        setHasMore(transformedData.length > 0);
+        setHasMore(json.totalCount === transformedData.length);
       } catch {
         setHasMore(false);
       } finally {
@@ -145,7 +146,6 @@ export default function HistoryTable({ search }: HistoryTableProps) {
 
   const handleEdit = useCallback(
     (row: HistoryData, type: string) => {
-      console.log("row", row, type);
       if (type === "view") {
         router.push(`/history/view/${row.id}`);
       } else {

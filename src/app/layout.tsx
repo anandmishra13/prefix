@@ -10,6 +10,7 @@ import Providers from "./providers";
 import AzureAuthGuard from "./AzureAuthGuard";
 import { GlobalLoaderProvider } from "./context/GlobalLoaderContext";
 import GlobalLoader from "@/components/GlobalLoader";
+import ProductTypeProvider from "@/components/ProductTypeProvider";
 
 const drawerWidth = 250;
 
@@ -27,63 +28,65 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SessionProvider>
           <AzureAuthGuard>
             <GlobalLoaderProvider>
-              <Providers>
-                {/* Top Navbar */}
-                <Box
-                  component="header"
-                  sx={{
-                    flexShrink: 0,
-                    backgroundColor: "#FFFFFF",
-                  }}
-                >
-                  <TopNavbar />
-                </Box>
-
-                {/* Main Layout */}
-                <Box
-                  sx={{
-                    display: "flex",
-                    height: "100vh", // Adjust based on TopNavbar height
-                    overflow: "hidden",
-                  }}
-                >
-                  {/* Sidebar */}
+              <ProductTypeProvider>
+                <Providers>
+                  {/* Top Navbar */}
                   <Box
+                    component="header"
                     sx={{
-                      width: drawerWidth,
                       flexShrink: 0,
-                      borderRight: "1px solid #ddd",
-                      overflowY: "auto",
+                      backgroundColor: "#FFFFFF",
                     }}
                   >
-                    <SideNavbar />
+                    <TopNavbar />
                   </Box>
 
-                  {/* Page Content */}
+                  {/* Main Layout */}
                   <Box
                     sx={{
-                      flexGrow: 1,
                       display: "flex",
-                      flexDirection: "column",
-                      backgroundColor: "#F2F4F8",
+                      height: "100vh", // Adjust based on TopNavbar height
+                      overflow: "hidden",
                     }}
                   >
-                    {/* Top spacer for nav height */}
-                    <Toolbar variant="dense" />
+                    {/* Sidebar */}
+                    <Box
+                      sx={{
+                        width: drawerWidth,
+                        flexShrink: 0,
+                        borderRight: "1px solid #ddd",
+                        overflowY: "auto",
+                      }}
+                    >
+                      <SideNavbar />
+                    </Box>
 
-                    {/* Scrollable content */}
+                    {/* Page Content */}
                     <Box
                       sx={{
                         flexGrow: 1,
-                        padding: "1rem",
+                        display: "flex",
+                        flexDirection: "column",
+                        backgroundColor: "#F2F4F8",
                       }}
                     >
-                      <GlobalLoader />
-                      {children}
+                      {/* Top spacer for nav height */}
+                      <Toolbar variant="dense" />
+
+                      {/* Scrollable content */}
+                      <Box
+                        sx={{
+                          flexGrow: 1,
+                          padding: "1rem",
+                        }}
+                      >
+                        <GlobalLoader />
+                        {children}
+                      </Box>
                     </Box>
                   </Box>
-                </Box>
-              </Providers>
+                </Providers>
+              </ProductTypeProvider>
             </GlobalLoaderProvider>
           </AzureAuthGuard>
         </SessionProvider>

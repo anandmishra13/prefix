@@ -77,18 +77,30 @@ const UserAvatarDropdown = ({ onLogout }: { onLogout: () => void }) => {
         onClick={handleOpen}
         startIcon={
           session?.user.image ? (
-            <Avatar alt={userName} src={session.user.image} />
+            <Avatar
+              sx={{
+                width: 30,
+                height: 30,
+              }}
+              alt={userName}
+              src={session.user.image}
+            />
           ) : (
             <Avatar
               sx={{
                 bgcolor: bgColor,
+                width: 30,
+                height: 30,
+                fontSize: "12px !important",
               }}
             >
               {initials}
             </Avatar>
           )
         }
-        endIcon={<KeyboardArrowDown sx={{ fontSize: 20 }} />}
+        endIcon={
+          <KeyboardArrowDown sx={{ fontSize: 20, marginLeft: "-12px" }} />
+        }
         sx={{
           textTransform: "none",
           padding: "4px 8px",

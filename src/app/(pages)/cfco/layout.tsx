@@ -65,7 +65,7 @@ export default function CfcoLayout({
             />
 
             <CustomDropdown width={100} onChange={setProductTypeId} />
-            <CustomDropdown width={240} fetchVersions={true} />
+            <CustomDropdown width={150} fetchVersions={true} />
           </Box>
         }
       />
