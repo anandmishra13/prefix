@@ -3,19 +3,9 @@ import { HistoryOrderField } from "@/interfaces/submissionhistory";
 export function parseOrderHistoryFieldsFromConfig(
   dictionary: Record<string, string>,
   optionsMap: Record<string, string[]>,
-  originalConfigurationString: string,
   changedMappedSection: Record<string, string>,
   changedUnmappedSection: Record<string, string>,
 ): HistoryOrderField[] {
-  let originalConfig: Record<string, string> = {};
-
-  try {
-    originalConfig = JSON.parse(originalConfigurationString);
-  } catch (e) {
-    console.error("Invalid configuration string", e);
-    return [];
-  }
-
   const combinedChanges: {
     key: string;
     value: string;
@@ -35,9 +25,7 @@ export function parseOrderHistoryFieldsFromConfig(
 
   return combinedChanges.map(({ key: cfKey, value: coCode, source }) => {
     const label = dictionary[cfKey] || cfKey;
-
-    const originalCO = originalConfig[cfKey];
-    const original = dictionary[originalCO] || originalCO || "--";
+    const original = dictionary[coCode] || coCode || "--";
 
     const rawOptions = optionsMap[cfKey] || [];
 
