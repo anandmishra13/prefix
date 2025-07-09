@@ -82,7 +82,7 @@ const CustomDropdown: React.FC<
           options = versions.map((ver) => ({
             value: ver.id,
             label: ver.versionName,
-            subValue: `Created by ${ver.userDetails?.name || "N/A"} on ${new Date(
+            subValue: `Created by ${ver.userDetails?.name || "N/A"} <br/> Updated on ${new Date(
               ver.createdAt,
             ).toLocaleDateString("en-US", {
               year: "numeric",
@@ -201,11 +201,14 @@ const CustomDropdown: React.FC<
             }}
             title={label}
           >
-            <span style={{ fontWeight: 600 }}>{label}</span>
+            <span style={{ fontWeight: fetchVersions ? 500 : 600 }}>
+              {label}
+            </span>
             {fetchVersions && subValue && (
-              <span style={{ fontSize: "12px", color: "#6B7280" }}>
-                {subValue}
-              </span>
+              <span
+                style={{ fontSize: "12px", color: "#6B7280" }}
+                dangerouslySetInnerHTML={{ __html: subValue }}
+              />
             )}
           </MenuItem>
         ))}
