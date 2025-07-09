@@ -16,6 +16,10 @@ import {
   setProductTypeId,
 } from "@/features/productType/productTypeSlice";
 import { CustomDropdownIcon } from "./customDropdownIcon";
+import { fetchLookupVersions, fetchProductTypes } from "@/services/common";
+import Cookies from "js-cookie";
+// import { useProductTypes } from "@/services/productTypes/useProductTypes";
+// import { ApiVersion } from "@/interfaces";
 
 interface Option {
   value: string;
@@ -24,32 +28,17 @@ interface Option {
   subValue?: string;
 }
 
-interface ApiProductType {
-  id: string;
-  name: string;
-  isActive?: boolean;
-  productTypeCode?: string;
-}
+// interface ApiProductType {
+//   id: string;
+//   name: string;S
+//   isActive?: boolean;
+//   productTypeCode?: string;
+// }
 
 // interface ApiVersion {
 //   id: string;
 //   versionName: string;
 // }
-
-interface ApiVersion {
-  id: string;
-  versionName: string;
-  createdAt: string;
-  productTypeDetails: {
-    id: string;
-    name: string;
-    isActive: boolean;
-    productTypeCode: string;
-  };
-  userDetails: {
-    name: string;
-  };
-}
 
 const CustomDropdown: React.FC<
   CustomDropdownProps & {
@@ -80,106 +69,63 @@ const CustomDropdown: React.FC<
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    if (safeAllOptions.length === 0) {
-      const fetchOptions = async () => {
-        try {
-          if (fetchVersions) {
-            // Fetch version data from backend
-            const requestBody = {
-              filters: {},
-              includeFields: {
-                lookupVersions: ["id", "versionName", "createdAt"],
-              },
-              orderBy: "desc",
-              pageLimit: 100,
-              page: 1,
-            };
-            const encodedData = encodeURIComponent(JSON.stringify(requestBody));
-            const res = await fetch(
-              `/api/lookup_versions/list?data=${encodedData}`,
-            );
-            const responseData = await res.json();
-            if (!res.ok) throw new Error("Failed to fetch versions");
-            // console.log(responseData, "responseData");
+    const cookie: string = Cookies.get("productType") as string;
+    const storedProductType = JSON.parse(cookie);
 
-            const versions: ApiVersion[] = responseData?.list || [];
+    const loadOptions = async () => {
+      try {
+        let options: Option[] = [];
 
-            const apiOptions: Option[] = versions.map((ver: ApiVersion) => {
-              const versionName = ver.versionName;
-              const productName: string = ver.userDetails?.name;
-              const createdDate = new Date(ver.createdAt).toLocaleDateString(
-                "en-US",
-                {
-                  year: "numeric",
-                  month: "2-digit",
-                  day: "2-digit",
-                },
-              );
+        if (fetchVersions) {
+          const versions = await fetchLookupVersions();
 
-              return {
-                value: ver.id,
-                label: versionName,
-                subValue: `Created by ${productName} updated on ${createdDate}`,
-              };
-            });
-
-            // const apiOptions: Option[] = versions.map((ver) => ({
-            //   value: ver.id,
-            //   label: ver.versionName,
-            // }));
-            setOptions(apiOptions);
-            if (apiOptions.length > 0) {
-              setValue(apiOptions[0].value);
-              if (onChange) onChange(apiOptions[0].value);
-            }
-            return;
-          }
-          // Default: fetch product types
-          const requestBody = {
-            filters: { productTypeCode: originProduct },
-            includeFields: {
-              productTypes: ["id", "name", "isActive", "productTypeCode"],
-              users: ["name", "azureUserId"],
-            },
-            sortBy: "updatedAt",
-            orderBy: "desc",
-            includeUserDetails: true,
-            maxPageLimit: true,
-            pageLimit: 1,
-            page: 1,
-          };
-          const encodedData = encodeURIComponent(JSON.stringify(requestBody));
-
-          const res = await fetch(
-            `/api/product_types/list?data=${encodedData}`,
-          );
-
-          const responseData = await res.json();
-
-          if (!res.ok) throw new Error("Failed to fetch product types");
-          const productTypes: ApiProductType[] = responseData?.list || [];
-          const apiOptions: Option[] = productTypes.map((type) => ({
-            value: type.id,
-            label: type.name,
-            productTypeCode: type.productTypeCode,
+          options = versions.map((ver) => ({
+            value: ver.id,
+            label: ver.versionName,
+            subValue: `Created by ${ver.userDetails?.name || "N/A"} <br/> Updated on ${new Date(
+              ver.createdAt,
+            ).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+            })}`,
           }));
-
-          setOptions(apiOptions);
-
-          if (apiOptions.length > 0) {
-            setValue(apiOptions[0].value);
-            dispatch(setProductTypeCode(apiOptions[0].productTypeCode || ""));
-            dispatch(setProductTypeName(apiOptions[0].label || ""));
-            dispatch(setProductTypeId(apiOptions[0].value));
-            if (onChange) onChange(apiOptions[0].value);
-          }
-        } catch (error) {
-          console.error("Error fetching product types or versions:", error);
+        } else {
+          options = await fetchProductTypes(originProduct);
         }
-      };
-      fetchOptions();
+
+        setOptions(options);
+
+        if (options.length > 0) {
+          const first = options[0];
+          setValue(
+            !fetchVersions && storedProductType
+              ? storedProductType.value
+              : first.value,
+          );
+          onChange?.(first.value);
+
+          if (!fetchVersions) {
+            dispatch(setProductTypeCode(first.productTypeCode || ""));
+            dispatch(setProductTypeName(first.label));
+            dispatch(setProductTypeId(first.value));
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load dropdown options:", err);
+      }
+    };
+
+    if (!safeAllOptions?.length) {
+      loadOptions();
     }
-  }, [originProduct, dispatch, safeAllOptions.length, fetchVersions, onChange]);
+  }, [
+    originProduct,
+    dispatch,
+    fetchVersions,
+    onChange,
+    safeAllOptions?.length, // ✅ Remove unnecessary dependency `productTypeOptions`
+  ]);
 
   const handleChange = (event: SelectChangeEvent<string>) => {
     const selected = options.find((opt) => opt.value === event.target.value);
@@ -190,6 +136,8 @@ const CustomDropdown: React.FC<
       dispatch(setProductTypeId(selected.value));
       if (onChange) onChange(selected.value);
     }
+    if (!fetchVersions && selected)
+      Cookies.set("productType", JSON.stringify(selected), { expires: 365 });
   };
 
   return (
@@ -253,11 +201,14 @@ const CustomDropdown: React.FC<
             }}
             title={label}
           >
-            <span style={{ fontWeight: 600 }}>{label}</span>
+            <span style={{ fontWeight: fetchVersions ? 500 : 600 }}>
+              {label}
+            </span>
             {fetchVersions && subValue && (
-              <span style={{ fontSize: "12px", color: "#6B7280" }}>
-                {subValue}
-              </span>
+              <span
+                style={{ fontSize: "12px", color: "#6B7280" }}
+                dangerouslySetInnerHTML={{ __html: subValue }}
+              />
             )}
           </MenuItem>
         ))}
