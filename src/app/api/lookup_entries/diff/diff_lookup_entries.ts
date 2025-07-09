@@ -162,6 +162,18 @@ const getGeneratedDiff = (
           oldValue: c.Parent,
           newValue: n.Parent,
         });
+      } else if (c.Comment !== n.Comment) {
+        diffs.push({
+          changeType: ChangeTypes.MODIFIED,
+          type: n.Type,
+          identifier: n.Identifier,
+          description: n.Description,
+          parent: n.Parent,
+          comment: n.Comment,
+          changedField: "comment",
+          oldValue: c.Comment,
+          newValue: n.Comment,
+        });
       } else {
         diffs.push({
           changeType: ChangeTypes.UNCHANGED,
