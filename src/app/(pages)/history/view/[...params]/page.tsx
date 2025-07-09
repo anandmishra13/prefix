@@ -15,7 +15,7 @@ import {
   capitalizeFirstLetter,
   formatDateTimeMMDDYYYY,
 } from "@/utils/formatters";
-import { FieldItem, PaxVersion } from "@/interfaces/editProduct";
+import { FieldItem } from "@/interfaces/editProduct";
 
 const HistoryDetailsPage = () => {
   const params = useParams();
@@ -25,7 +25,7 @@ const HistoryDetailsPage = () => {
   const hasFetched = useRef(false);
   const [orderFields, setOrderFields] = useState<FieldItem[]>();
   const [systemField, setSystemField] = useState<FieldItem[]>();
-  const [paxVersion, setpaxVersion] = useState<PaxVersion>();
+  const [paxVersion, setPaxVersion] = useState({ major: "", minor: "" });
 
   useEffect(() => {
     const paramsData = params?.params || [];
@@ -78,7 +78,7 @@ const HistoryDetailsPage = () => {
 
         setOrderFields(orderFields);
         setSystemField(systemFieldArray);
-        setpaxVersion({
+        setPaxVersion({
           major: orderHistory.paxMajor,
           minor: orderHistory.paxMinor,
         });
@@ -93,61 +93,24 @@ const HistoryDetailsPage = () => {
     fetchData();
   }, [productTypeCode, params]);
 
+  const handlePaxChange = (key: "major" | "minor", value: string) => {
+    setPaxVersion((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleOrderFieldChange = (cfKey: string, newValue: string) => {
+    setOrderFields((prev) => {
+      if (prev) {
+        return prev.map((field) =>
+          field.key === cfKey ? { ...field, value: newValue } : field,
+        );
+      }
+    });
+  };
+
   if (loading) return <SpinnerLoader open={true} />;
 
   return (
     <Box className={styles.historyDetailsContainer}>
-      {/* <ProductDetails
-        mode="view"
-        productDetails={[
-          {
-            key: "productType",
-            label: "Product Type",
-            submitted: data?.metadata.productTypeDetails.name,
-            visibleIn: "both",
-          },
-          {
-            key: "orderId",
-            label: "Order ID (Version)",
-            submitted: `${data?.metadata.orderDetails.itemNumber} (${data?.metadata.orderDetails.version})`,
-            visibleIn: "both",
-          },
-          {
-            key: "cfcoVersion",
-            label: "CF-CO Version",
-            submitted: data?.metadata.lookupVersionDetails.versionName,
-            visibleIn: "both",
-          },
-          // {
-          //   key: "finalizedAt",
-          //   label: "Finalized At",
-          //   submitted: formatDateTimeMMDDYYYY(
-          //     data?.metadata.orderDetails.finalizedDate as string,
-          //   ),
-          //   visibleIn: "both",
-          // },
-          {
-            key: "submittedAt",
-            label: "Submitted At",
-            submitted: formatDateTimeMMDDYYYY(
-              data?.metadata.orderDetails.submittedAt as string,
-            ),
-            visibleIn: "view",
-          },
-          {
-            key: "submissionVersion",
-            label: "Submission Version",
-            submitted: data?.metadata.orderDetails.submissionVersion,
-            visibleIn: "both",
-          },
-          // {
-          //   key: "history",
-          //   label: "Submission History",
-          //   submitted: `${data?.metadata.orderDetails.version} Times Submitted`,
-          //   visibleIn: "edit",
-          // },
-        ]}
-      /> */}
       <ProductDetails
         mode="edit"
         productDetails={[
@@ -202,6 +165,7 @@ const HistoryDetailsPage = () => {
         paxVersion={paxVersion ? paxVersion : { major: "", minor: "" }}
         onChange={() => {}}
         onPaxChange={() => {}}
+        handleOrderFieldChange={handleOrderFieldChange}
         mode="view"
       />
 
@@ -217,6 +181,7 @@ const HistoryDetailsPage = () => {
 
         <SystemFields
           paxVersion={paxVersion}
+          onPaxChange={handlePaxChange}
           systemFields={
             systemField
               ? systemField.map(({ key, label, value }) => ({

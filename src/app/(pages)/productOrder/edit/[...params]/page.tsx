@@ -11,17 +11,36 @@ import SpinnerLoader from "@/components/SpinnerLoader";
 import { formatDateTimeMMDDYYYY } from "@/utils/formatters";
 import { parseOrderFieldsFromConfig } from "@/utils/common/parseOrderFields";
 import { ProductDetail, systemField } from "../../constants/systemFields";
+import { AlertType, ItemData } from "../../interface";
+import CustomSnackbar from "@/components/CustomSnackbar";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const EditProductOrderPage = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
   const [paxVersion, setPaxVersion] = useState({ major: "", minor: "" });
   const [loading, setLoading] = useState(true);
-  const params = useParams();
-  const router = useRouter();
-  const hasFetched = useRef(false);
+  const [itemData, setItemData] = useState<ItemData>();
+  const [open, setOpen] = useState(false);
+  const [isFormChanged, setIsFormChanged] = useState<boolean>(false);
+  const [loadingType, setLoadingType] = useState<string>("");
   const [productDetails, setProductDetails] =
     useState<ProductDetailData>(ProductDetail);
   const [systemFields, setSystemFields] = useState<FieldItem[]>(systemField);
+  const [isFormValid, setIsFormValid] = useState<boolean>(false);
+  const [showSnackbar, setShowSnackbar] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const params = useParams();
+  const router = useRouter();
+  const hasFetched = useRef(false);
+
+  const [snackbarType, setSnackbarType] = useState<AlertType>("success");
+
+  const showNotification = (type: AlertType, msg: string) => {
+    setSnackbarType(type);
+    setMessage(msg);
+    setShowSnackbar(true);
+  };
 
   useEffect(() => {
     const paramsData = params?.params || [];
@@ -35,6 +54,7 @@ const EditProductOrderPage = () => {
 
     const fetchOrderData = async () => {
       setLoading(true);
+      setLoadingType("fetch");
       try {
         const reqBody = {
           productTypeId: paramsData[0],
@@ -72,8 +92,19 @@ const EditProductOrderPage = () => {
           major: "",
           minor: "",
         });
+        const metaData = json.metadata;
+        setItemData({
+          itemNumber: metaData.orderDetails.itemNumber,
+          itemNumberVersion: metaData.orderDetails.version,
+          lookupVersionId: metaData.lookupVersionDetails.id,
+          productTypeId: metaData.productTypeDetails.id,
+        });
       } catch (error) {
         console.error(error);
+        showNotification("error", "Failed to fetch the data");
+        setTimeout(() => {
+          router.push("/productOrder");
+        }, 3000);
       } finally {
         setLoading(false);
       }
@@ -84,6 +115,8 @@ const EditProductOrderPage = () => {
   }, [params, router]);
 
   const handleFieldChange = (key: string, newValue: string) => {
+    setIsFormChanged(true);
+    setLoadingType("submit");
     setOrderFields((prev) =>
       prev.map((field) =>
         field.key === key ? { ...field, value: newValue } : field,
@@ -97,22 +130,109 @@ const EditProductOrderPage = () => {
     );
   };
 
+  const handleOrderFieldChange = (cfKey: string, newValue: string) => {
+    setIsFormChanged(true);
+    setOrderFields((prev) =>
+      prev.map((field) =>
+        field.key === cfKey ? { ...field, value: newValue } : field,
+      ),
+    );
+  };
+
   const handlePaxChange = (key: "major" | "minor", value: string) => {
+    setIsFormChanged(true);
     setPaxVersion((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSubmit = () => {
-    // console.log("Order Fields:", orderFields);
-    // console.log("System Fields:", systemFields);
-    // console.log("PAX Version:", paxVersion);
-    // alert("Product order saved successfully!");
+  const handleSuccess = () => {
+    setLoading(false);
+    setShowSnackbar(true);
+    setMessage("Successfully submitted");
+    setSnackbarType("success");
+  };
+
+  const handleError = (error: unknown) => {
+    setLoading(false);
+    setShowSnackbar(true);
+    setMessage("Submission failed!");
+    setSnackbarType("error");
+    console.error("❌ Submission failed:", error);
+  };
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    const mapped: Record<string, string> = {};
+    const unmapped: Record<string, string> = {};
+
+    orderFields.forEach((order) => {
+      if (order.key) {
+        const value = order.value || "";
+        if (order.source === "mapped") {
+          mapped[order.key] = value;
+        } else {
+          unmapped[order.key] = value;
+        }
+      }
+    });
+
+    const systemFieldsPayload: Record<string, string | number> =
+      systemFields.reduce(
+        (acc, field) => {
+          acc[field.key!] = field.value || "";
+          return acc;
+        },
+        {} as Record<string, string | number>,
+      );
+    systemFieldsPayload.paxMajor = +paxVersion.major;
+    systemFieldsPayload.paxMinor = +paxVersion.minor;
+    systemFieldsPayload.unitId = +systemFieldsPayload.unitId;
+
+    const payload = {
+      ...itemData,
+      systemFields: systemFieldsPayload,
+      changedOrderData: {
+        mappedSection: mapped,
+        unmappedSection: unmapped,
+      },
+    };
+    try {
+      const res = await fetch("/api/orders_data/edit/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      handleSuccess();
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   const handleCancel = () => {
+    if (isFormChanged) {
+      setOpen(true);
+    } else {
+      router.push("/productOrder");
+    }
+  };
+
+  const handleConfirmDiscard = () => {
+    setOpen(false);
     router.push("/productOrder");
   };
 
-  if (loading) return <SpinnerLoader open={true} />;
+  // const onValidityChange = (status: boolean) => {
+  //   if(paxVersion.major && paxVersion.minor !== '') {
+  //     setIsFormValid(status);
+  //     console.log('status', status, paxVersion.major)
+  //   }
+  // }
+
+  if (loading && loadingType === "fetch") return <SpinnerLoader open={true} />;
 
   return (
     <>
@@ -149,7 +269,9 @@ const EditProductOrderPage = () => {
               {
                 key: "finalizedAt",
                 label: "Finalized At",
-                submitted: formatDateTimeMMDDYYYY(productDetails.finalizedAt),
+                submitted: formatDateTimeMMDDYYYY(
+                  productDetails.finalizedAt ?? "",
+                ),
                 visibleIn: "both",
               },
               {
@@ -170,6 +292,8 @@ const EditProductOrderPage = () => {
             onChange={handleFieldChange}
             onPaxChange={handlePaxChange}
             mode="edit"
+            onValidityChange={setIsFormValid}
+            handleOrderFieldChange={handleOrderFieldChange}
           />
         </Box>
       </PageContentWrapper>
@@ -198,6 +322,7 @@ const EditProductOrderPage = () => {
           Cancel
         </Button>
         <Button
+          disabled={!isFormValid}
           onClick={handleSubmit}
           variant="contained"
           sx={{
@@ -209,6 +334,26 @@ const EditProductOrderPage = () => {
           Submit
         </Button>
       </Box>
+      {loading && loadingType === "submit" && (
+        <div className="overlay">
+          <SpinnerLoader open={true} />
+        </div>
+      )}
+      <CustomSnackbar
+        open={showSnackbar}
+        onClose={() => setShowSnackbar(false)}
+        message={message}
+        severity={snackbarType}
+      />
+      <ConfirmDialog
+        open={open}
+        title="Discard Changes?"
+        message="You have unsaved changes. Are you sure you want to discard them?"
+        onClose={() => setOpen(false)}
+        onConfirm={handleConfirmDiscard}
+        confirmText="Discard"
+        cancelText="Continue Editing"
+      />
     </>
   );
 };
