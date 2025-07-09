@@ -91,6 +91,7 @@ export const productTypes = pgTable("product_types", {
   name: varchar("name", { length: 255 }).notNull(),
   fileNameUsed: varchar("file_name_used", { length: 255 }).notNull(),
   productTypeCode: varchar("product_type_code", { length: 255 }).notNull(),
+  activeLookupVersionId: uuid("active_lookup_version_id").notNull(),
   identifierCode: varchar("identifier_code", { length: 255 }),
   createdByUserId: uuid("created_by_user_id")
     .notNull()
@@ -142,10 +143,8 @@ export const lookupEntries = pgTable(
     type: varchar("type", { length: 255 }).notNull(),
     inputType: varchar("input_type", { length: 255 }).notNull(),
     description: text("description"),
-    comment1: text("comment_1"),
-    comment2: text("comment_2"),
+    comment: text("comment"),
     extraInfo: jsonb("extra_info"),
-    isDisabled: boolean("is_disabled").notNull().default(false),
   },
   (table) => [
     uniqueIndex("lookup_entries_lookup_version_id_identifier_unique").on(

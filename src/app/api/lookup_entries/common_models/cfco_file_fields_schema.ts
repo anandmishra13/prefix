@@ -6,6 +6,7 @@ export const CFCOFileFieldsSchema = z
     Identifier: z.string(),
     Description: z.string(),
     Parent: z.string(),
+    Comment: z.string().optional().default(""),
   })
   .strip();
 

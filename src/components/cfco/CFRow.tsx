@@ -103,7 +103,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
         row.children.map((co) => (
           <TableRow key={co.id} sx={{ height: 36 }}>
             <TableCell sx={{ ...subTableCellStyle, width: 40 }} />
-            {/* <TableCell
+            <TableCell
               sx={{
                 ...subTableCellStyle,
                 width: 100,
@@ -113,8 +113,8 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 120,
               }}
             >
-              {co.type}
-            </TableCell> */}
+              {co.id}
+            </TableCell>
             <TableCell
               sx={{
                 ...tableCellStyle,
@@ -125,7 +125,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 180,
               }}
             >
-              {co.id}
+              {co.description}
             </TableCell>
             <TableCell
               sx={{
@@ -137,7 +137,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 220,
               }}
             >
-              {co.description}
+              {co.parent}
             </TableCell>
             <TableCell
               sx={{
@@ -149,7 +149,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 180,
               }}
             >
-              {co.parent}
+              {co.comment}
             </TableCell>
             <TableCell
               sx={{
