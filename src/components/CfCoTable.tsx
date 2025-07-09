@@ -74,8 +74,6 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
     );
   }, [data, searchQuery]);
 
-  console.log(filteredData);
-
   const sortedData = useMemo(
     () => sortBy(filteredData, orderBy, order),
     [filteredData, orderBy, order],
@@ -167,8 +165,12 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
                 </TableCell>
               </TableRow>
             ) : (
-              sortedData.map((row) => (
-                <CFRow key={row.id} row={row} forceOpen={allExpanded} />
+              sortedData.map((row, index) => (
+                <CFRow
+                  key={`${row.id}-${index}`}
+                  row={row}
+                  forceOpen={allExpanded}
+                />
               ))
             )}
           </TableBody>

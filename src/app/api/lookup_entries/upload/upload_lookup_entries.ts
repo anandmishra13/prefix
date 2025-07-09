@@ -68,6 +68,7 @@ const uploadLookupEntries = async (
       type: row.Type,
       inputType: LOOKUP_ENTRY_TYPES.CO,
       description: row.Description,
+      comment: row.Comment,
     };
   });
 
