@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { Box, Divider, IconButton, Typography } from "@mui/material";
+import { Box, Divider, IconButton, Tooltip, Typography } from "@mui/material";
 import { Props } from "@/interfaces/order";
 import SubmissionHistoryPopup from "../Modal/SubmissionHistory";
 
@@ -84,15 +84,33 @@ const ProductDetails: React.FC<Props> = ({
               >
                 {field.submitted}
               </Typography>
+
               {(field.label === "Submission History" ||
                 field.label === "Submission Version") && (
-                <IconButton
-                  onClick={() => handleOpen()}
-                  sx={{ color: "#0288D1" }}
-                  aria-label="View Submission History"
-                >
-                  <Icon name="view" size={15} />
-                </IconButton>
+                <>
+                  {field.submitted === "00 Times Submitted" ? (
+                    <Box
+                      sx={{
+                        color: "#ccc",
+                        cursor: "not-allowed",
+                      }}
+                    >
+                      <Tooltip title="No submitted history present">
+                        <IconButton disabled aria-label="No Submission History">
+                          <Icon name="view" size={15} />
+                        </IconButton>
+                      </Tooltip>
+                    </Box>
+                  ) : (
+                    <IconButton
+                      onClick={handleOpen}
+                      sx={{ color: "#0288D1" }}
+                      aria-label="View Submission History"
+                    >
+                      <Icon name="view" size={15} />
+                    </IconButton>
+                  )}
+                </>
               )}
             </Box>
             {field.original && field.original !== field.submitted && (
