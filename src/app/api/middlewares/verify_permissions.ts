@@ -12,10 +12,12 @@ export const verifyPermissions = async (
 
   if (!reqPermissions)
     throw new CustomAPIError({
-      clientMessage: "Route not found!",
-      innerError: "Route not found!",
+      clientMessage: "Route permissions not found!",
+      innerError: "Route permissions not found!",
       statusCode: 404,
     });
+
+  if (reqPermissions.length === 0) return;
 
   const permissionTuples = reqPermissions.map(
     (p) => [p.moduleName, p.action] as const,

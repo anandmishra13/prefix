@@ -20,5 +20,7 @@ export const applyCustomMiddlewares = async (request: NextRequest) => {
     azureAdRoles as Array<string>,
   );
 
-  return SessionSchema.parse(session);
+  parsedSession.azureAdRoles = azureAdRoles as Array<string>;
+
+  return parsedSession;
 };

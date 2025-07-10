@@ -11,6 +11,7 @@ export const SessionSchema = z.object({
   azureUserId: z.string(),
   isActive: z.boolean(),
   featPermissions: z.record(PermissionSchema).optional(),
+  azureAdRoles: z.array(z.string()).optional(),
 });
 
 export type SessionSchemaDetails = z.infer<typeof SessionSchema>;
