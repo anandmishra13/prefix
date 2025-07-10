@@ -46,4 +46,5 @@ export const PERMISSION_MAPPING = {
     { moduleName: MODULE.API_PRODUCT_TYPES, action: ACTION.READ },
   ],
   "/api/users/permissions/list": [],
+  "/api/pax_tags/list": [],
 } as Record<string, Array<{ moduleName: string; action: string }>>;
