@@ -56,12 +56,7 @@ const CustomDropdown: React.FC<
   const safeAllOptions = allOptions || [];
   const [value, setValue] = useState<string>(safeDefaultOption);
   const [options, setOptions] = useState<Option[]>(
-    safeAllOptions.length > 0
-      ? [
-          // { label: toLabel(safeDefaultOption), value: safeDefaultOption },
-          ...safeAllOptions,
-        ]
-      : [],
+    safeAllOptions.length > 0 ? [...safeAllOptions] : [],
   );
 
   useEffect(() => {
@@ -97,6 +92,8 @@ const CustomDropdown: React.FC<
 
     try {
       const versions = await fetchLookupVersions(productTypeId);
+      const cookie = Cookies.get("productType");
+      const storedProductType = cookie ? JSON.parse(cookie) : null;
 
       const mapped: Option[] = versions.map((ver) => ({
         value: ver.id,
@@ -115,6 +112,26 @@ const CustomDropdown: React.FC<
       if (mapped.length > 0) {
         setValue(mapped[0].value);
         onChange?.(mapped[0].value);
+      }
+
+      if (mapped.length > 0) {
+        const first = mapped[0];
+        const selectedValue =
+          !fetchVersions && storedProductType?.value
+            ? storedProductType.value
+            : first.value;
+
+        const selectedOption =
+          mapped.find((opt) => opt.value === selectedValue) || first;
+
+        setValue(selectedValue);
+        onChange?.(selectedValue);
+
+        if (!fetchVersions) {
+          dispatch(setProductTypeCode(selectedOption.productTypeCode || ""));
+          dispatch(setProductTypeName(selectedOption.label));
+          dispatch(setProductTypeId(selectedValue));
+        }
       }
 
       dispatch(setIsVersionUpdated(false)); // reset after successful fetch
