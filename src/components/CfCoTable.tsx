@@ -74,8 +74,6 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
     );
   }, [data, searchQuery]);
 
-  console.log(filteredData);
-
   const sortedData = useMemo(
     () => sortBy(filteredData, orderBy, order),
     [filteredData, orderBy, order],

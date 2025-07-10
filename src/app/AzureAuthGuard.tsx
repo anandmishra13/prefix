@@ -12,14 +12,11 @@ export default function AzureAuthGuard({
   const { data: session, status } = useSession();
 
   useEffect(() => {
-    console.log("auth check running...");
-
     if (status === "loading") return;
     if (!session || !session.user?.email) {
       console.log("No session, redirecting...");
       signIn("azure-ad", { callbackUrl: "/" });
     } else {
-      console.log("User authenticated:", session.user.email);
     }
   }, [session, status]);
 
