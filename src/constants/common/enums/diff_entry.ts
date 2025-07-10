@@ -11,3 +11,7 @@ export interface DiffEntry {
   oldValue?: string;
   newValue?: string;
 }
+
+export type NormalizedDiffEntry = {
+  [key: string]: string;
+};
