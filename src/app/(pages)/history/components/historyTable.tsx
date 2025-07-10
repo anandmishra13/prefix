@@ -107,7 +107,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         setLoadingMore(false);
       }
     },
-    [sortOrder, sortBy, productTypeCode, searchQuery],
+    [sortOrder, sortBy, searchQuery, productTypeId],
   );
 
   useEffect(() => {
