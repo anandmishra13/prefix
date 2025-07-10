@@ -17,6 +17,8 @@ import {
   UploadMasterDataApi,
 } from "@/services/cfco/cfco_service";
 import { DiffEntry } from "@/constants/common/enums/diff_entry";
+import { useDispatch } from "react-redux";
+import { setIsVersionUpdated } from "@/features/productType/productTypeSlice";
 
 interface ModalProps {
   open: boolean;
@@ -27,7 +29,7 @@ const PRODUCT_TYPE_ID = "4af28a55-b142-4348-bc7c-e1ee39578a3e";
 
 const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
   const fileInputRef = useRef<HTMLInputElement>(null!);
-
+  const dispatch = useDispatch();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [fileURL, setFileURL] = useState<string>("");
@@ -141,6 +143,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
       }
 
       showToast(response.message, "success");
+      dispatch(setIsVersionUpdated(true));
     } catch (err) {
       showToast(`Unhandled error: ${err}`, "error");
     } finally {
