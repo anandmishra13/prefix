@@ -9,7 +9,7 @@ export const getFeaturePermissions = async (
 ) => {
   const featPermissions = FEAT_PERMISSION_MAPPING[pathname];
 
-  if (!featPermissions) return {};
+  if (!featPermissions) return [];
 
   const allFeatPermissions = Object.values(featPermissions).flat();
 
