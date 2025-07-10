@@ -11,7 +11,7 @@ import { usePermissions } from "@/app/PermissionsProvider";
  */
 export function withPermission<P extends object>(
   WrappedComponent: React.ComponentType<P>,
-  permission: string
+  permission: string,
 ): React.FC<P> {
   const Guarded: React.FC<P> = (props) => {
     const { permissionsLoaded, hasPermission } = usePermissions();
@@ -20,7 +20,7 @@ export function withPermission<P extends object>(
     useEffect(() => {
       if (
         permissionsLoaded &&
-        !hasPermission(...permission.split(":") as [string, string])
+        !hasPermission(...(permission.split(":") as [string, string]))
       ) {
         router.replace("/productOrder");
       }

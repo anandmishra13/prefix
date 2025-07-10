@@ -16,11 +16,7 @@ import { usePathname } from "next/navigation";
 import { withPermission } from "@/lib/withPermission";
 import { Permission } from "@/constants/app/permissions";
 
-function CfcoLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function CfcoLayout({ children }: { children: React.ReactNode }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [productTypeId, setProductTypeId] = useState<string>("");

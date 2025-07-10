@@ -16,7 +16,11 @@ interface PermissionsContextType {
 
 const PermissionsContext = createContext<PermissionsContextType | null>(null);
 
-export function PermissionsProvider({ children }: { children: React.ReactNode }) {
+export function PermissionsProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { data: session, status } = useSession();
   const [permissions, setPermissions] = useState<Set<string>>(new Set());
   const [loaded, setLoaded] = useState(false);
@@ -30,7 +34,7 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
         })
         .then((permList: Permission[]) => {
           const permSet = new Set(
-            permList.map((p) => `${p.moduleName}:${p.action}`)
+            permList.map((p) => `${p.moduleName}:${p.action}`),
           );
           setPermissions(permSet);
         })
@@ -64,9 +68,7 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
 export function usePermissions(): PermissionsContextType {
   const ctx = useContext(PermissionsContext);
   if (!ctx) {
-    throw new Error(
-      "usePermissions must be used within a PermissionsProvider"
-    );
+    throw new Error("usePermissions must be used within a PermissionsProvider");
   }
   return ctx;
 }

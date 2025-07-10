@@ -168,8 +168,7 @@ export default function ProductOrdersTable() {
         id: "finalizedDate",
         label: "Finalized At",
         render: (_: unknown, row: ProductOrderData) =>
-          formatDateMMDDYYYY(row.finalizedDate
-          ),
+          formatDateMMDDYYYY(row.finalizedDate),
       },
       {
         id: "productFamilyFromOriginProduct",

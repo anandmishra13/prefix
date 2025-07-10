@@ -49,11 +49,12 @@ export default function SideNavbar() {
       <Toolbar />
       <List disablePadding className={styles.navList}>
         {navItems.map(({ permission, disabled: explicitDisabled, ...item }) => {
-          const isDisabled = explicitDisabled ?? (
-            permission
-              ? !permissionsLoaded || !hasPermission(...permission.split(":") as [string,string])
-              : false
-          );
+          const isDisabled =
+            explicitDisabled ??
+            (permission
+              ? !permissionsLoaded ||
+                !hasPermission(...(permission.split(":") as [string, string]))
+              : false);
 
           // Tooltip text for disabled items
           const tooltipText = isDisabled

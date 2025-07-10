@@ -19,7 +19,7 @@ const HistoryActionButtons: React.FC<Props> = ({ order, onEdit }) => {
 
   // Only gate Clone by permission
   const [cloneModule, cloneAction] = Permission.HistoryCloneInsert.split(
-    ":"
+    ":",
   ) as [string, string];
   const canClone = permissionsLoaded && hasPermission(cloneModule, cloneAction);
 

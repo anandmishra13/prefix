@@ -16,7 +16,10 @@ const ProductOrderActionButtons: React.FC<Props> = ({ order, onEdit }) => {
   const { permissionsLoaded, hasPermission } = usePermissions();
 
   const canEdit =
-    permissionsLoaded && hasPermission(...Permission.ProductOrderCreate.split(":") as [string, string]);
+    permissionsLoaded &&
+    hasPermission(
+      ...(Permission.ProductOrderCreate.split(":") as [string, string]),
+    );
 
   const handleEditClick = () => {
     if (!canEdit) return;
