@@ -19,9 +19,6 @@ import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
 import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
-import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
-import { MODULE } from "@/constants/api/enums/module_names";
-import { ACTION } from "@/constants/api/enums/actions";
 
 interface ListLookupEntriesResponse {
   list: Array<MappingItem>;
@@ -84,7 +81,6 @@ export const SubmitCloneOrder = async (
   session: SessionSchemaDetails,
   tx: TxType,
 ): Promise<object> => {
-  authorizePaxTagChange(req.systemFields.paxTag, session.featPermissions);
   const orderHistory = await getOrderHistoryById(req.clonedFromOrderHistoryId);
 
   verifyChangedCFKeys(
@@ -116,27 +112,6 @@ export const SubmitCloneOrder = async (
   });
 
   return { orderHistoryId, message: "Order successfully submitted!" };
-};
-
-const authorizePaxTagChange = (
-  paxTag: string,
-  featPermissions: SessionSchemaDetails["featPermissions"],
-) => {
-  if (paxTag === DEFAULT_PAX_TAG) return;
-
-  for (const perm of featPermissions) {
-    if (
-      perm.moduleName === MODULE.API_CLONE_PAGE_PAX_TAG &&
-      perm.action === ACTION.INSERT
-    )
-      return;
-  }
-
-  throw new CustomAPIError({
-    clientMessage: "Pax Tag not authorized to change!",
-    innerError: "Pax Tag not authorized to change!",
-    statusCode: 403,
-  });
 };
 
 const getOrderHistoryById = async (orderHistoryId: string) => {
@@ -315,7 +290,7 @@ const createOrderHistory = async ({
     lookupVersionId: orderHistory.lookupVersionId,
     encodedOrderData: orderHistory.encodedChangedOrderData,
     decodedOrderData: orderHistory.decodedChangedOrderData,
-    paxTag: req.systemFields.paxTag,
+    paxTag: orderHistory.paxTag,
     pipelineStatus: pipelineStatus,
     pipelineStatusUrl: pipelineStatusUrl,
     productNo: req.systemFields.productNo,
