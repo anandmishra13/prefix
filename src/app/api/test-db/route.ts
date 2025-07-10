@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        message: "Database connection successful",
+        message: "Database connection successful!",
         data: result.rows[0],
       },
       { status: 200 },
