@@ -6,7 +6,6 @@ import {
   timestamp,
   boolean,
   jsonb,
-  integer,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
@@ -173,14 +172,13 @@ export const orderHistories = pgTable(
       .references(() => lookupVersions.id),
     encodedOrderData: jsonb("encoded_order_data").notNull(),
     decodedOrderData: jsonb("decoded_order_data").notNull(),
-    paxMajor: varchar("pax_major", { length: 255 }).notNull(),
-    paxMinor: varchar("pax_minor", { length: 255 }).notNull(),
+    paxTag: varchar("pax_tag", { length: 255 }).notNull(),
     pipelineStatus: varchar("pipeline_status", { length: 255 }),
     pipelineStatusUrl: varchar("pipeline_status_url", {
       length: 1000,
     }),
     productNo: varchar("product_no", { length: 255 }),
-    unitId: integer("unit_id"),
+    unitId: varchar("unit_id", { length: 255 }),
     dataServerArea: varchar("data_server_area", { length: 255 }),
     alarmServerArea: varchar("alarm_server_area", { length: 255 }),
     processArea: varchar("process_area", { length: 255 }),

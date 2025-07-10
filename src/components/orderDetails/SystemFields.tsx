@@ -1,28 +1,46 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Typography, TextField, MenuItem } from "@mui/material";
-import { FieldItem, PaxVersion } from "@/interfaces/editProduct";
+import { Box, Typography, TextField, MenuItem, Tooltip } from "@mui/material";
+import { FieldItem } from "@/interfaces/editProduct";
+import { PaxTags } from "@/interfaces/productType";
+import { usePermissions } from "@/app/PermissionsProvider";
+import { Permission } from "@/constants/app/permissions";
 
 interface Props {
   systemFields: FieldItem[];
-  paxVersion?: PaxVersion;
+  paxTags?: string;
   onChange: (key: string, value: string) => void;
   onValidityChange?: (isValid: boolean) => void;
   mode: string;
-  onPaxChange: (key: "major" | "minor", value: string) => void;
+  onPaxChange: (value: string) => void;
+  paxTagsValue: PaxTags[];
+  disabled?: boolean;
 }
 
 const SystemFields: React.FC<Props> = ({
   systemFields,
-  paxVersion,
+  paxTags,
   onPaxChange,
   onChange,
   onValidityChange,
   mode,
+  paxTagsValue,
+  disabled,
 }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  const { permissionsLoaded, hasPermission } = usePermissions();
+
+  const canEdit =
+    permissionsLoaded &&
+    hasPermission(
+      ...(Permission.HistoryClonePaxVersionInsert.split(":") as [
+        string,
+        string,
+      ]),
+    );
 
   const validateField = (key: string, value: string): string => {
     switch (key) {
@@ -51,12 +69,8 @@ const SystemFields: React.FC<Props> = ({
       case "processArea":
         if (!value.trim()) return "Process area is required";
         return value.trim() === "" ? "Process Area is required" : "";
-      case "major":
+      case "paxTags":
         if (!value.trim()) return "Major is required";
-        return !/^[0-9]+$/.test(value) ? "Must be a whole number" : "";
-      case "minor":
-        if (!value.trim()) return "Minor is required";
-        return !/^[0-9]+$/.test(value) ? "Must be a whole number" : "";
       default:
         return "";
     }
@@ -68,20 +82,13 @@ const SystemFields: React.FC<Props> = ({
       return !error;
     });
 
-    const majorError = validateField(
-      "major",
-      paxVersion?.major?.toString() || "",
-    );
-    const minorError = validateField(
-      "minor",
-      paxVersion?.minor?.toString() || "",
-    );
-    const allValid = allValidSystemFields && !majorError && !minorError;
+    const paxTagsValidate = validateField("paxTags", paxTags?.toString() || "");
+    const allValid = allValidSystemFields && !paxTagsValidate;
 
     if (onValidityChange) {
       onValidityChange(allValid);
     }
-  }, [systemFields, paxVersion, onValidityChange]);
+  }, [systemFields, onValidityChange, paxTags, paxTagsValue]);
 
   return (
     <Box className="system-field-flex">
@@ -112,6 +119,7 @@ const SystemFields: React.FC<Props> = ({
                     select
                     fullWidth
                     size="small"
+                    disabled={disabled}
                     className="inputCustomStyle"
                     value={field.value}
                     onChange={(e) => {
@@ -138,6 +146,7 @@ const SystemFields: React.FC<Props> = ({
                   <TextField
                     fullWidth
                     size="small"
+                    disabled={disabled}
                     className="inputCustomStyle"
                     value={field.value}
                     onChange={(e) => {
@@ -161,144 +170,72 @@ const SystemFields: React.FC<Props> = ({
         );
       })}
 
-      {mode === "view" && paxVersion ? (
-        <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
-          <Typography
-            flexBasis="20.33%"
-            color="#334053"
-            fontSize="0.8rem"
-            fontWeight={500}
-          >
-            PAx Version
-          </Typography>
-          <Box display="flex" flexBasis="66.33%" flexWrap="wrap">
-            <Box display="flex" flexBasis="43%">
-              <Typography fontSize="0.8rem" fontWeight={500}>
-                Major:
-              </Typography>
-              <Typography fontSize="0.8rem" ml={1} fontWeight={500}>
-                {paxVersion.major}
-              </Typography>
-            </Box>
-            <Box display="flex" flexBasis="43%">
-              <Typography fontSize="0.8rem" fontWeight={500}>
-                Minor:
-              </Typography>
-              <Typography fontSize="0.8rem" ml={1} fontWeight={500}>
-                {paxVersion.minor}
-              </Typography>
-            </Box>
-          </Box>
-        </Box>
-      ) : (
-        <Box
-          display="flex"
-          justifyContent={"space-between"}
-          gap={2}
-          alignItems={"center"}
+      <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
+        <Typography
+          flexBasis="33.33%"
+          fontSize="0.8rem"
+          fontWeight={500}
+          color="#334053"
         >
-          <Typography
-            flexBasis="33.33%"
-            color="#334053"
-            variant="subtitle2"
-            gutterBottom
-          >
-            PAx Version
-          </Typography>
-          <Box
-            display="flex"
-            justifyContent={"space-between"}
-            flexBasis="64.33%"
-            gap={2}
-            flexWrap="wrap"
-            alignItems={"center"}
-          >
-            <Box display={"flex"} flexBasis="43%" gap={2}>
-              <Typography
-                display={"flex"}
-                alignItems={"center"}
-                variant="subtitle2"
-                color="#334053"
-                gutterBottom
-              >
-                Major
-                {mode === "edit" && (
-                  <span style={{ color: "red", marginLeft: 2 }}>*</span>
-                )}
-              </Typography>
-              {(() => {
-                const errorMsg = errors["major"] || "";
-                const isTouched = touched["major"!];
+          PaxTags
+          {mode === "edit" && (
+            <span style={{ color: "red", marginLeft: 2 }}>*</span>
+          )}
+        </Typography>
 
-                return (
-                  <TextField
-                    fullWidth
-                    size="small"
-                    value={paxVersion!.major}
-                    className="inputCustomStyle"
-                    // onChange={(e) => onPaxChange("major", e.target.value)}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      onPaxChange("major", e.target.value);
-                      const error = validateField("major", value);
-                      setErrors((prev) => ({ ...prev, ["major"]: error }));
-                    }}
-                    onBlur={() => {
-                      setTouched((prev) => ({ ...prev, ["major"]: true }));
-                      const error = validateField("major", paxVersion!.major);
-                      setErrors((prev) => ({ ...prev, ["major"]: error }));
-                    }}
-                    error={isTouched && Boolean(errorMsg)}
-                    helperText={isTouched && errorMsg}
-                  />
-                );
-              })()}
-            </Box>
-
-            <Box display={"flex"} flexBasis="43%" gap={2} alignItems={"center"}>
-              <Typography
-                display={"flex"}
-                alignItems={"center"}
-                variant="subtitle2"
-                color="#334053"
-                gutterBottom
-              >
-                Minor
-                {mode === "edit" && (
-                  <span style={{ color: "red", marginLeft: 2 }}>*</span>
-                )}
-              </Typography>
-              {(() => {
-                const errorMsg = errors["minor"] || "";
-                const isTouched = touched["minor"!];
-
-                return (
-                  <TextField
-                    fullWidth
-                    size="small"
-                    value={paxVersion!.minor}
-                    className="inputCustomStyle"
-                    // onChange={(e) => onPaxChange("major", e.target.value)}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      onPaxChange("minor", e.target.value);
-                      const error = validateField("minor", value);
-                      setErrors((prev) => ({ ...prev, ["minor"]: error }));
-                    }}
-                    onBlur={() => {
-                      setTouched((prev) => ({ ...prev, ["minor"]: true }));
-                      const error = validateField("minor", paxVersion!.major);
-                      setErrors((prev) => ({ ...prev, ["minor"]: error }));
-                    }}
-                    error={isTouched && Boolean(errorMsg)}
-                    helperText={isTouched && errorMsg}
-                  />
-                );
-              })()}
-            </Box>
-          </Box>
+        <Box flexBasis="66.33%">
+          {mode === "view" ? (
+            <Typography fontSize="0.8rem">{paxTags}</Typography>
+          ) : (
+            (() => {
+              const errorMsg = errors["paxTags"] || "";
+              const isTouched = touched["paxTags"];
+              return (
+                <>
+                  <Tooltip
+                    title={!canEdit ? "No required permission" : ""}
+                    arrow
+                    placement="right"
+                  >
+                    <TextField
+                      select
+                      fullWidth
+                      onClick={() => console.log("check", disabled, canEdit)}
+                      disabled={disabled || !canEdit} //true
+                      size="small"
+                      className="inputCustomStyle"
+                      value={paxTags}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        onPaxChange(value);
+                        const error = validateField("paxTags", value);
+                        setErrors((prev) => ({ ...prev, paxTags: error }));
+                      }}
+                      onBlur={() => {
+                        setTouched((prev) => ({ ...prev, paxTags: true }));
+                        const error = validateField("paxTags", paxTags!);
+                        setErrors((prev) => ({ ...prev, paxTags: error }));
+                      }}
+                      error={isTouched && Boolean(errorMsg)}
+                      helperText={isTouched && errorMsg}
+                    >
+                      {(paxTagsValue ?? []).length > 0 ? (
+                        paxTagsValue.map((option) => (
+                          <MenuItem key={option.objectId} value={option.name}>
+                            {option.name}
+                          </MenuItem>
+                        ))
+                      ) : (
+                        <MenuItem disabled>No options</MenuItem>
+                      )}
+                    </TextField>
+                  </Tooltip>
+                </>
+              );
+            })()
+          )}
         </Box>
-      )}
+      </Box>
     </Box>
   );
 };

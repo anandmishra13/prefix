@@ -36,8 +36,7 @@ interface OrderHistoryItem {
   lookupVersionId: string;
   encodedOrderData: Record<string, unknown>;
   decodedOrderData: Record<string, unknown>;
-  paxMajor: string;
-  paxMinor: string;
+  paxTag: string;
   pipelineStatus?: string;
   pipelineStatusUrl?: string;
   productNo?: string;
@@ -291,12 +290,11 @@ const createOrderHistory = async ({
     lookupVersionId: orderHistory.lookupVersionId,
     encodedOrderData: orderHistory.encodedChangedOrderData,
     decodedOrderData: orderHistory.decodedChangedOrderData,
-    paxMajor: req.systemFields.paxMajor.toString(), //todo
-    paxMinor: req.systemFields.paxMinor.toString(), //todo
+    paxTag: orderHistory.paxTag,
     pipelineStatus: pipelineStatus,
     pipelineStatusUrl: pipelineStatusUrl,
     productNo: req.systemFields.productNo,
-    unitId: req.systemFields.unitId,
+    unitId: req.systemFields.unitId.toString(),
     dataServerArea: req.systemFields.dataServerArea,
     alarmServerArea: req.systemFields.alarmServerArea,
     processArea: req.systemFields.processArea,

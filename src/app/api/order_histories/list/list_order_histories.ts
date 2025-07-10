@@ -45,8 +45,7 @@ const DIRECT_FILTERS = [
   OHCN.id,
   OHCN.lookupVersionId,
   OHCN.createdByUserId,
-  OHCN.paxMajor,
-  OHCN.paxMinor,
+  OHCN.paxTag,
   OHCN.pipelineStatus,
 ];
 const INDIRECT_ILIKE_FILTERS: Array<string> = [];

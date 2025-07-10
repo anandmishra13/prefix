@@ -14,13 +14,16 @@ export const applyCustomMiddlewares = async (request: NextRequest) => {
   } = await validateToken(request);
   const session = await findOrInitUser(azureUserId as string, name as string);
   await verifyPermissions(pathname, azureAdRoles as Array<string>);
-  const parsedSession = SessionSchema.parse(session);
-  parsedSession.featPermissions = await getFeaturePermissions(
+  const featPermissions = await getFeaturePermissions(
     pathname,
     azureAdRoles as Array<string>,
   );
 
-  parsedSession.azureAdRoles = azureAdRoles as Array<string>;
+  const parsedSession = SessionSchema.parse({
+    featPermissions: featPermissions,
+    azureAdRoles,
+    ...session,
+  });
 
   return parsedSession;
 };
