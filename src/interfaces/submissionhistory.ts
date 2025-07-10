@@ -1,3 +1,5 @@
+import { submissionHistory } from "@/app/(pages)/productOrder/interface";
+
 export interface Submission {
   name: string;
   version: number;
@@ -7,7 +9,7 @@ export interface Submission {
 export interface SubmissionHistoryProps {
   open: boolean;
   onClose: () => void;
-  submissions: Submission[];
+  submissionsHistory?: submissionHistory[] | [];
 }
 
 export interface HistoryOrderField {

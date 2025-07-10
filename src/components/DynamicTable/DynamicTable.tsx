@@ -27,6 +27,7 @@ import {
   paperStyle,
 } from "@/components/DynamicTable/table.styles";
 import Icon from "@/components/IconConfig";
+import EllipsisTooltip from "@/components/EllipsisTooltip";
 
 interface MemoizedTableRowProps<T extends RowData> {
   row: T;
@@ -49,9 +50,13 @@ function TableRowComponent<T extends RowData>({
           sx={tableCellStyle}
           align={col.align as "left" | "center" | "right"}
         >
-          {col.render
-            ? col.render(row[col.id], row)
-            : String(row[col.id] ?? "-")}
+          {col.render ? (
+            col.render(row[col.id], row)
+          ) : (
+            <EllipsisTooltip title={String(row[col.id] ?? "-")}>
+              {String(row[col.id] ?? "-")}
+            </EllipsisTooltip>
+          )}
         </TableCell>
       ))}
       {showEditAction && onEdit && (

@@ -57,7 +57,7 @@ export default function CfcoLayout({
             </Button>
 
             <CustomSearchBar
-              keyword="Identifier"
+              keyword=""
               value={searchValue}
               onSearch={onSearch}
               onChange={(e) => handleChange(e)}
