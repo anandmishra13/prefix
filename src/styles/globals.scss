@@ -304,3 +304,9 @@
   flex-direction: column;
   gap: 16px;
 }
+
+/* material ui override */
+
+.css-1vh2ydm-MuiButtonBase-root-MuiCheckbox-root.Mui-checked {
+  color: #00886f !important;
+}

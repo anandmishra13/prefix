@@ -1,14 +1,13 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { Box, Checkbox, Divider, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import ProductDetails from "@/components/orderDetails/ProductOrderDetails";
 import EditProductOrder from "@/components/orderDetails/EditProductOrder";
 import styles from "@/app/(pages)/history/history.module.scss";
 import SpinnerLoader from "@/components/SpinnerLoader";
 import { HistoryDetails, SystemFieldData } from "../../types/interface";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
-import SystemFields from "@/components/orderDetails/SystemFields";
 import { useParams } from "next/navigation";
 
 import {
@@ -158,15 +157,24 @@ const HistoryDetailsPage = () => {
               }))
             : []
         }
-        systemFields={[]}
-        paxTags={paxTag ?? ""}
+        systemFields={
+          systemField
+            ? systemField.map(({ key, label, value }) => ({
+                key,
+                label,
+                value,
+                editable: false,
+              }))
+            : []
+        }
+        paxTags={paxTag}
         onChange={() => {}}
-        onPaxChange={() => {}}
+        onPaxChange={handlePaxChange}
         handleOrderFieldChange={handleOrderFieldChange}
         mode="view"
       />
 
-      <Box className={styles.systemFieldsTitle}>
+      {/* <Box className={styles.systemFieldsTitle}>
         <Box display="flex" alignItems="center" gap={1}>
           <Typography variant="subtitle1" fontWeight={600}>
             System Fields
@@ -175,24 +183,7 @@ const HistoryDetailsPage = () => {
         </Box>
 
         <Divider sx={{ mb: 2 }} />
-
-        <SystemFields
-          paxTags={paxTag}
-          onPaxChange={handlePaxChange}
-          systemFields={
-            systemField
-              ? systemField.map(({ key, label, value }) => ({
-                  key,
-                  label,
-                  value,
-                  editable: false,
-                }))
-              : []
-          }
-          onChange={() => {}}
-          mode="view"
-        />
-      </Box>
+      </Box> */}
     </Box>
   );
 };

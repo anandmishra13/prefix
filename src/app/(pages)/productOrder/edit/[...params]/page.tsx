@@ -14,10 +14,11 @@ import { ProductDetail, systemField } from "../../constants/systemFields";
 import { AlertType, ItemData } from "../../interface";
 import CustomSnackbar from "@/components/CustomSnackbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
 
 const EditProductOrderPage = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
-  const [paxTag, setPaxTag] = useState<string>();
+  const [paxTag, setPaxTag] = useState<string>(DEFAULT_PAX_TAG);
   const [loading, setLoading] = useState(true);
   const [itemData, setItemData] = useState<ItemData>();
   const [open, setOpen] = useState(false);
@@ -88,7 +89,6 @@ const EditProductOrderPage = () => {
 
         setOrderFields(orderFields);
         setSystemFields(systemField);
-        setPaxTag("");
         const metaData = json.metadata;
         setItemData({
           itemNumber: metaData.orderDetails.itemNumber,

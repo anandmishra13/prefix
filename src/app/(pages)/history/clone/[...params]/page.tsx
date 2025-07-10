@@ -19,10 +19,11 @@ import { parseOrderHistoryFieldsFromConfig } from "@/utils/common/parseOrderHist
 import CustomSnackbar from "@/components/CustomSnackbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { AlertType } from "@/app/(pages)/productOrder/interface";
+import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
 
 const HistoryClone = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
-  const [paxTag, setPaxTag] = useState<string>();
+  const [paxTag, setPaxTag] = useState<string>(DEFAULT_PAX_TAG);
   const [loading, setLoading] = useState(true);
   const params = useParams();
   const router = useRouter();

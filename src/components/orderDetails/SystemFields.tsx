@@ -12,6 +12,8 @@ interface Props {
   onValidityChange?: (isValid: boolean) => void;
   mode: string;
   onPaxChange: (value: string) => void;
+  paxTagsValue: PaxTags[];
+  disabled?: boolean;
 }
 
 const SystemFields: React.FC<Props> = ({
@@ -21,10 +23,11 @@ const SystemFields: React.FC<Props> = ({
   onChange,
   onValidityChange,
   mode,
+  paxTagsValue,
+  disabled,
 }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const [paxTagsValue, setPaxtagsValue] = useState<PaxTags[]>();
 
   const validateField = (key: string, value: string): string => {
     switch (key) {
@@ -61,26 +64,6 @@ const SystemFields: React.FC<Props> = ({
   };
 
   useEffect(() => {
-    const fetchPaxTags = async () => {
-      try {
-        const res = await fetch("/api/pax_tags/list");
-        if (!res.ok) throw new Error("Faild to fetch the data");
-        const json = await res.json();
-        console.log("json", json);
-        const mappedValue = json.value.map((tag: PaxTags) => {
-          const value = tag.name.replace("refs/tags/", "");
-          return {
-            ...tag,
-            value: value,
-          };
-        });
-        setPaxtagsValue(mappedValue);
-        console.log("mappedValue", mappedValue);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    fetchPaxTags();
     const allValidSystemFields = systemFields.every((field) => {
       const error = validateField(field.key!, field.value!);
       return !error;
@@ -92,7 +75,7 @@ const SystemFields: React.FC<Props> = ({
     if (onValidityChange) {
       onValidityChange(allValid);
     }
-  }, [systemFields, onValidityChange, paxTags]);
+  }, [systemFields, onValidityChange, paxTags, paxTagsValue]);
 
   return (
     <Box className="system-field-flex">
@@ -123,6 +106,7 @@ const SystemFields: React.FC<Props> = ({
                     select
                     fullWidth
                     size="small"
+                    disabled={disabled}
                     className="inputCustomStyle"
                     value={field.value}
                     onChange={(e) => {
@@ -149,6 +133,7 @@ const SystemFields: React.FC<Props> = ({
                   <TextField
                     fullWidth
                     size="small"
+                    disabled={disabled}
                     className="inputCustomStyle"
                     value={field.value}
                     onChange={(e) => {
@@ -196,6 +181,7 @@ const SystemFields: React.FC<Props> = ({
                 <TextField
                   select
                   fullWidth
+                  disabled={disabled}
                   size="small"
                   className="inputCustomStyle"
                   value={paxTags}
@@ -213,12 +199,15 @@ const SystemFields: React.FC<Props> = ({
                   error={isTouched && Boolean(errorMsg)}
                   helperText={isTouched && errorMsg}
                 >
-                  {paxTagsValue &&
+                  {(paxTagsValue ?? []).length > 0 ? (
                     paxTagsValue.map((option) => (
                       <MenuItem key={option.objectId} value={option.name}>
-                        {option.value}
+                        {option.name}
                       </MenuItem>
-                    ))}
+                    ))
+                  ) : (
+                    <MenuItem disabled>No options</MenuItem>
+                  )}
                 </TextField>
               );
             })()
