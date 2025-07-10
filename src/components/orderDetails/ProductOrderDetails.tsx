@@ -3,13 +3,36 @@ import React, { useState } from "react";
 import { Box, Divider, IconButton, Typography } from "@mui/material";
 import { Props } from "@/interfaces/order";
 import SubmissionHistoryPopup from "../Modal/SubmissionHistory";
-import { Submission } from "@/interfaces/submissionhistory";
-import submissionData from "@/dummy_data/submission-data.json";
-import Icon from "../IconConfig";
 
-const ProductDetails: React.FC<Props> = ({ productDetails, mode }) => {
+import Icon from "../IconConfig";
+import { fetchsubmissionVersion } from "@/services/history/history.service";
+import { submissionHistory } from "@/app/(pages)/productOrder/interface";
+import SpinnerLoader from "../SpinnerLoader";
+
+const ProductDetails: React.FC<Props> = ({
+  productDetails,
+  mode,
+  itemNumber = "",
+}) => {
+  console.log(productDetails);
+
   const [open, setOpen] = useState(false);
-  const submissions: Submission[] = submissionData;
+  const [submissionsHistory, setSubmissionsHistory] = useState<
+    submissionHistory[]
+  >([]);
+  const [loader, setLoader] = useState<boolean>();
+  const orderID = itemNumber;
+  // const submissionsHistory;
+
+  const handleOpen = async () => {
+    if (submissionsHistory.length === 0) {
+      setLoader(true);
+      const historyData = await fetchsubmissionVersion(orderID);
+      setLoader(false);
+      setSubmissionsHistory(historyData);
+    }
+    setOpen(true);
+  };
 
   const filteredFields = productDetails.filter((field) => {
     return (
@@ -18,6 +41,8 @@ const ProductDetails: React.FC<Props> = ({ productDetails, mode }) => {
       !field.visibleIn // fallback to show if not defined
     );
   });
+
+  if (loader) return <SpinnerLoader open={true} />;
 
   return (
     <Box p={2} sx={{ backgroundColor: "white", borderRadius: 2 }}>
@@ -64,7 +89,7 @@ const ProductDetails: React.FC<Props> = ({ productDetails, mode }) => {
               {(field.label === "Submission History" ||
                 field.label === "Submission Version") && (
                 <IconButton
-                  onClick={() => setOpen(true)}
+                  onClick={() => handleOpen()}
                   sx={{ color: "#0288D1" }}
                   aria-label="View Submission History"
                 >
@@ -88,7 +113,7 @@ const ProductDetails: React.FC<Props> = ({ productDetails, mode }) => {
       <SubmissionHistoryPopup
         open={open}
         onClose={() => setOpen(false)}
-        submissions={submissions}
+        submissionsHistory={submissionsHistory}
       />
     </Box>
   );

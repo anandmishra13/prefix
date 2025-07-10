@@ -33,6 +33,7 @@ const iconMap = {
   logo: "assets/icons/logo.svg",
   fileType: "assets/icons/file-type.svg",
   chevronRight: "assets/icons/chevron-right.svg",
+  loader: "assets/cytiva_logo.jpg",
 } as const;
 
 export type IconName = keyof typeof iconMap;
