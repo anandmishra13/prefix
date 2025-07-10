@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   FormControl,
   Select,
@@ -9,17 +9,18 @@ import {
   SelectChangeEvent,
 } from "@mui/material";
 import { CustomDropdownProps } from "@/interfaces/dropDown";
-import { useAppDispatch } from "@/app/hooks/reduxHooks";
+import { useAppDispatch, useAppSelector } from "@/app/hooks/reduxHooks";
 import {
   setProductTypeCode,
   setProductTypeName,
   setProductTypeId,
+  setIsVersionUpdated,
+  setVersionId,
+  setTriggeredBy,
 } from "@/features/productType/productTypeSlice";
 import { CustomDropdownIcon } from "./customDropdownIcon";
 import { fetchLookupVersions, fetchProductTypes } from "@/services/common";
 import Cookies from "js-cookie";
-// import { useProductTypes } from "@/services/productTypes/useProductTypes";
-// import { ApiVersion } from "@/interfaces";
 
 interface Option {
   value: string;
@@ -28,22 +29,10 @@ interface Option {
   subValue?: string;
 }
 
-// interface ApiProductType {
-//   id: string;
-//   name: string;S
-//   isActive?: boolean;
-//   productTypeCode?: string;
-// }
-
-// interface ApiVersion {
-//   id: string;
-//   versionName: string;
-// }
-
 const CustomDropdown: React.FC<
   CustomDropdownProps & {
     fetchVersions?: boolean;
-    onChange?: (productTypeId: string) => void;
+    onChange?: (id: string) => void;
   }
 > = ({
   style,
@@ -55,89 +44,136 @@ const CustomDropdown: React.FC<
   onChange,
   disabled,
 }) => {
+  const dispatch = useAppDispatch();
+  const productTypeId = useAppSelector(
+    (state) => state.productType.productTypeId,
+  );
+  const isVersionUpdated = useAppSelector(
+    (state) => state.productType.isVersionUpdated,
+  );
+
   const safeDefaultOption = defaultOption || "";
   const safeAllOptions = allOptions || [];
   const [value, setValue] = useState<string>(safeDefaultOption);
   const [options, setOptions] = useState<Option[]>(
-    safeAllOptions.length > 0
-      ? [
-          // { label: toLabel(safeDefaultOption), value: safeDefaultOption },
-          ...safeAllOptions,
-        ]
-      : [],
+    safeAllOptions.length > 0 ? [...safeAllOptions] : [],
   );
-  const dispatch = useAppDispatch();
 
   useEffect(() => {
-    const cookie: string = Cookies.get("productType") as string;
-    const storedProductType = JSON.parse(cookie);
+    if (fetchVersions || safeAllOptions.length) return;
 
-    const loadOptions = async () => {
+    const cookie = Cookies.get("productType");
+    const storedProductType = cookie ? JSON.parse(cookie) : null;
+
+    const fetchTypes = async () => {
       try {
-        let options: Option[] = [];
+        if (safeAllOptions.length > 0) return;
+        const types = await fetchProductTypes(originProduct);
+        setOptions(types);
 
-        if (fetchVersions) {
-          const versions = await fetchLookupVersions();
-
-          options = versions.map((ver) => ({
-            value: ver.id,
-            label: ver.versionName,
-            subValue: `Created by ${ver.userDetails?.name || "N/A"} <br/> Updated on ${new Date(
-              ver.createdAt,
-            ).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "2-digit",
-              day: "2-digit",
-            })}`,
-          }));
-        } else {
-          options = await fetchProductTypes(originProduct);
-        }
-
-        setOptions(options);
-
-        if (options.length > 0) {
-          const first = options[0];
-          setValue(
-            !fetchVersions && storedProductType
-              ? storedProductType.value
-              : first.value,
-          );
-          onChange?.(first.value);
-
-          if (!fetchVersions) {
-            dispatch(setProductTypeCode(first.productTypeCode || ""));
-            dispatch(setProductTypeName(first.label));
-            dispatch(setProductTypeId(first.value));
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load dropdown options:", err);
+        const selected = storedProductType || types[0];
+        setValue(selected.value);
+        onChange?.(selected.value);
+        dispatch(setProductTypeCode(selected.productTypeCode || ""));
+        dispatch(setProductTypeName(selected.label));
+        dispatch(setProductTypeId(selected.value));
+        Cookies.set("productType", JSON.stringify(selected), { expires: 365 });
+      } catch (error) {
+        console.error("Error fetching product types:", error);
       }
     };
+    if (safeAllOptions.length <= 0) {
+      fetchTypes();
+    }
+  }, [fetchVersions, originProduct, dispatch, onChange, safeAllOptions.length]);
 
-    if (!safeAllOptions?.length) {
-      loadOptions();
+  const fetchVersionsByType = useCallback(async () => {
+    if (!fetchVersions || !productTypeId || safeAllOptions.length > 0) return;
+
+    try {
+      const versions = await fetchLookupVersions(productTypeId);
+      const cookie = Cookies.get("productType");
+      const storedProductType = cookie ? JSON.parse(cookie) : null;
+
+      const mapped: Option[] = versions.map((ver) => ({
+        value: ver.id,
+        label: ver.versionName,
+        subValue: `Created by ${ver.userDetails?.name || "N/A"} <br/> Updated on ${new Date(
+          ver.createdAt,
+        ).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        })}`,
+      }));
+
+      setOptions(mapped);
+
+      if (mapped.length > 0) {
+        setValue(mapped[0].value);
+        onChange?.(mapped[0].value);
+      }
+
+      if (mapped.length > 0) {
+        const first = mapped[0];
+        const selectedValue =
+          !fetchVersions && storedProductType?.value
+            ? storedProductType.value
+            : first.value;
+
+        const selectedOption =
+          mapped.find((opt) => opt.value === selectedValue) || first;
+
+        setValue(selectedValue);
+        onChange?.(selectedValue);
+
+        if (!fetchVersions) {
+          dispatch(setProductTypeCode(selectedOption.productTypeCode || ""));
+          dispatch(setProductTypeName(selectedOption.label));
+          dispatch(setProductTypeId(selectedValue));
+        }
+      }
+
+      dispatch(setIsVersionUpdated(false)); // reset after successful fetch
+    } catch (error) {
+      console.error("Error fetching lookup versions:", error);
     }
   }, [
-    originProduct,
-    dispatch,
     fetchVersions,
+    productTypeId,
     onChange,
-    safeAllOptions?.length, // ✅ Remove unnecessary dependency `productTypeOptions`
+    dispatch,
+    safeAllOptions?.length,
   ]);
+
+  useEffect(() => {
+    fetchVersionsByType();
+  }, [fetchVersions, productTypeId, onChange, fetchVersionsByType]);
+
+  useEffect(() => {
+    if (isVersionUpdated) {
+      fetchVersionsByType(); // resets the flag
+    }
+  }, [isVersionUpdated, fetchVersionsByType]);
 
   const handleChange = (event: SelectChangeEvent<string>) => {
     const selected = options.find((opt) => opt.value === event.target.value);
-    if (selected) {
-      setValue(selected.value);
-      dispatch(setProductTypeCode(selected.productTypeCode || ""));
-      dispatch(setProductTypeName(selected.label || ""));
-      dispatch(setProductTypeId(selected.value));
-      if (onChange) onChange(selected.value);
+    if (!selected) return;
+
+    setValue(selected.value);
+    onChange?.(selected.value);
+
+    if (!safeAllOptions?.length) {
+      dispatch(setTriggeredBy(fetchVersions ? "version" : "productType"));
+      if (!fetchVersions) {
+        dispatch(setProductTypeCode(selected.productTypeCode || ""));
+        dispatch(setProductTypeName(selected.label));
+        dispatch(setProductTypeId(selected.value));
+        Cookies.set("productType", JSON.stringify(selected), { expires: 365 });
+      } else {
+        dispatch(setVersionId(selected.value));
+      }
     }
-    if (!fetchVersions && selected)
-      Cookies.set("productType", JSON.stringify(selected), { expires: 365 });
   };
 
   return (
@@ -152,7 +188,11 @@ const CustomDropdown: React.FC<
         disabled={disabled}
         renderValue={(selected) => {
           const selectedOption = options.find((opt) => opt.value === selected);
-          return selectedOption?.label || "";
+          return (
+            <span className="ellipsis-label" title={selectedOption?.label}>
+              {selectedOption?.label || ""}
+            </span>
+          );
         }}
         input={
           <OutlinedInput

@@ -35,15 +35,15 @@ export const fetchProductTypes = async (
   }));
 };
 
-export const fetchLookupVersions = async () => {
+export const fetchLookupVersions = async (productTypeId: string) => {
   const requestBody = {
-    filters: {},
+    filters: { productTypeId },
     includeFields: {
       lookupVersions: ["id", "versionName", "createdAt"],
     },
     orderBy: "desc",
-    pageLimit: 100,
-    page: 1,
+    sortBy: "createdAt",
+    maxPageLimit: true,
   };
 
   const encodedData = encodeURIComponent(JSON.stringify(requestBody));

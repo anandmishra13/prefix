@@ -11,6 +11,7 @@ import ProductOrderActionButtons from "./ProductOrderActionButtons";
 import { formatDateMMDDYYYY } from "@/utils/formatters";
 import { ProductOrderData, ReqBody } from "../interface";
 import { selectSearchQuery } from "@/app/store/searchSlice";
+import EllipsisTooltip from "@/components/EllipsisTooltip";
 
 export default function ProductOrdersTable() {
   const router = useRouter();
@@ -157,7 +158,11 @@ export default function ProductOrdersTable() {
       {
         id: "productType",
         label: "Product Name",
-        render: (_: unknown, row: ProductOrderData) => row.productType,
+        render: (_: unknown, row: ProductOrderData) => (
+          <EllipsisTooltip title={row.productType}>
+            {row.productType}
+          </EllipsisTooltip>
+        ),
       },
       {
         id: "finalizedDate",

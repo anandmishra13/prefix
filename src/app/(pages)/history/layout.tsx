@@ -47,7 +47,7 @@ export default function HistoryLayout({
             <>
               <CustomDropdown />
               <CustomSearchBar
-                keyword="Order history"
+                keyword=""
                 value={searchValue}
                 onSearch={onSearch}
                 sx={{ paddingInline: "0.7rem" }}
