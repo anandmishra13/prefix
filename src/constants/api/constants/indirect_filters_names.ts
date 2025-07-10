@@ -3,5 +3,6 @@ export const ACTIVE_PRODUCT_TYPE = "productTypeIsActive";
 export const PRODUCT_TYPE_CODE = "productTypeCode";
 export const MULTIPLE_IDENTIFIERS = "identifiers";
 export const USER_NAME = "userName";
+export const USER_ID = "userId";
 export const GLOBAL_SEARCH = "globalSearch";
 export const MULTIPLE_ITEM_NUMBERS = "itemNumbers";
