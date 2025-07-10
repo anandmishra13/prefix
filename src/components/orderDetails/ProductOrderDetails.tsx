@@ -28,7 +28,7 @@ const ProductDetails: React.FC<Props> = ({
     if (submissionsHistory.length === 0) {
       setLoader(true);
       const historyData = await fetchsubmissionVersion(orderID);
-      // setLoader(false);
+      setLoader(false);
       setSubmissionsHistory(historyData);
     }
     setOpen(true);
