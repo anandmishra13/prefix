@@ -13,8 +13,10 @@ import {
   setCFCOSearchQuery,
 } from "@/app/store/cfcoSearchSlice";
 import { usePathname } from "next/navigation";
+import { withPermission } from "@/lib/withPermission";
+import { Permission } from "@/constants/app/permissions";
 
-export default function CfcoLayout({
+function CfcoLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -90,3 +92,5 @@ export default function CfcoLayout({
     </Box>
   );
 }
+
+export default withPermission(CfcoLayout, Permission.CfCoRead);

@@ -1,11 +1,22 @@
 import Drawer from "@mui/material/Drawer";
 import List from "@mui/material/List";
-import { Toolbar } from "@mui/material";
+import { Toolbar, Tooltip } from "@mui/material";
 import styles from "@/components/navbars/navbars.module.scss";
 import NavItem from "@/components/navbars/NavItem";
 import Icon from "@/components/IconConfig";
 
-const navItems = [
+import { usePermissions } from "@/app/PermissionsProvider";
+import { Permission } from "@/constants/app/permissions";
+
+interface NavEntry {
+  label: string;
+  href: string;
+  icon: React.ReactNode;
+  permission?: Permission;
+  disabled?: boolean;
+}
+
+const navItems: NavEntry[] = [
   {
     label: "Product Orders",
     href: "/productOrder",
@@ -15,18 +26,13 @@ const navItems = [
     label: "CF/CO Mapping",
     href: "/cfco",
     icon: <Icon name="workflowSquare" size={20} />,
+    permission: Permission.CfCoRead,
   },
   {
     label: "History",
     href: "/history",
     icon: <Icon name="history" size={20} />,
   },
-  // {
-  //   label: "Role Mapping",
-  //   href: "/role-mapping",
-  //   icon: <Icon name="userSettings" size={20} />,
-  //   disabled: false,
-  // },
   {
     label: "Help",
     href: "/docs/coming_soon.pdf",
@@ -36,13 +42,32 @@ const navItems = [
 ];
 
 export default function SideNavbar() {
+  const { permissionsLoaded, hasPermission } = usePermissions();
+
   return (
     <Drawer variant="permanent" className={styles.drawer}>
       <Toolbar />
       <List disablePadding className={styles.navList}>
-        {navItems.map((item) => (
-          <NavItem key={item.label} {...item} />
-        ))}
+        {navItems.map(({ permission, disabled: explicitDisabled, ...item }) => {
+          const isDisabled = explicitDisabled ?? (
+            permission
+              ? !permissionsLoaded || !hasPermission(...permission.split(":") as [string,string])
+              : false
+          );
+
+          // Tooltip text for disabled items
+          const tooltipText = isDisabled
+            ? "No required permission"
+            : item.label;
+
+          return (
+            <Tooltip key={item.label} title={tooltipText}>
+              <span>
+                <NavItem {...item} disabled={isDisabled} />
+              </span>
+            </Tooltip>
+          );
+        })}
       </List>
     </Drawer>
   );
