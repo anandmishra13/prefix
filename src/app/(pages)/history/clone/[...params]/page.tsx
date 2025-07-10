@@ -278,6 +278,7 @@ const HistoryClone = () => {
                   visibleIn: "edit",
                 },
               ]}
+              itemNumber={productDetails.orderId}
             />
 
             {/* Editable Form */}
