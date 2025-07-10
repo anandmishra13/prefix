@@ -33,7 +33,7 @@ const headCells: HeadCellWithWidth[] = [
   // { id: "type", label: "Type", width: "10%" },
   { id: "id", label: "Identifier", width: "15%" },
   { id: "description", label: "Description", width: "40%" },
-  { id: "parent", label: "Parent", width: "10%" },
+  { id: "parent", label: "Parent", width: "25%" },
   { id: "comment", label: "Comment", width: "35%" },
 ];
 
