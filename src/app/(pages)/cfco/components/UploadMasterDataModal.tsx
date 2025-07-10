@@ -6,6 +6,8 @@ import {
   DialogActions,
   Button,
   IconButton,
+  Box,
+  Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useCallback, useRef, useState } from "react";
@@ -16,22 +18,27 @@ import {
   DiffMasterDataApi,
   UploadMasterDataApi,
 } from "@/services/cfco/cfco_service";
-import { DiffEntry } from "@/constants/common/enums/diff_entry";
+import {
+  DiffEntry,
+  NormalizedDiffEntry,
+} from "@/constants/common/enums/diff_entry";
+import { useDispatch } from "react-redux";
+import { setIsVersionUpdated } from "@/features/productType/productTypeSlice";
+import Cookies from "js-cookie";
+import SpinnerLoader from "@/components/SpinnerLoader";
 
 interface ModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-const PRODUCT_TYPE_ID = "4af28a55-b142-4348-bc7c-e1ee39578a3e";
-
 const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
   const fileInputRef = useRef<HTMLInputElement>(null!);
-
+  const dispatch = useDispatch();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [fileURL, setFileURL] = useState<string>("");
-  const [sheetData, setSheetData] = useState<DiffEntry[]>([]);
+  const [sheetData, setSheetData] = useState<NormalizedDiffEntry[]>([]);
   const [step, setStep] = useState<"upload" | "review">("upload");
   const [isLoading, setIsLoading] = useState(false);
   const [showSnackbar, setShowSnackbar] = useState(false);
@@ -46,20 +53,22 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
     setShowSnackbar(true);
   };
 
-  const normalizeDiffData = (rawData: DiffEntry[]): DiffEntry[] => {
-    return rawData.map(
-      (item): DiffEntry => ({
-        changeType: item.changeType,
-        type: item.type || "--",
-        identifier: item.identifier || "--",
-        description: item.description ?? "--",
-        parent: item.parent ?? "--",
-        comment: item.comment ?? "--",
-        changedField: item.changedField ?? "--",
-        oldValue: item.oldValue ?? "--",
-        newValue: item.newValue ?? "--",
-      }),
-    );
+  const normalizeDiffData = (rawData: DiffEntry[]): NormalizedDiffEntry[] => {
+    return rawData.map((item) => {
+      const normalized: NormalizedDiffEntry = {
+        "Change type": item.changeType || "--",
+        Type: item.type || "--",
+        Identifier: item.identifier || "--",
+        Description: item.description ?? "--",
+        Parent: item.parent ?? "--",
+        Comment: item.comment ?? "--",
+        "Changed field": item.changedField ?? "--",
+        "Old value": item.oldValue ?? "--",
+        "New value": item.newValue ?? "--",
+      };
+
+      return normalized;
+    });
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,15 +92,18 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
       });
     }, 100);
   };
+  const cookies = Cookies.get("productType") as string;
+  const cookieData = JSON.parse(cookies);
+  const PRODUCT_TYPE_ID = cookieData.value;
 
-  const handleRemoveFile = useCallback(() => {
+  const handleRemoveFile = () => {
     setSelectedFile(null);
     setUploadProgress(null);
     setSheetData([]);
     setFileURL("");
     setStep("upload");
     if (fileInputRef.current) fileInputRef.current.value = "";
-  }, []);
+  };
 
   const handleClose = useCallback(() => {
     handleRemoveFile();
@@ -110,7 +122,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
       const response = await DiffMasterDataApi(formData);
 
       if (response?.error) {
-        showToast(response?.response?.message || response.error, "error");
+        showToast(response.message || response.error, "error");
         return;
       }
 
@@ -141,6 +153,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
       }
 
       showToast(response.message, "success");
+      dispatch(setIsVersionUpdated(true));
     } catch (err) {
       showToast(`Unhandled error: ${err}`, "error");
     } finally {
@@ -149,6 +162,8 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
       handleRemoveFile();
     }
   };
+
+  if (isLoading && step === "review") return <SpinnerLoader open={isLoading} />;
 
   return (
     <>
@@ -161,7 +176,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
           backdrop: { sx: { backgroundColor: "#D9D9D96B" } },
           paper: {
             sx: {
-              width: step === "upload" ? 600 : 900,
+              width: step === "upload" ? 600 : 950,
               borderRadius: 3,
             },
           },
@@ -172,9 +187,19 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
             fontWeight: 600,
             display: "flex",
             justifyContent: "space-between",
+            alignItems: "center",
           }}
         >
-          Upload New Version
+          <Box>
+            Upload New Version{" "}
+            <Typography
+              component="span"
+              fontWeight={600}
+              color="text.secondary"
+            >
+              ({cookieData.label})
+            </Typography>
+          </Box>
           <IconButton onClick={handleClose} size="small">
             <CloseIcon />
           </IconButton>
@@ -247,6 +272,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
               </Button>
               <Button
                 onClick={handleUpload}
+                disabled={isLoading}
                 variant="contained"
                 sx={{
                   textTransform: "none",
@@ -254,7 +280,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
                   color: "#FFF",
                 }}
               >
-                Submit
+                {isLoading ? "Processing..." : "Submit"}
               </Button>
             </>
           )}

@@ -13,12 +13,10 @@ import {
   setCFCOSearchQuery,
 } from "@/app/store/cfcoSearchSlice";
 import { usePathname } from "next/navigation";
+import { withPermission } from "@/lib/withPermission";
+import { Permission } from "@/constants/app/permissions";
 
-export default function CfcoLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function CfcoLayout({ children }: { children: React.ReactNode }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [productTypeId, setProductTypeId] = useState<string>("");
@@ -57,7 +55,7 @@ export default function CfcoLayout({
             </Button>
 
             <CustomSearchBar
-              keyword="Identifier"
+              keyword=""
               value={searchValue}
               onSearch={onSearch}
               onChange={(e) => handleChange(e)}
@@ -90,3 +88,5 @@ export default function CfcoLayout({
     </Box>
   );
 }
+
+export default withPermission(CfcoLayout, Permission.CfCoRead);

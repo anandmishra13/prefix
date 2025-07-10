@@ -4,12 +4,18 @@ interface ProductTypeState {
   productTypeId: string;
   productTypeCode: string;
   productTypeName: string;
+  isVersionUpdated: boolean;
+  VersionId: string;
+  triggeredBy: "productType" | "version";
 }
 
 const initialState: ProductTypeState = {
   productTypeId: "",
   productTypeCode: "",
   productTypeName: "",
+  VersionId: "",
+  isVersionUpdated: false,
+  triggeredBy: "productType",
 };
 
 const productTypeSlice = createSlice({
@@ -32,6 +38,18 @@ const productTypeSlice = createSlice({
       state.productTypeCode = action.payload.code;
       state.productTypeName = action.payload.name;
     },
+    setIsVersionUpdated: (state, action: PayloadAction<boolean>) => {
+      state.isVersionUpdated = action.payload;
+    },
+    setVersionId: (state, action: PayloadAction<string>) => {
+      state.VersionId = action.payload;
+    },
+    setTriggeredBy: (
+      state,
+      action: PayloadAction<"productType" | "version">,
+    ) => {
+      state.triggeredBy = action.payload;
+    },
   },
 });
 
@@ -40,5 +58,8 @@ export const {
   setProductTypeCode,
   setProductTypeName,
   setProductType,
+  setIsVersionUpdated,
+  setVersionId,
+  setTriggeredBy,
 } = productTypeSlice.actions;
 export default productTypeSlice.reducer;
