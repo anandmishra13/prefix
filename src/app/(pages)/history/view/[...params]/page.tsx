@@ -25,7 +25,7 @@ const HistoryDetailsPage = () => {
   const hasFetched = useRef(false);
   const [orderFields, setOrderFields] = useState<FieldItem[]>();
   const [systemField, setSystemField] = useState<FieldItem[]>();
-  const [paxVersion, setPaxVersion] = useState({ major: "", minor: "" });
+  const [paxTag, setPaxTag] = useState<string>();
 
   useEffect(() => {
     const paramsData = params?.params || [];
@@ -78,10 +78,7 @@ const HistoryDetailsPage = () => {
 
         setOrderFields(orderFields);
         setSystemField(systemFieldArray);
-        setPaxVersion({
-          major: orderHistory.paxMajor,
-          minor: orderHistory.paxMinor,
-        });
+        setPaxTag(orderHistory.paxTag);
         setData(json);
         setLoading(false);
       } catch (err) {
@@ -93,8 +90,8 @@ const HistoryDetailsPage = () => {
     fetchData();
   }, [productTypeCode, params]);
 
-  const handlePaxChange = (key: "major" | "minor", value: string) => {
-    setPaxVersion((prev) => ({ ...prev, [key]: value }));
+  const handlePaxChange = (value: string) => {
+    setPaxTag(value);
   };
 
   const handleOrderFieldChange = (cfKey: string, newValue: string) => {
@@ -162,7 +159,7 @@ const HistoryDetailsPage = () => {
             : []
         }
         systemFields={[]}
-        paxVersion={paxVersion ? paxVersion : { major: "", minor: "" }}
+        paxTags={paxTag ?? ""}
         onChange={() => {}}
         onPaxChange={() => {}}
         handleOrderFieldChange={handleOrderFieldChange}
@@ -180,7 +177,7 @@ const HistoryDetailsPage = () => {
         <Divider sx={{ mb: 2 }} />
 
         <SystemFields
-          paxVersion={paxVersion}
+          paxTags={paxTag}
           onPaxChange={handlePaxChange}
           systemFields={
             systemField

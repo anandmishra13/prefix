@@ -4,32 +4,17 @@ import { Box, Typography, Divider, Checkbox } from "@mui/material";
 import CustomDropdown from "../customDropdown";
 import SystemFields from "./SystemFields";
 import { Props } from "@/interfaces/editProduct";
-import { useEffect } from "react";
 
 const EditProductOrder: React.FC<Props> = ({
   orderFields,
   systemFields,
-  paxVersion,
+  paxTags,
   onChange,
   onPaxChange,
   mode,
   onValidityChange,
   handleOrderFieldChange,
 }) => {
-  // const [paxTags, setPaxTags] = useState<unknown>();
-  useEffect(() => {
-    const fetchPaxTags = async () => {
-      try {
-        const res = await fetch("/api/pax_tags/list");
-        if (res.ok) throw new Error("Faild to fetch the data");
-        const json = await res.json();
-        console.log("json", json);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    fetchPaxTags();
-  }, []);
   return (
     <Box sx={{ backgroundColor: "white", borderRadius: 2, padding: 2 }}>
       <Typography gutterBottom fontSize={"1rem"} fontWeight={"600"}>
@@ -140,7 +125,7 @@ const EditProductOrder: React.FC<Props> = ({
 
             <SystemFields
               systemFields={systemFields}
-              paxVersion={paxVersion}
+              paxTags={paxTags}
               onChange={onChange}
               onValidityChange={onValidityChange}
               mode={mode}

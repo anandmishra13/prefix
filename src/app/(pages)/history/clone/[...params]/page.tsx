@@ -22,7 +22,7 @@ import { AlertType } from "@/app/(pages)/productOrder/interface";
 
 const HistoryClone = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
-  const [paxVersion, setPaxVersion] = useState({ major: "", minor: "" });
+  const [paxTag, setPaxTag] = useState<string>();
   const [loading, setLoading] = useState(true);
   const params = useParams();
   const router = useRouter();
@@ -93,10 +93,7 @@ const HistoryClone = () => {
 
         setOrderFields(fields);
         setSystemFields(updatedSystemFields);
-        setPaxVersion({
-          major: json.orderHistory.paxMajor,
-          minor: json.orderHistory.paxMinor,
-        });
+        setPaxTag(json.orderHistory.paxTag);
         setItemData({
           clonedFromOrderHistoryId: paramsData[0],
         });
@@ -130,8 +127,8 @@ const HistoryClone = () => {
     );
   };
 
-  const handlePaxChange = (key: "major" | "minor", value: string) => {
-    setPaxVersion((prev) => ({ ...prev, [key]: value }));
+  const handlePaxChange = (value: string) => {
+    setPaxTag(value);
   };
 
   const handleSuccess = () => {
@@ -177,8 +174,8 @@ const HistoryClone = () => {
         },
         {} as Record<string, string | number>,
       );
-    systemFieldsPayload.paxMajor = +paxVersion.major;
-    systemFieldsPayload.paxMinor = +paxVersion.minor;
+    systemFieldsPayload.paxTag = paxTag as string;
+    // systemFieldsPayload.paxMinor = +paxVersion.minor;
     systemFieldsPayload.unitId = +systemFieldsPayload.unitId;
 
     const payload = {
@@ -284,7 +281,7 @@ const HistoryClone = () => {
             <EditProductOrder
               orderFields={orderFields}
               systemFields={systemFields as FieldItem[]}
-              paxVersion={paxVersion}
+              paxTags={paxTag}
               onChange={handleFieldChange}
               onPaxChange={handlePaxChange}
               mode="edit"

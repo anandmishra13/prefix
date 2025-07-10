@@ -17,7 +17,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 
 const EditProductOrderPage = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
-  const [paxVersion, setPaxVersion] = useState({ major: "", minor: "" });
+  const [paxTag, setPaxTag] = useState<string>();
   const [loading, setLoading] = useState(true);
   const [itemData, setItemData] = useState<ItemData>();
   const [open, setOpen] = useState(false);
@@ -88,10 +88,7 @@ const EditProductOrderPage = () => {
 
         setOrderFields(orderFields);
         setSystemFields(systemField);
-        setPaxVersion({
-          major: "",
-          minor: "",
-        });
+        setPaxTag("");
         const metaData = json.metadata;
         setItemData({
           itemNumber: metaData.orderDetails.itemNumber,
@@ -139,9 +136,9 @@ const EditProductOrderPage = () => {
     );
   };
 
-  const handlePaxChange = (key: "major" | "minor", value: string) => {
+  const handlePaxChange = (value: string) => {
     setIsFormChanged(true);
-    setPaxVersion((prev) => ({ ...prev, [key]: value }));
+    setPaxTag(value);
   };
 
   const handleSuccess = () => {
@@ -186,8 +183,8 @@ const EditProductOrderPage = () => {
         },
         {} as Record<string, string | number>,
       );
-    systemFieldsPayload.paxMajor = +paxVersion.major;
-    systemFieldsPayload.paxMinor = +paxVersion.minor;
+    systemFieldsPayload.paxTag = paxTag as string;
+    // systemFieldsPayload.paxMinor = +paxVersion.minor;
     systemFieldsPayload.unitId = +systemFieldsPayload.unitId;
 
     const payload = {
@@ -284,7 +281,7 @@ const EditProductOrderPage = () => {
           <EditProductOrder
             orderFields={orderFields}
             systemFields={systemFields as FieldItem[]}
-            paxVersion={paxVersion}
+            paxTags={paxTag}
             onChange={handleFieldChange}
             onPaxChange={handlePaxChange}
             mode="edit"
