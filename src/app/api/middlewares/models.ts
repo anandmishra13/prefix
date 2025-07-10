@@ -10,7 +10,7 @@ export const SessionSchema = z.object({
   name: z.string(),
   azureUserId: z.string(),
   isActive: z.boolean(),
-  featPermissions: z.record(PermissionSchema).optional(),
+  featPermissions: z.array(PermissionSchema),
   azureAdRoles: z.array(z.string()).optional(),
 });
 

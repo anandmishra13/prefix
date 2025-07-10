@@ -54,8 +54,7 @@ const FiltersSchema = z.object({
   submissionVersion: z.string().optional(),
   lookupVersionId: z.string().uuid().optional(),
   createdByUserId: z.string().uuid().optional(),
-  paxMajor: z.number().optional(),
-  paxMinor: z.number().optional(),
+  paxTag: z.string().optional(),
   itemNumbers: z.array(z.string()).optional().default([]),
   globalSearch: z.string().optional(),
 });

@@ -24,8 +24,7 @@ export const SubmitCloneOrderSchema = z.object({
 
     processArea: z.nativeEnum(ProcessAreasOptions),
 
-    paxMajor: z.number().int("Must be a whole number"), //todo: not sure if accepted
-    paxMinor: z.number().int("Must be a whole number"), //todo: not sure if accepted
+    paxTag: z.string(),
   }),
 
   changedOrderData: z.object({
