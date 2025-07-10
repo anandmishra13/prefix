@@ -13,7 +13,6 @@ import {
   TableHead,
   TableRow,
   TableSortLabel,
-  Tooltip,
 } from "@mui/material";
 import {
   DynamicTableProps,
@@ -28,6 +27,7 @@ import {
   paperStyle,
 } from "@/components/DynamicTable/table.styles";
 import Icon from "@/components/IconConfig";
+import EllipsisTooltip from "@/components/EllipsisTooltip";
 
 interface MemoizedTableRowProps<T extends RowData> {
   row: T;
@@ -53,19 +53,9 @@ function TableRowComponent<T extends RowData>({
           {col.render ? (
             col.render(row[col.id], row)
           ) : (
-            <Tooltip title={String(row[col.id] ?? "-")} arrow>
-              <span
-                style={{
-                  display: "inline-block",
-                  width: "100%",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {String(row[col.id] ?? "-")}
-              </span>
-            </Tooltip>
+            <EllipsisTooltip title={String(row[col.id] ?? "-")}>
+              {String(row[col.id] ?? "-")}
+            </EllipsisTooltip>
           )}
         </TableCell>
       ))}
