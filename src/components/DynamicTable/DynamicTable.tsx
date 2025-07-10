@@ -13,6 +13,7 @@ import {
   TableHead,
   TableRow,
   TableSortLabel,
+  Tooltip,
 } from "@mui/material";
 import {
   DynamicTableProps,
@@ -49,9 +50,23 @@ function TableRowComponent<T extends RowData>({
           sx={tableCellStyle}
           align={col.align as "left" | "center" | "right"}
         >
-          {col.render
-            ? col.render(row[col.id], row)
-            : String(row[col.id] ?? "-")}
+          {col.render ? (
+            col.render(row[col.id], row)
+          ) : (
+            <Tooltip title={String(row[col.id] ?? "-")} arrow>
+              <span
+                style={{
+                  display: "inline-block",
+                  width: "100%",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {String(row[col.id] ?? "-")}
+              </span>
+            </Tooltip>
+          )}
         </TableCell>
       ))}
       {showEditAction && onEdit && (

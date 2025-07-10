@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { TableRow, TableCell, IconButton } from "@mui/material";
+import { TableRow, TableCell, IconButton, Tooltip } from "@mui/material";
 import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
 import { CFData } from "@/interfaces/cfco";
 import {
@@ -36,18 +36,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             {open ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
           </IconButton>
         </TableCell>
-        {/* <TableCell
-          sx={{
-            ...tableCellStyle,
-            width: 100,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            maxWidth: 120,
-          }}
-        >
-          {row.type}
-        </TableCell> */}
+
         <TableCell
           sx={{
             ...tableCellStyle,
@@ -58,8 +47,11 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             maxWidth: 180,
           }}
         >
-          {row.id}
+          <Tooltip title={row.id} arrow>
+            <span>{row.id}</span>
+          </Tooltip>
         </TableCell>
+
         <TableCell
           sx={{
             ...tableCellStyle,
@@ -70,8 +62,11 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             maxWidth: 220,
           }}
         >
-          {row.description}
+          <Tooltip title={row.description || ""} arrow>
+            <span>{row.description}</span>
+          </Tooltip>
         </TableCell>
+
         <TableCell
           sx={{
             ...tableCellStyle,
@@ -82,8 +77,11 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             maxWidth: 180,
           }}
         >
-          {row.parent}
+          <Tooltip title={row.parent || ""} arrow>
+            <span>{row.parent}</span>
+          </Tooltip>
         </TableCell>
+
         <TableCell
           sx={{
             ...tableCellStyle,
@@ -94,7 +92,9 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             maxWidth: 260,
           }}
         >
-          {row.comment}
+          <Tooltip title={row.comment || ""} arrow>
+            <span>{row.comment}</span>
+          </Tooltip>
         </TableCell>
       </TableRow>
 
@@ -113,7 +113,9 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 120,
               }}
             >
-              {co.id}
+              <Tooltip title={co.id} arrow>
+                <span>{co.id}</span>
+              </Tooltip>
             </TableCell>
             <TableCell
               sx={{
@@ -125,8 +127,11 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 180,
               }}
             >
-              {co.description}
+              <Tooltip title={co.description || ""} arrow>
+                <span>{co.description}</span>
+              </Tooltip>
             </TableCell>
+
             <TableCell
               sx={{
                 ...tableCellStyle,
@@ -137,8 +142,11 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 220,
               }}
             >
-              {co.parent}
+              <Tooltip title={co.parent || ""} arrow>
+                <span>{co.parent}</span>
+              </Tooltip>
             </TableCell>
+
             <TableCell
               sx={{
                 ...tableCellStyle,
@@ -149,8 +157,11 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 180,
               }}
             >
-              {co.comment}
+              <Tooltip title={co.comment || ""} arrow>
+                <span>{co.comment}</span>
+              </Tooltip>
             </TableCell>
+
             <TableCell
               sx={{
                 ...tableCellStyle,
@@ -161,7 +172,9 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 260,
               }}
             >
-              {co.comment}
+              <Tooltip title={co.comment || ""} arrow>
+                <span>{co.comment}</span>
+              </Tooltip>
             </TableCell>
           </TableRow>
         ))}

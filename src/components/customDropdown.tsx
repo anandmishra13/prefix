@@ -152,7 +152,11 @@ const CustomDropdown: React.FC<
         disabled={disabled}
         renderValue={(selected) => {
           const selectedOption = options.find((opt) => opt.value === selected);
-          return selectedOption?.label || "";
+          return (
+            <span className="ellipsis-label" title={selectedOption?.label}>
+              {selectedOption?.label || ""}
+            </span>
+          );
         }}
         input={
           <OutlinedInput

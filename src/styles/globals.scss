@@ -17,7 +17,7 @@
   &:hover .MuiOutlinedInput-notchedOutline,
   &.Mui-focused .MuiOutlinedInput-notchedOutline {
     border: 1px solid #d0d5dd !important;
-    border: 1px solid #d0d5dd !important;
+    border: 2px solid #a4a4a5 !important;
   }
 }
 .dynamic-table-wrapper {
@@ -303,4 +303,12 @@
   flex-wrap: wrap;
   flex-direction: column;
   gap: 16px;
+}
+
+.ellipsis-label {
+  display: block;
+  max-width: calc(100% - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
