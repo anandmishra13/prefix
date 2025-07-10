@@ -17,9 +17,9 @@ export interface Props {
   mode: string;
   orderFields: FieldItem[];
   systemFields: FieldItem[];
-  paxVersion?: PaxVersion;
+  paxTags?: string;
   onChange: (key: string, value: string) => void;
-  onPaxChange: (key: "major" | "minor", value: string) => void;
+  onPaxChange: (value: string) => void;
   onValidityChange?: (isValid: boolean) => void;
   handleOrderFieldChange: (key: string, value: string) => void;
 }

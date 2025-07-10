@@ -19,10 +19,13 @@ import { parseOrderHistoryFieldsFromConfig } from "@/utils/common/parseOrderHist
 import CustomSnackbar from "@/components/CustomSnackbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { AlertType } from "@/app/(pages)/productOrder/interface";
+import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
+import { withPermission } from "@/lib/withPermission";
+import { Permission } from "@/constants/app/permissions";
 
 const HistoryClone = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
-  const [paxVersion, setPaxVersion] = useState({ major: "", minor: "" });
+  const [paxTag, setPaxTag] = useState<string>(DEFAULT_PAX_TAG);
   const [loading, setLoading] = useState(true);
   const params = useParams();
   const router = useRouter();
@@ -92,10 +95,7 @@ const HistoryClone = () => {
 
         setOrderFields(fields);
         setSystemFields(updatedSystemFields);
-        setPaxVersion({
-          major: json.orderHistory.paxMajor,
-          minor: json.orderHistory.paxMinor,
-        });
+        setPaxTag(json.orderHistory.paxTag);
         setItemData({
           clonedFromOrderHistoryId: paramsData[0],
         });
@@ -129,8 +129,8 @@ const HistoryClone = () => {
     );
   };
 
-  const handlePaxChange = (key: "major" | "minor", value: string) => {
-    setPaxVersion((prev) => ({ ...prev, [key]: value }));
+  const handlePaxChange = (value: string) => {
+    setPaxTag(value);
   };
 
   const handleSuccess = () => {
@@ -176,8 +176,8 @@ const HistoryClone = () => {
         },
         {} as Record<string, string | number>,
       );
-    systemFieldsPayload.paxMajor = +paxVersion.major;
-    systemFieldsPayload.paxMinor = +paxVersion.minor;
+    systemFieldsPayload.paxTag = paxTag as string;
+    // systemFieldsPayload.paxMinor = +paxVersion.minor;
     systemFieldsPayload.unitId = +systemFieldsPayload.unitId;
 
     const payload = {
@@ -284,7 +284,7 @@ const HistoryClone = () => {
             <EditProductOrder
               orderFields={orderFields}
               systemFields={systemFields as FieldItem[]}
-              paxVersion={paxVersion}
+              paxTags={paxTag}
               onChange={handleFieldChange}
               onPaxChange={handlePaxChange}
               mode="edit"
@@ -355,4 +355,4 @@ const HistoryClone = () => {
   );
 };
 
-export default HistoryClone;
+export default withPermission(HistoryClone, Permission.HistoryCloneInsert);

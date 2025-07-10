@@ -22,6 +22,9 @@ import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/mo
 import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
 import { incrementNumericString } from "@/utils/api/increment_numric_string";
 import { submitToPipeline } from "@/utils/api/submit_to_azure_pipeline";
+import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
+import { MODULE } from "@/constants/api/enums/module_names";
+import { ACTION } from "@/constants/api/enums/actions";
 
 interface ListLookupVersionsResponse {
   list: Array<{
@@ -76,6 +79,8 @@ export const SubmitEditOrder = async (
   session: SessionSchemaDetails,
   tx: TxType,
 ): Promise<[object, number]> => {
+  authorizePaxTagChange(req.systemFields.paxTag, session.featPermissions);
+
   req.productTypeCode = await validateProductTypeAndLookupVersionCombo(
     req.productTypeId,
     req.lookupVersionId,
@@ -111,6 +116,27 @@ export const SubmitEditOrder = async (
     { message: "Successfully submitted", orderHistoryId: orderHistoryId },
     200,
   ];
+};
+
+const authorizePaxTagChange = (
+  paxTag: string,
+  featPermissions: SessionSchemaDetails["featPermissions"],
+) => {
+  if (paxTag === DEFAULT_PAX_TAG) return;
+
+  for (const perm of featPermissions) {
+    if (
+      perm.moduleName === MODULE.API_EDIT_PAGE_PAX_TAG &&
+      perm.action === ACTION.INSERT
+    )
+      return;
+  }
+
+  throw new CustomAPIError({
+    clientMessage: "Pax Tag not authorized to change!",
+    innerError: "Pax Tag not authorized to change!",
+    statusCode: 403,
+  });
 };
 
 const validateProductTypeAndLookupVersionCombo = async (
@@ -343,12 +369,11 @@ const createOrderHistory = async ({
     lookupVersionId: req.lookupVersionId,
     encodedOrderData: tactonOrderDetails,
     decodedOrderData: decodedTactonOrderData,
-    paxMajor: req.systemFields.paxMajor.toString(),
-    paxMinor: req.systemFields.paxMinor.toString(),
+    paxTag: req.systemFields.paxTag,
     pipelineStatus: pipelineStatus,
     pipelineStatusUrl: pipelineStatusUrl,
     productNo: req.systemFields.productNo,
-    unitId: req.systemFields.unitId,
+    unitId: req.systemFields.unitId.toString(),
     dataServerArea: req.systemFields.dataServerArea,
     alarmServerArea: req.systemFields.alarmServerArea,
     processArea: req.systemFields.processArea,

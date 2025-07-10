@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { usePermissions } from "@/app/PermissionsProvider";
+import SpinnerLoader from "@/components/SpinnerLoader";
 
 /**
  * Wraps a component with a permission check.
@@ -27,7 +28,11 @@ export function withPermission<P extends object>(
     }, [permissionsLoaded, hasPermission, router]);
 
     if (!permissionsLoaded) {
-      return <div>Loading...</div>;
+      return (
+        <div>
+          <SpinnerLoader open={true} />
+        </div>
+      );
     }
     return <WrappedComponent {...props} />;
   };
