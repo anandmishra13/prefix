@@ -8,6 +8,7 @@ import {
   subTableCellStyle,
   tableCellStyle,
 } from "../DynamicTable/table.styles";
+import EllipsisTooltip from "@/components/EllipsisTooltip";
 
 interface CFRowProps {
   row: CFData;
@@ -36,18 +37,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             {open ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
           </IconButton>
         </TableCell>
-        {/* <TableCell
-          sx={{
-            ...tableCellStyle,
-            width: 100,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            maxWidth: 120,
-          }}
-        >
-          {row.type}
-        </TableCell> */}
+
         <TableCell
           sx={{
             ...tableCellStyle,
@@ -58,8 +48,9 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             maxWidth: 180,
           }}
         >
-          {row.id}
+          <span>{row.id}</span>
         </TableCell>
+
         <TableCell
           sx={{
             ...tableCellStyle,
@@ -70,8 +61,11 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             maxWidth: 220,
           }}
         >
-          {row.description}
+          <EllipsisTooltip title={row.description}>
+            <span>{row.description}</span>
+          </EllipsisTooltip>
         </TableCell>
+
         <TableCell
           sx={{
             ...tableCellStyle,
@@ -82,8 +76,9 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             maxWidth: 180,
           }}
         >
-          {row.parent}
+          <span>{row.parent}</span>
         </TableCell>
+
         <TableCell
           sx={{
             ...tableCellStyle,
@@ -94,7 +89,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             maxWidth: 260,
           }}
         >
-          {row.comment}
+          <span>{row.comment}</span>
         </TableCell>
       </TableRow>
 
@@ -113,7 +108,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 120,
               }}
             >
-              {co.id}
+              <span>{co.id}</span>
             </TableCell>
             <TableCell
               sx={{
@@ -125,8 +120,11 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 180,
               }}
             >
-              {co.description}
+              <EllipsisTooltip title={row.description}>
+                <span>{co.description}</span>
+              </EllipsisTooltip>
             </TableCell>
+
             <TableCell
               sx={{
                 ...tableCellStyle,
@@ -137,8 +135,9 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 220,
               }}
             >
-              {co.parent}
+              <span>{co.parent}</span>
             </TableCell>
+
             <TableCell
               sx={{
                 ...tableCellStyle,
@@ -149,8 +148,9 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 180,
               }}
             >
-              {co.comment}
+              <span>{co.comment}</span>
             </TableCell>
+
             <TableCell
               sx={{
                 ...tableCellStyle,
@@ -161,7 +161,7 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
                 maxWidth: 260,
               }}
             >
-              {co.comment}
+              <span>{co.comment}</span>
             </TableCell>
           </TableRow>
         ))}

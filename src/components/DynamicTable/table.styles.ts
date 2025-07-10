@@ -30,7 +30,6 @@ export const tableCellStyle: SxProps<Theme> = {
 };
 
 export const subTableCellStyle: SxProps<Theme> = {
-  px: 1,
   fontSize: "0.85rem",
   verticalAlign: "middle",
   width: 200,

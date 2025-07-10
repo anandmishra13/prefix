@@ -64,7 +64,6 @@ const HistoryClone = () => {
         const response = await fetch(
           `/api/order_histories/clone/get?data=${encodedData}`,
         );
-        console.log("response", response);
         if (!response.ok) {
           throw new Error("Failed to fetch product orders");
         }
