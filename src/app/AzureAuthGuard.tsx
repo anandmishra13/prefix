@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useSession, signIn } from "next-auth/react";
+import SpinnerLoader from "@/components/SpinnerLoader";
 
 export default function AzureAuthGuard({
   children,
@@ -22,7 +23,7 @@ export default function AzureAuthGuard({
     }
   }, [session, status]);
 
-  if (status === "loading") return <p>Loading auth...</p>;
+  if (status === "loading") return <SpinnerLoader open={true} />;
 
   return <>{session && session?.user ? children : <></>}</>;
 }
