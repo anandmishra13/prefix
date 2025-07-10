@@ -8,11 +8,12 @@ import {
   Edit,
   CheckCircle,
 } from "@mui/icons-material";
-import { DiffEntry } from "@/constants/common/enums/diff_entry";
+import { NormalizedDiffEntry } from "@/constants/common/enums/diff_entry";
 import CustomDropdown from "@/components/customDropdown";
 import { Option } from "../../../../interfaces/dropDown";
 
 const getChangeTypeIcon = (type: string) => {
+  //  const type = entry["Change type"]?.toUpperCase();
   switch (type) {
     case ChangeTypes.ADDED:
       return <AddCircle style={{ color: "green", verticalAlign: "middle" }} />;
@@ -29,7 +30,7 @@ const getChangeTypeIcon = (type: string) => {
 interface ReviewStepProps {
   selectedFile: File | null;
   fileURL: string | null;
-  sheetData: DiffEntry[];
+  sheetData: NormalizedDiffEntry[];
 }
 
 const ReviewStep: React.FC<ReviewStepProps> = ({
@@ -40,21 +41,26 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [changeTypeQuery, setChangeTypeQuery] = useState<string>("");
 
-  const filteredData = useMemo<DiffEntry[]>(() => {
+  const filteredData = useMemo<NormalizedDiffEntry[]>(() => {
+    let filtered = [...sheetData]; // Make a shallow copy
+
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      sheetData = sheetData.filter((row) =>
+      filtered = filtered.filter((row) =>
         Object.values(row).some((value) =>
           String(value).toLowerCase().includes(query),
         ),
       );
     }
-    if (changeTypeQuery && changeTypeQuery != "NONE") {
-      sheetData = sheetData.filter(
-        (row) => row.changeType.toUpperCase() == changeTypeQuery.toUpperCase(),
-      );
+
+    if (changeTypeQuery && changeTypeQuery !== "NONE") {
+      filtered = filtered.filter((row) => {
+        const type = row["Change type"];
+        return type?.toUpperCase() === changeTypeQuery.toUpperCase();
+      });
     }
-    return sheetData;
+
+    return filtered;
   }, [searchQuery, sheetData, changeTypeQuery]);
 
   const changeTypeOptions: Option[] = [
@@ -118,7 +124,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
         sx={{
           overflowX: "auto",
           height: "100%",
-          minHeight: 200,
+          minHeight: 250,
           maxHeight: 250,
         }}
       >
@@ -173,7 +179,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                   {Object.entries(row).map(([key, value], i, arr) => {
                     const isLast = i === arr.length - 1;
                     const noWrap = key === "identifier" || key === "parent";
-                    const isChangeType = key === "changeType";
+                    const isChangeType = key === "Change type";
 
                     return (
                       <td
@@ -191,7 +197,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
                               marginLeft: 15,
                             }}
                           >
-                            {getChangeTypeIcon(String(value))}
+                            {getChangeTypeIcon(value)}
                           </span>
                         ) : (
                           String(
