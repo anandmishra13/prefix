@@ -14,8 +14,6 @@ const ProductDetails: React.FC<Props> = ({
   mode,
   itemNumber = "",
 }) => {
-  console.log(productDetails);
-
   const [open, setOpen] = useState(false);
   const [submissionsHistory, setSubmissionsHistory] = useState<
     submissionHistory[]
