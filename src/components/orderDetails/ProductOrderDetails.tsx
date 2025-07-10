@@ -89,18 +89,18 @@ const ProductDetails: React.FC<Props> = ({
                 field.label === "Submission Version") && (
                 <>
                   {field.submitted === "00 Times Submitted" ? (
-                    <Box
-                      sx={{
-                        color: "#ccc",
-                        cursor: "not-allowed",
-                      }}
-                    >
-                      <Tooltip title="No submitted history present">
+                    <Tooltip title="No submitted history present">
+                      <Box
+                        sx={{
+                          color: "#ccc",
+                          cursor: "not-allowed",
+                        }}
+                      >
                         <IconButton disabled aria-label="No Submission History">
                           <Icon name="view" size={15} />
                         </IconButton>
-                      </Tooltip>
-                    </Box>
+                      </Box>
+                    </Tooltip>
                   ) : (
                     <IconButton
                       onClick={handleOpen}
