@@ -6,5 +6,6 @@ export enum MODULE {
   API_PRODUCT_TYPES = "api.product_types",
   API_ROLE_MAPPINGS = "api.role_mappings",
   API_USERS = "api.users",
-  API_PAX_TAG = "api.pax_tag",
+  API_EDIT_PAGE_PAX_TAG = "api.edit_page_pax_tag",
+  API_CLONE_PAGE_PAX_TAG = "api.clone_page_pax_tag",
 }
