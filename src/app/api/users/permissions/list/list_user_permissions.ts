@@ -1,7 +1,7 @@
 import { permissions, roleMappings, rolePermissions } from "@/db/schema";
 import { ListUsersPermissionsRequest } from "./models";
 import db from "@/db/client";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, ilike } from "drizzle-orm";
 
 export const ExecuteListUserPermissions = async (
   req: ListUsersPermissionsRequest,
@@ -18,7 +18,12 @@ export const ExecuteListUserPermissions = async (
       eq(roleMappings.id, rolePermissions.roleMappingId),
     )
     .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
-    .where(and(inArray(roleMappings.azureAdRole, req.azureAdRoles)));
+    .where(
+      and(
+        ilike(permissions.moduleName, "%app.%"),
+        inArray(roleMappings.azureAdRole, req.azureAdRoles),
+      ),
+    );
 
   return [res, 200];
 };
