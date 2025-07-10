@@ -18,8 +18,6 @@ import {
 import { CustomDropdownIcon } from "./customDropdownIcon";
 import { fetchLookupVersions, fetchProductTypes } from "@/services/common";
 import Cookies from "js-cookie";
-// import { useProductTypes } from "@/services/productTypes/useProductTypes";
-// import { ApiVersion } from "@/interfaces";
 
 interface Option {
   value: string;
@@ -27,18 +25,6 @@ interface Option {
   productTypeCode?: string;
   subValue?: string;
 }
-
-// interface ApiProductType {
-//   id: string;
-//   name: string;S
-//   isActive?: boolean;
-//   productTypeCode?: string;
-// }
-
-// interface ApiVersion {
-//   id: string;
-//   versionName: string;
-// }
 
 const CustomDropdown: React.FC<
   CustomDropdownProps & {
@@ -59,12 +45,7 @@ const CustomDropdown: React.FC<
   const safeAllOptions = allOptions || [];
   const [value, setValue] = useState<string>(safeDefaultOption);
   const [options, setOptions] = useState<Option[]>(
-    safeAllOptions.length > 0
-      ? [
-          // { label: toLabel(safeDefaultOption), value: safeDefaultOption },
-          ...safeAllOptions,
-        ]
-      : [],
+    safeAllOptions.length > 0 ? [...safeAllOptions] : [],
   );
   const dispatch = useAppDispatch();
 
@@ -98,17 +79,21 @@ const CustomDropdown: React.FC<
 
         if (options.length > 0) {
           const first = options[0];
-          setValue(
-            !fetchVersions && storedProductType
+          const selectedValue =
+            !fetchVersions && storedProductType?.value
               ? storedProductType.value
-              : first.value,
-          );
-          onChange?.(first.value);
+              : first.value;
+
+          const selectedOption =
+            options.find((opt) => opt.value === selectedValue) || first;
+
+          setValue(selectedValue);
+          onChange?.(selectedValue);
 
           if (!fetchVersions) {
-            dispatch(setProductTypeCode(first.productTypeCode || ""));
-            dispatch(setProductTypeName(first.label));
-            dispatch(setProductTypeId(first.value));
+            dispatch(setProductTypeCode(selectedOption.productTypeCode || ""));
+            dispatch(setProductTypeName(selectedOption.label));
+            dispatch(setProductTypeId(selectedValue));
           }
         }
       } catch (err) {
@@ -124,7 +109,7 @@ const CustomDropdown: React.FC<
     dispatch,
     fetchVersions,
     onChange,
-    safeAllOptions?.length, // ✅ Remove unnecessary dependency `productTypeOptions`
+    safeAllOptions?.length, // Remove unnecessary dependency `productTypeOptions`
   ]);
 
   const handleChange = (event: SelectChangeEvent<string>) => {

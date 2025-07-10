@@ -21,8 +21,7 @@ export function populateCfcoData(
     .filter(
       (item) =>
         item.type === "CF" ||
-        (typeof item.identifier === "string" &&
-          item.identifier.startsWith("XPL_CF")),
+        (typeof item.identifier === "string" && item.identifier.includes("CF")),
     )
     .map((cf: Record<string, unknown>) => {
       const children = Array.isArray(cf.availableIdentifiers)
