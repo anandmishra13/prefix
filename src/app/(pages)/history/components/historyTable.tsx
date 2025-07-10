@@ -9,8 +9,9 @@ import { useSelector, useDispatch } from "react-redux";
 import { selectSearchQuery } from "@/app/store/searchSlice";
 import { formatDateTimeMMDDYYYY } from "@/utils/formatters";
 import HistoryActionButtons from "./HistoryActionButtons";
-import { Chip, Tooltip } from "@mui/material";
+import { Chip } from "@mui/material";
 import { useRouter } from "next/navigation";
+import EllipsisTooltip from "@/components/EllipsisTooltip";
 
 interface HistoryApiResponseItem {
   itemNumber: string;
@@ -170,7 +171,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         sortable: false,
         render: (_: unknown, row: HistoryData) => {
           return (
-            <Tooltip title={row.name} arrow placement="bottom">
+            <EllipsisTooltip title={row.name ?? ""}>
               <span
                 style={{
                   whiteSpace: "nowrap",
@@ -182,7 +183,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
               >
                 {row.name}
               </span>
-            </Tooltip>
+            </EllipsisTooltip>
           );
         },
       },
@@ -217,7 +218,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         sortable: true,
         render: (_: unknown, row: HistoryData) => {
           return (
-            <Tooltip title={row.lastSubmitted} arrow placement="bottom">
+            <EllipsisTooltip title={row.lastSubmitted ?? ""}>
               <span
                 style={{
                   whiteSpace: "nowrap",
@@ -229,7 +230,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
               >
                 {row.lastSubmitted}
               </span>
-            </Tooltip>
+            </EllipsisTooltip>
           );
         },
       },

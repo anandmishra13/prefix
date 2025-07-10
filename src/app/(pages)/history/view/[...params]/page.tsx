@@ -143,6 +143,7 @@ const HistoryDetailsPage = () => {
             visibleIn: "both",
           },
         ]}
+        itemNumber={data?.metadata.orderDetails.itemNumber}
       />
 
       <EditProductOrder

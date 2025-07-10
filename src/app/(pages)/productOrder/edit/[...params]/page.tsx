@@ -15,6 +15,8 @@ import { AlertType, ItemData } from "../../interface";
 import CustomSnackbar from "@/components/CustomSnackbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
+import { withPermission } from "@/lib/withPermission";
+import { Permission } from "@/constants/app/permissions";
 
 const EditProductOrderPage = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
@@ -275,6 +277,7 @@ const EditProductOrderPage = () => {
                 visibleIn: "edit",
               },
             ]}
+            itemNumber={productDetails.orderId}
           />
 
           {/* Editable Form */}
@@ -351,4 +354,7 @@ const EditProductOrderPage = () => {
   );
 };
 
-export default EditProductOrderPage;
+export default withPermission(
+  EditProductOrderPage,
+  Permission.ProductOrderCreate,
+);

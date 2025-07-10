@@ -20,6 +20,8 @@ import CustomSnackbar from "@/components/CustomSnackbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { AlertType } from "@/app/(pages)/productOrder/interface";
 import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
+import { withPermission } from "@/lib/withPermission";
+import { Permission } from "@/constants/app/permissions";
 
 const HistoryClone = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
@@ -65,7 +67,6 @@ const HistoryClone = () => {
         const response = await fetch(
           `/api/order_histories/clone/get?data=${encodedData}`,
         );
-        console.log("response", response);
         if (!response.ok) {
           throw new Error("Failed to fetch product orders");
         }
@@ -276,6 +277,7 @@ const HistoryClone = () => {
                   visibleIn: "edit",
                 },
               ]}
+              itemNumber={productDetails.orderId}
             />
 
             {/* Editable Form */}
@@ -353,4 +355,4 @@ const HistoryClone = () => {
   );
 };
 
-export default HistoryClone;
+export default withPermission(HistoryClone, Permission.HistoryCloneInsert);

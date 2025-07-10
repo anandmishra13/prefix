@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Typography, TextField, MenuItem } from "@mui/material";
+import { Box, Typography, TextField, MenuItem, Tooltip } from "@mui/material";
 import { FieldItem } from "@/interfaces/editProduct";
 import { PaxTags } from "@/interfaces/productType";
+import { usePermissions } from "@/app/PermissionsProvider";
+import { Permission } from "@/constants/app/permissions";
 
 interface Props {
   systemFields: FieldItem[];
@@ -28,6 +30,17 @@ const SystemFields: React.FC<Props> = ({
 }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  const { permissionsLoaded, hasPermission } = usePermissions();
+
+  const canEdit =
+    permissionsLoaded &&
+    hasPermission(
+      ...(Permission.HistoryClonePaxVersionInsert.split(":") as [
+        string,
+        string,
+      ]),
+    );
 
   const validateField = (key: string, value: string): string => {
     switch (key) {
@@ -178,37 +191,46 @@ const SystemFields: React.FC<Props> = ({
               const errorMsg = errors["paxTags"] || "";
               const isTouched = touched["paxTags"];
               return (
-                <TextField
-                  select
-                  fullWidth
-                  disabled={disabled}
-                  size="small"
-                  className="inputCustomStyle"
-                  value={paxTags}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    onPaxChange(value);
-                    const error = validateField("paxTags", value);
-                    setErrors((prev) => ({ ...prev, paxTags: error }));
-                  }}
-                  onBlur={() => {
-                    setTouched((prev) => ({ ...prev, paxTags: true }));
-                    const error = validateField("paxTags", paxTags!);
-                    setErrors((prev) => ({ ...prev, paxTags: error }));
-                  }}
-                  error={isTouched && Boolean(errorMsg)}
-                  helperText={isTouched && errorMsg}
-                >
-                  {(paxTagsValue ?? []).length > 0 ? (
-                    paxTagsValue.map((option) => (
-                      <MenuItem key={option.objectId} value={option.name}>
-                        {option.name}
-                      </MenuItem>
-                    ))
-                  ) : (
-                    <MenuItem disabled>No options</MenuItem>
-                  )}
-                </TextField>
+                <>
+                  <Tooltip
+                    title={!canEdit ? "No required permission" : ""}
+                    arrow
+                    placement="right"
+                  >
+                    <TextField
+                      select
+                      fullWidth
+                      onClick={() => console.log("check", disabled, canEdit)}
+                      disabled={disabled || !canEdit} //true
+                      size="small"
+                      className="inputCustomStyle"
+                      value={paxTags}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        onPaxChange(value);
+                        const error = validateField("paxTags", value);
+                        setErrors((prev) => ({ ...prev, paxTags: error }));
+                      }}
+                      onBlur={() => {
+                        setTouched((prev) => ({ ...prev, paxTags: true }));
+                        const error = validateField("paxTags", paxTags!);
+                        setErrors((prev) => ({ ...prev, paxTags: error }));
+                      }}
+                      error={isTouched && Boolean(errorMsg)}
+                      helperText={isTouched && errorMsg}
+                    >
+                      {(paxTagsValue ?? []).length > 0 ? (
+                        paxTagsValue.map((option) => (
+                          <MenuItem key={option.objectId} value={option.name}>
+                            {option.name}
+                          </MenuItem>
+                        ))
+                      ) : (
+                        <MenuItem disabled>No options</MenuItem>
+                      )}
+                    </TextField>
+                  </Tooltip>
+                </>
               );
             })()
           )}
