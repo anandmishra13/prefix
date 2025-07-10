@@ -6,6 +6,7 @@ import {
   IncludeFields,
 } from "@/app/(pages)/history/types/interface";
 import { STATUS_LABEL } from "@/app/(pages)/history/types/enum";
+import { submissionHistory } from "@/app/(pages)/productOrder/interface";
 
 interface FetchHistoryParams {
   page: number;
@@ -86,4 +87,42 @@ export const fetchHistoryData = async ({
     totalCount: json.totalCount,
     page: json.page - 1,
   };
+};
+
+export const fetchsubmissionVersion = async (
+  itemNumber: number | string,
+): Promise<submissionHistory[]> => {
+  const reqBody = {
+    filters: {
+      itemNumber: itemNumber,
+      // "itemNumbers": ["00593438", "32124422"]
+    },
+    includeFields: {
+      orderHistories: [
+        "orderName",
+        "itemNumber",
+        "createdAt",
+        "submissionVersion",
+      ],
+      // "lookupVersions": ["versionName"],
+      users: ["name", "azureUserId"],
+    },
+    paginationDataRequired: false,
+    includeUserDetails: true,
+    includeProductTypeDetails: false,
+    includeLookupVersionDetails: false,
+    maxPageLimit: true,
+    orderBy: "desc",
+    sortBy: "createdAt",
+  };
+
+  const encodedData = encodeURIComponent(JSON.stringify(reqBody));
+  const response = await fetch(`/api/order_histories/list?data=${encodedData}`);
+
+  if (!response.ok) throw new Error("Failed to fetch product orders");
+
+  const json = await response.json();
+  const list = json?.list || [];
+
+  return list;
 };

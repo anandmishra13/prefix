@@ -48,3 +48,17 @@ export interface SystemFields {
   paxMinor: number;
 }
 export type AlertType = "success" | "error" | "info" | "warning";
+
+export interface submissionHistory {
+  orderName: string;
+  itemNumber: string;
+  createdAt: string; // ISO date string
+  submissionVersion: string;
+  userDetails: {
+    name: string;
+    azureUserId: string;
+  };
+  lookupVersionDetails?: {
+    versionName?: string;
+  };
+}

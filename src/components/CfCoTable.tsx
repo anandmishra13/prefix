@@ -33,7 +33,7 @@ const headCells: HeadCellWithWidth[] = [
   // { id: "type", label: "Type", width: "10%" },
   { id: "id", label: "Identifier", width: "15%" },
   { id: "description", label: "Description", width: "40%" },
-  { id: "parent", label: "Parent", width: "10%" },
+  { id: "parent", label: "Parent", width: "25%" },
   { id: "comment", label: "Comment", width: "35%" },
 ];
 
@@ -73,8 +73,6 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
         .includes(lower),
     );
   }, [data, searchQuery]);
-
-  console.log(filteredData);
 
   const sortedData = useMemo(
     () => sortBy(filteredData, orderBy, order),
@@ -167,8 +165,12 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
                 </TableCell>
               </TableRow>
             ) : (
-              sortedData.map((row) => (
-                <CFRow key={row.id} row={row} forceOpen={allExpanded} />
+              sortedData.map((row, index) => (
+                <CFRow
+                  key={`${row.id}-${index}`}
+                  row={row}
+                  forceOpen={allExpanded}
+                />
               ))
             )}
           </TableBody>
