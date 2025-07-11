@@ -62,10 +62,24 @@ export const ExecuteListLookEntries = async (
 ): Promise<[object, number]> => {
   let query = getQuery(req);
 
-  if (req.getLatestVersionData)
+  if (req.getLatestVersionData) {
     req.filters.lookupVersionId = await getLatestLookupVersion(
       req.filters.productTypeId as string,
     );
+
+    if (!req.filters.lookupVersionId) {
+      return [
+        {
+          list: [],
+          page: req.page,
+          pageLimit: req.pageLimit,
+          totalCount: 0,
+          totalPages: 0,
+        },
+        200,
+      ];
+    }
+  }
 
   query = applyFiltersForData(query, req.filters);
 
