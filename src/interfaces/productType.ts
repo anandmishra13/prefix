@@ -18,6 +18,13 @@ export interface ProductTypePopupProps {
   onProductTypeSelected?: (type: Option) => void; // optional callback
 }
 
+export interface PaxTags {
+  name: string;
+  objectId: string;
+  value?: string;
+  url: string;
+}
+
 export type Dictionary = Record<string, string>;
 export type OptionsMap = Record<string, string[]>;
 export type ConfigurationString = string;

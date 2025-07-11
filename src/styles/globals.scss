@@ -305,6 +305,12 @@
   gap: 16px;
 }
 
+/* material ui override */
+
+.css-1vh2ydm-MuiButtonBase-root-MuiCheckbox-root.Mui-checked,
+.css-uoh03m.Mui-checked {
+  color: #00886f !important;
+}
 .ellipsis-label {
   display: block;
   max-width: calc(100% - 32px);

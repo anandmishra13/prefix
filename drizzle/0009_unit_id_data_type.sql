@@ -1,0 +1,1 @@
+ALTER TABLE "order_histories" ALTER COLUMN "unit_id" SET DATA TYPE varchar(255);

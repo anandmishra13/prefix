@@ -28,8 +28,7 @@ export const SubmitEditOrderSchema = z.object({
 
     processArea: z.nativeEnum(ProcessAreasOptions),
 
-    paxMajor: z.number().int("Must be a whole number"),
-    paxMinor: z.number().int("Must be a whole number"),
+    paxTag: z.string(),
   }),
 
   changedOrderData: z.object({

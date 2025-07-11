@@ -53,7 +53,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
       );
     }
 
-    if (changeTypeQuery && changeTypeQuery !== "NONE") {
+    if (changeTypeQuery && changeTypeQuery !== "ALL") {
       filtered = filtered.filter((row) => {
         const type = row["Change type"];
         return type?.toUpperCase() === changeTypeQuery.toUpperCase();
@@ -63,12 +63,17 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
     return filtered;
   }, [searchQuery, sheetData, changeTypeQuery]);
 
+  const toFirstLetterCaps = (str: string): string => {
+    if (!str) return "";
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
+
   const changeTypeOptions: Option[] = [
+    { value: "ALL", label: "All" },
     ...Object.values(ChangeTypes).map((value) => ({
       value,
-      label: value,
+      label: toFirstLetterCaps(value),
     })),
-    { value: "NONE", label: "NONE" },
   ];
 
   return (
@@ -106,7 +111,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
         >
           <CustomDropdown
             width={160}
-            defaultOption={"NONE"}
+            defaultOption={"ALL"}
             allOptions={changeTypeOptions}
             onChange={(value: string) => setChangeTypeQuery(value)}
           />

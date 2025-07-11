@@ -4,17 +4,44 @@ import { Box, Typography, Divider, Checkbox } from "@mui/material";
 import CustomDropdown from "../customDropdown";
 import SystemFields from "./SystemFields";
 import { Props } from "@/interfaces/editProduct";
+import { useEffect, useState } from "react";
+import { PaxTags } from "@/interfaces/productType";
 
 const EditProductOrder: React.FC<Props> = ({
   orderFields,
   systemFields,
-  paxVersion,
+  paxTags,
   onChange,
   onPaxChange,
   mode,
   onValidityChange,
   handleOrderFieldChange,
 }) => {
+  const [paxTagsValue, setPaxtagsValue] = useState<PaxTags[]>();
+  const [checked, setChecked] = useState<boolean>(false);
+
+  useEffect(() => {
+    const fetchPaxTags = async () => {
+      try {
+        const res = await fetch("/api/pax_tags/list");
+        if (!res.ok) throw new Error("Faild to fetch the data");
+        const json = await res.json();
+        // const mappedValue = json.value.map((tag: PaxTags) => {
+        //   const value = tag.name.replace("refs/tags/", "");
+        //   return {
+        //     ...tag,
+        //     value: value,
+        //   };
+        // });
+        setPaxtagsValue(json.value);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchPaxTags();
+    console.log("paxTags", paxTags);
+  }, [paxTags]);
+
   return (
     <Box sx={{ backgroundColor: "white", borderRadius: 2, padding: 2 }}>
       <Typography gutterBottom fontSize={"1rem"} fontWeight={"600"}>
@@ -112,27 +139,29 @@ const EditProductOrder: React.FC<Props> = ({
           ))}
         </Box>
 
-        {mode === "edit" && (
-          <>
-            <Box display="flex" alignItems="center" gap={1}>
-              <Typography variant="subtitle1" fontWeight={600}>
-                System Fields
-              </Typography>
-              <Checkbox checked />
-            </Box>
-
-            <Divider sx={{ mb: 2, mt: -2 }} />
-
-            <SystemFields
-              systemFields={systemFields}
-              paxVersion={paxVersion}
-              onChange={onChange}
-              onValidityChange={onValidityChange}
-              mode={mode}
-              onPaxChange={onPaxChange}
+        <Box display="flex" alignItems="center">
+          <Typography variant="subtitle1" fontWeight={600}>
+            System Fields
+          </Typography>
+          {mode == "edit" && (
+            <Checkbox
+              checked={checked}
+              onChange={(e) => setChecked(e.target.checked)}
             />
-          </>
-        )}
+          )}
+        </Box>
+
+        <Divider sx={{ mb: 2, mt: -2 }} />
+        <SystemFields
+          systemFields={systemFields}
+          paxTags={paxTags}
+          onChange={onChange}
+          onValidityChange={onValidityChange}
+          mode={mode}
+          disabled={!checked}
+          onPaxChange={onPaxChange}
+          paxTagsValue={paxTagsValue!}
+        />
       </Box>
     </Box>
   );
