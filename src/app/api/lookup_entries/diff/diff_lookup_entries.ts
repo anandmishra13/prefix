@@ -75,6 +75,10 @@ const applyReqValidationsAndExtractCFCOs = async (
 };
 
 const getCurrLookupEntries = async (latestLookupVersionId: string) => {
+  if (!latestLookupVersionId) {
+    return [];
+  }
+
   const payload = {
     filters: {
       lookupVersionId: latestLookupVersionId,
