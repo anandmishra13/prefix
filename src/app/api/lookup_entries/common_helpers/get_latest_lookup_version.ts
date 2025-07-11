@@ -5,7 +5,6 @@ import {
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { ExecuteListLookupVersions } from "../../lookup_versions/list/list_lookup_versions";
 import { ListLookupVersionsRequestSchema } from "../../lookup_versions/list/models";
-import { CustomAPIError } from "@/utils/api/custom_error";
 
 interface LookupVersionResponse {
   list: Array<{
@@ -40,12 +39,5 @@ export const getLatestLookupVersion = async (productTypeId: string) => {
     ListLookupVersionsRequestSchema.parse(payload),
   )) as [LookupVersionResponse, number];
 
-  if (res.list.length === 0)
-    throw new CustomAPIError({
-      clientMessage: "Invalid Product Type!",
-      statusCode: 400,
-      innerError: "Invalid Product Type!",
-    });
-
-  return res.list[0].id;
+  return res.list[0]?.id;
 };
