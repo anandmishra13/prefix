@@ -193,14 +193,13 @@ const SystemFields: React.FC<Props> = ({
               return (
                 <>
                   <Tooltip
-                    title={!canEdit ? "No required permission" : ""}
+                    title={!canEdit ? "Permission required" : ""}
                     arrow
                     placement="right"
                   >
                     <TextField
                       select
                       fullWidth
-                      onClick={() => console.log("check", disabled, canEdit)}
                       disabled={disabled || !canEdit} //true
                       size="small"
                       className="inputCustomStyle"
