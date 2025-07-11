@@ -56,17 +56,25 @@ export default function SideNavbar() {
                 !hasPermission(...(permission.split(":") as [string, string]))
               : false);
 
-          // Tooltip text for disabled items
-          const tooltipText = isDisabled
-            ? "No required permission"
-            : item.label;
+          const navContent = (
+            <span
+              style={{
+                display: "block",
+                cursor: isDisabled ? "not-allowed" : "pointer",
+              }}
+            >
+              <NavItem {...item} disabled={isDisabled} />
+            </span>
+          );
 
           return (
-            <Tooltip key={item.label} title={tooltipText}>
-              <span>
-                <NavItem {...item} disabled={isDisabled} />
-              </span>
-            </Tooltip>
+            <div key={item.label}>
+              {isDisabled ? (
+                <Tooltip title="Permission required.">{navContent}</Tooltip>
+              ) : (
+                navContent
+              )}
+            </div>
           );
         })}
       </List>
