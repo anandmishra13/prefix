@@ -167,7 +167,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
       },
       {
         id: "name",
-        label: "Name",
+        label: "Product Name",
         sortable: false,
         render: (_: unknown, row: HistoryData) => {
           return (
