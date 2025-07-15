@@ -1,4 +1,4 @@
-import { count, eq, ilike, and, SQL, or, inArray } from "drizzle-orm";
+import { count, eq, ilike, and, SQL, or, inArray, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import db from "@/db/client";
 import {
@@ -24,6 +24,7 @@ import { getDrizzleOrder } from "@/utils/api/drizzleOrder";
 import type { OrderByType } from "@/constants/api/types/orderByType";
 import {
   GLOBAL_SEARCH,
+  ITEM_NUMBERS_VERSIONS_COMBO_FILTER,
   MULTIPLE_ITEM_NUMBERS,
   PRODUCT_TYPE_NAME,
   USER_NAME,
@@ -49,7 +50,11 @@ const DIRECT_FILTERS = [
   OHCN.pipelineStatus,
 ];
 const INDIRECT_ILIKE_FILTERS: Array<string> = [];
-const OTHER_INDIRECT_FILTERS = [GLOBAL_SEARCH, MULTIPLE_ITEM_NUMBERS];
+const OTHER_INDIRECT_FILTERS = [
+  GLOBAL_SEARCH,
+  MULTIPLE_ITEM_NUMBERS,
+  ITEM_NUMBERS_VERSIONS_COMBO_FILTER,
+];
 
 type QueryType = ReturnType<typeof getQuery>;
 type CountQueryType = ReturnType<typeof getCountQuery>;
@@ -263,6 +268,21 @@ const applyIndirectFilters = (
   reqFilters: ListOrderHistoriesRequest["filters"],
 ): Array<SQL> => {
   const newFilters: Array<SQL> = [];
+
+  if (
+    ITEM_NUMBERS_VERSIONS_COMBO_FILTER in reqFilters &&
+    reqFilters.itemNumbersVersionsFilter.length > 0
+  ) {
+    const comboTuple = reqFilters.itemNumbersVersionsFilter.map(
+      (i) => [i.itemNumber, i.itemNumberVersion] as const,
+    );
+    const filters = inArray(
+      sql`(${orderHistories.itemNumber}, ${orderHistories.itemNumberVersion})`,
+      comboTuple,
+    );
+
+    if (filters) newFilters.push(filters);
+  }
 
   if (
     GLOBAL_SEARCH in reqFilters &&
