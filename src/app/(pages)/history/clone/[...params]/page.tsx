@@ -22,6 +22,7 @@ import { AlertType } from "@/app/(pages)/productOrder/interface";
 import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
 import { withPermission } from "@/lib/withPermission";
 import { Permission } from "@/constants/app/permissions";
+import { useUnsavedChangesPrompt } from "@/components/useUnsavedChangedPrompt";
 
 const HistoryClone = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
@@ -38,11 +39,16 @@ const HistoryClone = () => {
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [message, setMessage] = useState("");
   const [snackbarType, setSnackbarType] = useState<AlertType>("success");
-  const [open, setOpen] = useState(false);
   const [isFormChanged, setIsFormChanged] = useState<boolean>(false);
   const [itemData, setItemData] = useState<{
     clonedFromOrderHistoryId: string;
   }>();
+
+  const { showPrompt, handleConfirmDiscard, handleStay, triggerPrompt } =
+    useUnsavedChangesPrompt({
+      isFormChanged,
+      onDiscard: () => setIsFormChanged(false),
+    });
 
   const showNotification = (type: AlertType, msg: string) => {
     setSnackbarType(type);
@@ -206,11 +212,7 @@ const HistoryClone = () => {
   };
 
   const handleCancel = () => {
-    if (isFormChanged) {
-      setOpen(true);
-    } else {
-      router.push("/history");
-    }
+    triggerPrompt("/history");
   };
 
   const handleOrderFieldChange = (cfKey: string, newValue: string) => {
@@ -220,11 +222,6 @@ const HistoryClone = () => {
         field.key === cfKey ? { ...field, value: newValue } : field,
       ),
     );
-  };
-
-  const handleConfirmDiscard = () => {
-    setOpen(false);
-    router.push("/history");
   };
 
   if (loading && loadingType === "fetch") return <SpinnerLoader open={true} />;
@@ -343,10 +340,10 @@ const HistoryClone = () => {
         severity={snackbarType}
       />
       <ConfirmDialog
-        open={open}
+        open={showPrompt}
         title="Discard Changes?"
         message="You have unsaved changes. Are you sure you want to discard them?"
-        onClose={() => setOpen(false)}
+        onClose={handleStay}
         onConfirm={handleConfirmDiscard}
         confirmText="Discard"
         cancelText="Continue Editing"

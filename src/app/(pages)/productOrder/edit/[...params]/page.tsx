@@ -17,13 +17,13 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
 import { withPermission } from "@/lib/withPermission";
 import { Permission } from "@/constants/app/permissions";
+import { useUnsavedChangesPrompt } from "@/components/useUnsavedChangedPrompt";
 
 const EditProductOrderPage = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
   const [paxTag, setPaxTag] = useState<string>(DEFAULT_PAX_TAG);
   const [loading, setLoading] = useState(true);
   const [itemData, setItemData] = useState<ItemData>();
-  const [open, setOpen] = useState(false);
   const [isFormChanged, setIsFormChanged] = useState<boolean>(false);
   const [loadingType, setLoadingType] = useState<string>("");
   const [productDetails, setProductDetails] =
@@ -37,6 +37,11 @@ const EditProductOrderPage = () => {
   const router = useRouter();
   const hasFetched = useRef(false);
 
+  const { showPrompt, handleConfirmDiscard, handleStay, triggerPrompt } =
+    useUnsavedChangesPrompt({
+      isFormChanged,
+      onDiscard: () => setIsFormChanged(false),
+    });
   const [snackbarType, setSnackbarType] = useState<AlertType>("success");
 
   const showNotification = (type: AlertType, msg: string) => {
@@ -215,16 +220,7 @@ const EditProductOrderPage = () => {
   };
 
   const handleCancel = () => {
-    if (isFormChanged) {
-      setOpen(true);
-    } else {
-      router.push("/productOrder");
-    }
-  };
-
-  const handleConfirmDiscard = () => {
-    setOpen(false);
-    router.push("/productOrder");
+    triggerPrompt("/productOrder");
   };
 
   if (loading && loadingType === "fetch") return <SpinnerLoader open={true} />;
@@ -342,10 +338,10 @@ const EditProductOrderPage = () => {
         severity={snackbarType}
       />
       <ConfirmDialog
-        open={open}
+        open={showPrompt}
         title="Discard Changes?"
         message="You have unsaved changes. Are you sure you want to discard them?"
-        onClose={() => setOpen(false)}
+        onClose={handleStay}
         onConfirm={handleConfirmDiscard}
         confirmText="Discard"
         cancelText="Continue Editing"
