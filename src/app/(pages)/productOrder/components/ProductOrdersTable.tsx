@@ -11,7 +11,7 @@ import ProductOrderActionButtons from "./ProductOrderActionButtons";
 import { formatDateMMDDYYYY } from "@/utils/formatters";
 import { ProductOrderData, ReqBody } from "../interface";
 import { selectSearchQuery } from "@/app/store/searchSlice";
-import EllipsisTooltip from "@/components/EllipsisTooltip";
+import EllipsedCell from "@/components/EllipsedCell";
 
 export default function ProductOrdersTable() {
   const router = useRouter();
@@ -152,34 +152,44 @@ export default function ProductOrdersTable() {
         label: "Order ID (Version)",
         sortable: true,
         sortByName: "itemNumber",
-        render: (_: unknown, row: ProductOrderData) =>
-          `${row.itemNumber} (${row.version})`,
+        render: (_: unknown, row: ProductOrderData) => (
+          <EllipsedCell title={`${row.itemNumber} (${row.version})`}>
+            {`${row.itemNumber} (${row.version})`}
+          </EllipsedCell>
+        ),
       },
       {
         id: "productType",
         label: "Product Name",
         render: (_: unknown, row: ProductOrderData) => (
-          <EllipsisTooltip title={row.productType}>
-            {row.productType}
-          </EllipsisTooltip>
+          <EllipsedCell title={row.productType}>{row.productType}</EllipsedCell>
         ),
       },
       {
         id: "finalizedDate",
         label: "Finalized At",
-        render: (_: unknown, row: ProductOrderData) =>
-          formatDateMMDDYYYY(row.finalizedDate),
+        render: (_: unknown, row: ProductOrderData) => (
+          <EllipsedCell title={formatDateMMDDYYYY(row.finalizedDate)}>
+            {formatDateMMDDYYYY(row.finalizedDate)}
+          </EllipsedCell>
+        ),
       },
       {
         id: "productFamilyFromOriginProduct",
         label: "Product Type",
-        render: () => productTypeName,
+        render: () => (
+          <EllipsedCell title={productTypeName}>{productTypeName}</EllipsedCell>
+        ),
       },
       {
         id: "submissionVersion",
         label: "Submission Version",
         align: "center",
-        render: (_: unknown, row: ProductOrderData) => row.submissionVersion,
+        render: (_: unknown, row: ProductOrderData) => (
+          <EllipsedCell title={row.submissionVersion}>
+            {row.submissionVersion}
+          </EllipsedCell>
+        ),
       },
       {
         id: "actions",
