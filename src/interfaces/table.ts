@@ -7,6 +7,8 @@ export interface ColumnDefinition<T = RowData> {
   sortable?: boolean;
   sortByName?: string;
   render?: (value: unknown, row: T) => React.ReactNode;
+  maxWidth?: number | string; // Optional maxWidth for cell
+  style?: React.CSSProperties; // Optional style for cell
 }
 
 export interface DynamicTableProps<T = RowData> {
