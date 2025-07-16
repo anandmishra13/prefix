@@ -74,7 +74,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !file.name.endsWith(".xlsx")) {
-      alert("Please upload a valid .xlsx file.");
+      showToast("Please upload a valid Excel (.xlsx) file.", "error");
       return;
     }
 

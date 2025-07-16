@@ -1,4 +1,4 @@
-import { eq, desc, type InferInsertModel } from "drizzle-orm";
+import { type InferInsertModel } from "drizzle-orm";
 import db from "@/db/client";
 import type { TxType } from "@/constants/api/types/db_types";
 import { ExecuteListLookupVersions } from "@/app/api/lookup_versions/list/list_lookup_versions";
@@ -14,17 +14,16 @@ import { ExecuteListOrdersData } from "../../list/list_orders_data";
 import { ListOrdersDataRequestSchema } from "../../list/models";
 import { SessionSchemaDetails } from "@/app/api/middlewares/models";
 import { orderHistories } from "@/db/schema";
-import { BASE_SUBM_VERSION } from "@/constants/api/constants/submission_versions";
 import { LOOKUP_ENTRY_TYPES } from "@/constants/api/enums/lookup_entry_types";
 import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
 import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
-import { incrementNumericString } from "@/utils/api/increment_numric_string";
 import { submitToPipeline } from "@/utils/api/submit_to_azure_pipeline";
 import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
 import { MODULE } from "@/constants/api/enums/module_names";
 import { ACTION } from "@/constants/api/enums/actions";
+import { getNewSubmissionNumber } from "@/utils/api/get_latest_submission_num";
 
 interface ListLookupVersionsResponse {
   list: Array<{
@@ -89,7 +88,11 @@ export const SubmitEditOrder = async (
   const [tactonOrderDetails, configurationString] =
     await verifyCFsAndGetTactonData(req);
 
-  const submissionVersion = await getNewSubmissionNumber(req.itemNumber, tx);
+  const submissionVersion = await getNewSubmissionNumber(
+    req.itemNumber,
+    req.itemNumberVersion,
+    tx,
+  );
 
   const [decodedChangedOrderData, decodedTactonOrderData] =
     await decodeOrderData(
@@ -229,20 +232,6 @@ const verifyCFsAndGetTactonData = async (
   }
 
   return [orderDetails, configurationString];
-};
-
-const getNewSubmissionNumber = async (itemNumber: string, tx: TxType) => {
-  const result = await tx
-    .select({ submissionVersion: orderHistories.submissionVersion })
-    .from(orderHistories)
-    .where(eq(orderHistories.itemNumber, itemNumber))
-    .orderBy(desc(orderHistories.submissionVersion))
-    .limit(1);
-
-  const currLatestSubmissionVersion =
-    result.length > 0 ? result[0].submissionVersion : BASE_SUBM_VERSION;
-
-  return incrementNumericString(currLatestSubmissionVersion);
 };
 
 export function haveSameKeys<

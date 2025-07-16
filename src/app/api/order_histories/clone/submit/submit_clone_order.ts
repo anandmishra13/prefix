@@ -2,9 +2,7 @@ import { SessionSchemaDetails } from "@/app/api/middlewares/models";
 import { SubmitCloneOrderRequest } from "./models";
 import db from "@/db/client";
 import { orderHistories } from "@/db/schema";
-import { desc, eq, InferInsertModel } from "drizzle-orm";
-import { BASE_SUBM_VERSION } from "@/constants/api/constants/submission_versions";
-import { incrementNumericString } from "@/utils/api/increment_numric_string";
+import { InferInsertModel } from "drizzle-orm";
 import { TxType } from "@/constants/api/types/db_types";
 import { submitToPipeline } from "@/utils/api/submit_to_azure_pipeline";
 import { ExecuteListOrderHistories } from "../../list/list_order_histories";
@@ -19,6 +17,7 @@ import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
 import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
+import { getNewSubmissionNumber } from "@/utils/api/get_latest_submission_num";
 
 interface ListLookupEntriesResponse {
   list: Array<MappingItem>;
@@ -90,6 +89,7 @@ export const SubmitCloneOrder = async (
 
   const newSubmissionVersion = await getNewSubmissionNumber(
     orderHistory.itemNumber,
+    orderHistory.itemNumberVersion,
     tx,
   );
 
@@ -181,20 +181,6 @@ const verifyChangedCFKeys = (
       });
     }
   }
-};
-
-const getNewSubmissionNumber = async (itemNumber: string, tx: TxType) => {
-  const result = await tx
-    .select({ submissionVersion: orderHistories.submissionVersion })
-    .from(orderHistories)
-    .where(eq(orderHistories.itemNumber, itemNumber))
-    .orderBy(desc(orderHistories.submissionVersion))
-    .limit(1);
-
-  const currLatestSubmissionVersion =
-    result.length > 0 ? result[0].submissionVersion : BASE_SUBM_VERSION;
-
-  return incrementNumericString(currLatestSubmissionVersion);
 };
 
 const decodeOrderData = async (

@@ -20,7 +20,6 @@ export const tableHeaderStyle: SxProps<Theme> = {
 export const tableCellStyle: SxProps<Theme> = {
   fontSize: "0.85rem",
   verticalAlign: "middle",
-  width: 200,
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",

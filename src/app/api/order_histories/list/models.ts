@@ -45,6 +45,11 @@ const includeFieldsSchema = z.object({
     ]),
 });
 
+const itemNumbersVersionsFilter = z.object({
+  itemNumber: z.string(),
+  itemNumberVersion: z.string(),
+});
+
 const FiltersSchema = z.object({
   productTypeId: z.string().uuid().optional(),
   id: z.string().uuid().optional(),
@@ -55,6 +60,10 @@ const FiltersSchema = z.object({
   lookupVersionId: z.string().uuid().optional(),
   createdByUserId: z.string().uuid().optional(),
   paxTag: z.string().optional(),
+  itemNumbersVersionsFilter: z
+    .array(itemNumbersVersionsFilter)
+    .optional()
+    .default([]),
   itemNumbers: z.array(z.string()).optional().default([]),
   globalSearch: z.string().optional(),
 });

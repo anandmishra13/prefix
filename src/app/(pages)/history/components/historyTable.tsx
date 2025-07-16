@@ -11,7 +11,7 @@ import { formatDateTimeMMDDYYYY } from "@/utils/formatters";
 import HistoryActionButtons from "./HistoryActionButtons";
 import { Chip } from "@mui/material";
 import { useRouter } from "next/navigation";
-import EllipsisTooltip from "@/components/EllipsisTooltip";
+import EllipsedCell from "@/components/EllipsedCell";
 
 interface HistoryApiResponseItem {
   itemNumber: string;
@@ -162,30 +162,19 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         id: "orderIdVersion",
         label: "Order ID (Version)",
         sortable: false,
-        render: (_: unknown, row: HistoryData) =>
-          `${row.itemNumber} (${row.itemNumberVersion})`,
+        render: (_: unknown, row: HistoryData) => (
+          <EllipsedCell title={`${row.itemNumber} (${row.itemNumberVersion})`}>
+            {`${row.itemNumber} (${row.itemNumberVersion})`}
+          </EllipsedCell>
+        ),
       },
       {
         id: "name",
-        label: "Name",
+        label: "Product Name",
         sortable: false,
-        render: (_: unknown, row: HistoryData) => {
-          return (
-            <EllipsisTooltip title={row.name ?? ""}>
-              <span
-                style={{
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  display: "inline-block",
-                  maxWidth: 150,
-                }}
-              >
-                {row.name}
-              </span>
-            </EllipsisTooltip>
-          );
-        },
+        render: (_: unknown, row: HistoryData) => (
+          <EllipsedCell title={row.name ?? ""}>{row.name}</EllipsedCell>
+        ),
       },
       {
         id: "updatedBy",
@@ -197,6 +186,8 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         id: "status",
         label: "Status",
         sortable: false,
+        maxWidth: 90,
+        width: 90,
         render: (_: unknown, row: HistoryData) => (
           <Chip
             label={String(row.pipelineStatus ?? "-")}
@@ -216,29 +207,25 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         label: "Last Submitted",
         sortByName: "createdAt",
         sortable: true,
-        render: (_: unknown, row: HistoryData) => {
-          return (
-            <EllipsisTooltip title={row.lastSubmitted ?? ""}>
-              <span
-                style={{
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  display: "inline-block",
-                  maxWidth: 150,
-                }}
-              >
-                {row.lastSubmitted}
-              </span>
-            </EllipsisTooltip>
-          );
-        },
+        maxWidth: 150,
+        width: 150,
+        minWidth: 130,
+        render: (_: unknown, row: HistoryData) => (
+          <EllipsedCell
+            title={row.lastSubmitted ?? ""}
+            style={{ verticalAlign: "middle" }}
+          >
+            {row.lastSubmitted}
+          </EllipsedCell>
+        ),
       },
       {
         id: "submissionVersion",
         label: "Submission Version",
         align: "center",
         sortable: false,
+        maxWidth: 170,
+        width: 170,
         render: (_: unknown, row: HistoryData) => `${row.submissionVersion}`,
       },
       {

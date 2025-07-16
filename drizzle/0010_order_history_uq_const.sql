@@ -1,0 +1,2 @@
+DROP INDEX "order_histories_item_number_submission_version_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX "order_histories_item_number_item_number_version_submission_version_unique" ON "order_histories" USING btree ("item_number","item_number_version","submission_version");

@@ -87,7 +87,7 @@ const EditProductOrderPage = () => {
           json.dictionary,
           json.optionsMap,
           json.originalData.attributes.configurationString,
-        );
+        ).sort((a, b) => a.label!.localeCompare(b.label!));
 
         setOrderFields(orderFields);
         setSystemFields(systemField);
