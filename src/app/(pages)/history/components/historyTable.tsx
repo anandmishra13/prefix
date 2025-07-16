@@ -55,6 +55,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
               "productTypeId",
               "orderName",
               "id",
+              "pipelineStatusUrl",
             ],
             users: ["name"],
           },
