@@ -202,8 +202,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
               sx={{
                 backgroundColor:
                   row.pipelineStatus === "Failed" ? "#FEE4E2" : "#ECFDF3",
-                color:
-                  row.pipelineStatus === "Failed" ? "#D92D20" : "#027A48",
+                color: row.pipelineStatus === "Failed" ? "#D92D20" : "#027A48",
                 fontWeight: 500,
                 fontSize: "0.7rem",
               }}

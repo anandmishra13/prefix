@@ -149,9 +149,9 @@ const DynamicTable = <T extends RowData>({
                       key={col.id}
                       sx={{
                         ...tableHeaderStyle,
-                        whiteSpace: 'normal',
-                        wordBreak: 'break-word',
-                        overflowWrap: 'break-word',
+                        whiteSpace: "normal",
+                        wordBreak: "break-word",
+                        overflowWrap: "break-word",
                         fontWeight: "bold",
                         ...(col.maxWidth
                           ? { maxWidth: col.maxWidth, width: col.maxWidth }
