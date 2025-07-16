@@ -32,6 +32,7 @@ interface Option {
 const CustomDropdown: React.FC<
   CustomDropdownProps & {
     fetchVersions?: boolean;
+    editPage?: boolean;
     onChange?: (id: string) => void;
   }
 > = ({
@@ -41,6 +42,7 @@ const CustomDropdown: React.FC<
   allOptions = [],
   defaultOption = "",
   fetchVersions = false,
+  editPage = false,
   onChange,
   disabled,
 }) => {
@@ -221,7 +223,10 @@ const CustomDropdown: React.FC<
         MenuProps={{
           PaperProps: {
             className: "custom-select-menu",
-            style: { minWidth: fetchVersions ? 250 : width, maxWidth: 400 },
+            style: {
+              minWidth: fetchVersions ? 250 : editPage ? 420 : width,
+              maxWidth: 400,
+            },
           },
         }}
       >
@@ -230,7 +235,7 @@ const CustomDropdown: React.FC<
             key={value}
             value={value}
             style={{
-              maxWidth: 350,
+              maxWidth: editPage ? 420 : 320,
               overflow: "visible",
               whiteSpace: "normal",
               textOverflow: "initial",

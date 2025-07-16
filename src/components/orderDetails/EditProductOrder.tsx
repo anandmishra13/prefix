@@ -126,6 +126,7 @@ const EditProductOrder: React.FC<Props> = ({
                     defaultOption={field.value}
                     allOptions={field.options}
                     disabled={field.disabled}
+                    editPage={true}
                     onChange={(newValue: string) =>
                       handleOrderFieldChange(field.key!, newValue)
                     }

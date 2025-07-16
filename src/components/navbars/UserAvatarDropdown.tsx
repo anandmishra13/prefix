@@ -92,28 +92,37 @@ const UserAvatarDropdown = ({ onLogout }: { onLogout: () => void }) => {
 
   return (
     <>
-      <Box>
+      <Box display="flex" alignItems="center" gap={1}>
         {userRoles !== "No roles assigned." && (
-          <Chip
-            label={userRoles}
-            sx={{
-              backgroundColor: "rgb(0, 136, 111)",
-              color: "#FFFFFF",
-              fontSize: "12px",
-              height: "24px",
-            }}
-            size="small"
-          />
+          <Box display="flex" alignItems="center" gap={1} mr={2}>
+            <Typography
+              variant="body2"
+              fontWeight={500}
+              sx={{ color: "#444", fontSize: "14px" }}
+            >
+              Role:
+            </Typography>
+            <Chip
+              label={userRoles}
+              sx={{
+                backgroundColor: "rgb(0, 136, 111)",
+                color: "#FFFFFF",
+                fontSize: "13px",
+                height: "22px",
+                padding: "0 6px",
+                borderRadius: "4px",
+              }}
+              size="small"
+            />
+          </Box>
         )}
+
         <Button
           onClick={handleOpen}
           startIcon={
             session?.user.image ? (
               <Avatar
-                sx={{
-                  width: 30,
-                  height: 30,
-                }}
+                sx={{ width: 30, height: 30 }}
                 alt={userName}
                 src={session.user.image}
               />
@@ -140,9 +149,8 @@ const UserAvatarDropdown = ({ onLogout }: { onLogout: () => void }) => {
             color: "#333",
           }}
         >
-          {/* <Typography variant="body2" fontWeight={500}>
-          {userName}
-        </Typography> */}
+          {/* Uncomment if you want to show username inside the button */}
+          {/* <Typography variant="body2" fontWeight={500}>{userName}</Typography> */}
         </Button>
 
         <Menu
