@@ -89,10 +89,6 @@ const HistoryDetailsPage = () => {
     fetchData();
   }, [productTypeCode, params]);
 
-  const handlePaxChange = (value: string) => {
-    setPaxTag(value);
-  };
-
   const handleOrderFieldChange = (cfKey: string, newValue: string) => {
     setOrderFields((prev) => {
       if (prev) {
@@ -170,7 +166,7 @@ const HistoryDetailsPage = () => {
         }
         paxTags={paxTag}
         onChange={() => {}}
-        onPaxChange={handlePaxChange}
+        onPaxChange={() => {}}
         handleOrderFieldChange={handleOrderFieldChange}
         mode="view"
       />

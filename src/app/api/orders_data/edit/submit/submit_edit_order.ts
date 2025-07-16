@@ -19,7 +19,10 @@ import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
 import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
-import { submitToPipeline } from "@/utils/api/submit_to_azure_pipeline";
+import {
+  submitToPipeline,
+  SubmitToPipelineTemplateParamsExceptConfig,
+} from "@/utils/api/submit_to_azure_pipeline";
 import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
 import { MODULE } from "@/constants/api/enums/module_names";
 import { ACTION } from "@/constants/api/enums/actions";
@@ -45,6 +48,8 @@ interface ListOrdersDataResponse {
   list: Array<{
     attributes: {
       configurationString: string;
+      productId: string;
+      productCode: string;
       [key: string]: unknown;
     };
     [key: string]: unknown;
@@ -101,7 +106,22 @@ export const SubmitEditOrder = async (
       configurationString,
     );
 
-  const [pipelineStatus, pipelineStatusUrl] = await submitToPipeline();
+  const templateParameters: SubmitToPipelineTemplateParamsExceptConfig = {
+    productId: tactonOrderDetails.list[0].attributes.originProduct as string,
+    serialNumber: tactonOrderDetails.list[0].attributes.productCode,
+    productNo: req.systemFields.productNo,
+    unitId: req.systemFields.unitId.toString(),
+    dataServerArea: req.systemFields.dataServerArea,
+    alarmServerArea: req.systemFields.alarmServerArea,
+    processArea: req.systemFields.processArea,
+  };
+
+  const [pipelineStatus, pipelineStatusUrl, pipelineRespString] =
+    await submitToPipeline(
+      req.systemFields.paxTag,
+      templateParameters,
+      decodedChangedOrderData,
+    );
 
   const orderHistoryId = await createOrderHistory({
     req: req,
@@ -113,6 +133,7 @@ export const SubmitEditOrder = async (
     tactonOrderDetails: tactonOrderDetails,
     pipelineStatus: pipelineStatus,
     pipelineStatusUrl: pipelineStatusUrl,
+    pipelineRespString: pipelineRespString,
   });
 
   return [
@@ -334,6 +355,7 @@ const createOrderHistory = async ({
   tactonOrderDetails,
   pipelineStatus,
   pipelineStatusUrl,
+  pipelineRespString,
 }: {
   req: SubmitEditOrderRequest;
   session: SessionSchemaDetails;
@@ -344,6 +366,7 @@ const createOrderHistory = async ({
   tactonOrderDetails: ListOrdersDataResponse;
   pipelineStatus: string;
   pipelineStatusUrl: string;
+  pipelineRespString: string;
 }) => {
   type OrderHistoryInsert = InferInsertModel<typeof orderHistories>;
   const insertData: OrderHistoryInsert = {
@@ -361,11 +384,14 @@ const createOrderHistory = async ({
     paxTag: req.systemFields.paxTag,
     pipelineStatus: pipelineStatus,
     pipelineStatusUrl: pipelineStatusUrl,
+    pipelineResponse: pipelineRespString,
     productNo: req.systemFields.productNo,
     unitId: req.systemFields.unitId.toString(),
     dataServerArea: req.systemFields.dataServerArea,
     alarmServerArea: req.systemFields.alarmServerArea,
     processArea: req.systemFields.processArea,
+    productId: tactonOrderDetails.list[0].attributes.originProduct as string,
+    serialNumber: tactonOrderDetails.list[0].attributes.productCode as string,
     encodedChangedOrderData: req.changedOrderData,
     decodedChangedOrderData: decodedChangedOrderData,
     createdByUserId: session.id,

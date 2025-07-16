@@ -19,6 +19,7 @@ interface HistoryApiResponseItem {
   orderName?: string;
   userDetails?: { name?: string };
   pipelineStatus?: string;
+  pipelineStatusUrl?: string;
   createdAt?: string;
   submissionVersion?: string;
   productTypeId?: string;
@@ -55,6 +56,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
               "productTypeId",
               "orderName",
               "id",
+              "pipelineStatusUrl",
             ],
             users: ["name"],
           },
@@ -84,6 +86,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           submissionVersion: item.submissionVersion || "--",
           itemNumberVersion: item.itemNumberVersion || "--",
           pipelineStatus: item.pipelineStatus || "--",
+          pipelineStatusUrl: item.pipelineStatusUrl || "--",
           productTypeId: item.productTypeId || "--",
           userDetails: { name: item.userDetails?.name || "--" },
           orderIdVersion: `${item.itemNumber} (${item.itemNumberVersion})`,
@@ -172,6 +175,9 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         id: "name",
         label: "Product Name",
         sortable: false,
+        maxWidth: 80,
+        width: 80,
+        align: "center",
         render: (_: unknown, row: HistoryData) => (
           <EllipsedCell title={row.name ?? ""}>{row.name}</EllipsedCell>
         ),
@@ -186,30 +192,45 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         id: "status",
         label: "Status",
         sortable: false,
-        maxWidth: 90,
-        width: 90,
-        render: (_: unknown, row: HistoryData) => (
-          <Chip
-            label={String(row.pipelineStatus ?? "-")}
-            size="small"
-            sx={{
-              backgroundColor:
-                row.pipelineStatus === "Failed" ? "#FEE4E2" : "#ECFDF3",
-              color: row.pipelineStatus === "Failed" ? "#D92D20" : "#027A48",
-              fontWeight: 500,
-              fontSize: "0.7rem",
-            }}
-          />
-        ),
+        maxWidth: 120,
+        width: 120,
+        render: (_: unknown, row: HistoryData) => {
+          const chip = (
+            <Chip
+              label={String(row.pipelineStatus ?? "-")}
+              size="small"
+              sx={{
+                backgroundColor:
+                  row.pipelineStatus === "Failed" ? "#FEE4E2" : "#ECFDF3",
+                color: row.pipelineStatus === "Failed" ? "#D92D20" : "#027A48",
+                fontWeight: 500,
+                fontSize: "0.7rem",
+              }}
+            />
+          );
+
+          return row.pipelineStatusUrl ? (
+            <a
+              href={row.pipelineStatusUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ textDecoration: "none" }}
+            >
+              {chip}
+            </a>
+          ) : (
+            chip
+          );
+        },
       },
       {
         id: "lastSubmitted",
         label: "Last Submitted",
         sortByName: "createdAt",
         sortable: true,
-        maxWidth: 150,
-        width: 150,
-        minWidth: 130,
+        maxWidth: 180,
+        width: 180,
+        minWidth: 150,
         render: (_: unknown, row: HistoryData) => (
           <EllipsedCell
             title={row.lastSubmitted ?? ""}
@@ -224,8 +245,8 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         label: "Submission Version",
         align: "center",
         sortable: false,
-        maxWidth: 170,
-        width: 170,
+        maxWidth: 110,
+        width: 120,
         render: (_: unknown, row: HistoryData) => `${row.submissionVersion}`,
       },
       {

@@ -1,0 +1,1 @@
+ALTER TABLE "order_histories" ADD COLUMN "order_type" varchar(255);

@@ -3,6 +3,7 @@ import { ListOrdersDataRequestSchema } from "./models";
 import { ExecuteListOrdersData } from "./list_orders_data";
 import { applyCustomMiddlewares } from "../../middlewares/apply_middlewares";
 import { CustomAPIError } from "@/utils/api/custom_error";
+import { ZodError } from "zod";
 
 export async function GET(request: NextRequest) {
   try {
@@ -20,7 +21,15 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(res, { status: statusCode });
   } catch (error) {
     const { clientMessage, innerError, statusCode, traceback } = (() => {
-      if (error instanceof CustomAPIError) {
+      if (error instanceof ZodError) {
+        const message = error.issues.map((i) => i.message).join("; ");
+        return {
+          clientMessage: message,
+          statusCode: 400,
+          innerError: message,
+          traceback: error.stack,
+        };
+      } else if (error instanceof CustomAPIError) {
         return {
           clientMessage: error.clientMessage,
           innerError: error.innerError,

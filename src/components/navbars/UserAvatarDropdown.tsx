@@ -99,9 +99,7 @@ const UserAvatarDropdown = ({ onLogout }: { onLogout: () => void }) => {
               variant="body2"
               fontWeight={500}
               sx={{ color: "#444", fontSize: "14px" }}
-            >
-              Role:
-            </Typography>
+            ></Typography>
             <Chip
               label={userRoles}
               sx={{

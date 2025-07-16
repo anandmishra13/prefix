@@ -35,7 +35,7 @@ const navItems: NavEntry[] = [
   },
   {
     label: "Help",
-    href: "/docs/coming_soon.pdf",
+    href: "https://app.arcade.software/share/1vgsn03kTPjXnssHYkZ2",
     icon: <Icon name="auditLogs" size={20} />,
     disabled: false,
   },

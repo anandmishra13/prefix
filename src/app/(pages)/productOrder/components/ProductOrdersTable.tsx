@@ -150,6 +150,8 @@ export default function ProductOrdersTable() {
       {
         id: "itemNumber",
         label: "Order ID (Version)",
+        maxWidth: 110,
+        width: 110,
         sortable: true,
         sortByName: "itemNumber",
         render: (_: unknown, row: ProductOrderData) => (
@@ -161,6 +163,8 @@ export default function ProductOrdersTable() {
       {
         id: "productType",
         label: "Product Name",
+        maxWidth: 180,
+        width: 180,
         render: (_: unknown, row: ProductOrderData) => (
           <EllipsedCell title={row.productType}>{row.productType}</EllipsedCell>
         ),
@@ -168,6 +172,8 @@ export default function ProductOrdersTable() {
       {
         id: "finalizedDate",
         label: "Finalized At",
+        maxWidth: 110,
+        width: 110,
         render: (_: unknown, row: ProductOrderData) => (
           <EllipsedCell title={formatDateMMDDYYYY(row.finalizedDate)}>
             {formatDateMMDDYYYY(row.finalizedDate)}
@@ -177,6 +183,8 @@ export default function ProductOrdersTable() {
       {
         id: "productFamilyFromOriginProduct",
         label: "Product Type",
+        maxWidth: 80,
+        width: 80,
         render: () => (
           <EllipsedCell title={productTypeName}>{productTypeName}</EllipsedCell>
         ),
@@ -184,6 +192,8 @@ export default function ProductOrdersTable() {
       {
         id: "submissionVersion",
         label: "Submission Version",
+        maxWidth: 110,
+        width: 120,
         align: "center",
         render: (_: unknown, row: ProductOrderData) => (
           <EllipsedCell title={row.submissionVersion}>
@@ -194,6 +204,8 @@ export default function ProductOrdersTable() {
       {
         id: "actions",
         label: "Actions",
+        maxWidth: 100,
+        width: 100,
         align: "center",
         render: (_: unknown, row: ProductOrderData) => (
           <ProductOrderActionButtons order={row} onEdit={handleEdit} />

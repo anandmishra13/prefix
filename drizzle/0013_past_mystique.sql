@@ -1,0 +1,1 @@
+ALTER TABLE "order_histories" RENAME COLUMN "order_type" TO "origin_product";

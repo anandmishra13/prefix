@@ -78,7 +78,7 @@ const uploadLookupEntries = async (
     lookupVersionId: lookupVersionId,
     versionName: versionName,
     productTypeId: req.productTypeId,
-    message: "Lookup entries uploaded successfully!",
+    message: "CF/CO Master Data Uploaded Successfully!",
   };
 };
 
