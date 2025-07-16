@@ -29,7 +29,7 @@ const ProductOrderActionButtons: React.FC<Props> = ({ order, onEdit }) => {
   return (
     <Box display="flex" alignItems="center" justifyContent="center" gap={1}>
       <Tooltip
-        title={!canEdit ? "No required permission" : "Edit"}
+        title={!canEdit ? "Insufficient permission" : "Edit"}
         arrow
         placement="right"
       >

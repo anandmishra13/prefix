@@ -7,6 +7,7 @@ import {
   MenuItem,
   OutlinedInput,
   SelectChangeEvent,
+  FormHelperText,
 } from "@mui/material";
 import { CustomDropdownProps } from "@/interfaces/dropDown";
 import { useAppDispatch, useAppSelector } from "@/app/hooks/reduxHooks";
@@ -32,7 +33,11 @@ interface Option {
 const CustomDropdown: React.FC<
   CustomDropdownProps & {
     fetchVersions?: boolean;
+    editPage?: boolean;
     onChange?: (id: string) => void;
+    onBlur?: () => void;
+    helperText?: string;
+    error?: boolean;
   }
 > = ({
   style,
@@ -41,8 +46,12 @@ const CustomDropdown: React.FC<
   allOptions = [],
   defaultOption = "",
   fetchVersions = false,
+  editPage = false,
   onChange,
   disabled,
+  onBlur,
+  helperText,
+  error,
 }) => {
   const dispatch = useAppDispatch();
   const productTypeId = useAppSelector(
@@ -181,10 +190,12 @@ const CustomDropdown: React.FC<
       size="small"
       style={{ width: width, ...style, verticalAlign: "middle" }}
       className="custom-dropdown-form-control"
+      error={error}
     >
       <Select
         value={value}
         onChange={handleChange}
+        onBlur={onBlur}
         disabled={disabled}
         renderValue={(selected) => {
           const selectedOption = options.find((opt) => opt.value === selected);
@@ -221,7 +232,10 @@ const CustomDropdown: React.FC<
         MenuProps={{
           PaperProps: {
             className: "custom-select-menu",
-            style: { minWidth: fetchVersions ? 250 : width, maxWidth: 400 },
+            style: {
+              minWidth: fetchVersions ? 250 : editPage ? 420 : width,
+              maxWidth: 400,
+            },
           },
         }}
       >
@@ -230,7 +244,7 @@ const CustomDropdown: React.FC<
             key={value}
             value={value}
             style={{
-              maxWidth: 350,
+              maxWidth: editPage ? 420 : 320,
               overflow: "visible",
               whiteSpace: "normal",
               textOverflow: "initial",
@@ -253,6 +267,7 @@ const CustomDropdown: React.FC<
           </MenuItem>
         ))}
       </Select>
+      {helperText && <FormHelperText>{helperText}</FormHelperText>}
     </FormControl>
   );
 };

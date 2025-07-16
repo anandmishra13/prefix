@@ -33,6 +33,7 @@ interface TactonJSONData {
 
 interface OrderHistoryItem {
   itemNumber: string;
+  itemNumberVersion: string;
   createdAt: string;
   submissionVersion: string;
 }
@@ -129,7 +130,10 @@ const normalizeResDataAndAddSubVersions = async (
   const rawData: Array<ResourceItem> | ResourceItem =
     data?.list?.resource || [];
   const result: { list: Array<ResourceItem> } = { list: [] };
-  const itemNumbers: Array<string> = [];
+  const itemNumbersVersions: Array<{
+    itemNumber: string;
+    itemNumberVersion: string;
+  }> = [];
 
   if (!Array.isArray(rawData)) {
     result.list = [rawData];
@@ -141,15 +145,19 @@ const normalizeResDataAndAddSubVersions = async (
     item.attributes = normalizeAttributes(
       (item.attributes?.attribute as Attr[]) || [],
     ) as NormalizeAttributesType;
+
     if (item.attributes?.itemNumber)
-      itemNumbers.push(item.attributes.itemNumber);
+      itemNumbersVersions.push({
+        itemNumber: item.attributes.itemNumber,
+        itemNumberVersion: item.attributes.version as string,
+      });
   });
 
   if (!includeResourceDetails) {
     result.list = result.list.map(({ id, attributes }) => ({ id, attributes }));
   }
 
-  const req = getOrderHistoriesParsedParams(itemNumbers);
+  const req = getOrderHistoriesParsedParams(itemNumbersVersions);
 
   const [res, statusCode] = await ExecuteListOrderHistories(req);
 
@@ -164,12 +172,18 @@ const normalizeResDataAndAddSubVersions = async (
         item.attributes &&
         item.attributes.constructor === Object &&
         OHCN.itemNumber in item.attributes &&
-        item.attributes.itemNumber
+        item.attributes.itemNumber &&
+        item.attributes.version
       ) {
         item.attributes.submissionVersion =
           itemNumbersmp[
-            (item.attributes as Record<string, string | null>)
-              .itemNumber as string
+            `${
+              (item.attributes as Record<string, string | null>)
+                .itemNumber as string
+            }(${
+              (item.attributes as Record<string, string | null>)
+                .version as string
+            })`
           ] || BASE_SUBM_VERSION;
       } else if (item.attributes && item.attributes.constructor === Object) {
         (item.attributes as Record<string, string | null>).submissionVersion =
@@ -189,12 +203,17 @@ const getPaginationData = async (req: ListOrdersDataRequest) => {
 };
 
 const getOrderHistoriesParsedParams = (
-  itemNumbers: Array<string>,
+  itemNumbersVersions: Array<{ itemNumber: string; itemNumberVersion: string }>,
 ): ListOrderHistoriesRequest => {
   const reqBody = {
-    filters: { itemNumbers: itemNumbers },
+    filters: { itemNumbersVersionsFilter: itemNumbersVersions },
     includeFields: {
-      orderHistories: [OHCN.itemNumber, OHCN.submissionVersion, OHCN.createdAt],
+      orderHistories: [
+        OHCN.itemNumber,
+        OHCN.itemNumberVersion,
+        OHCN.submissionVersion,
+        OHCN.createdAt,
+      ],
     },
     includeUserDetails: false,
     includeProductTypeDetails: false,
@@ -212,7 +231,8 @@ const mapItemNumbers = (list: Array<OrderHistoryItem>) => {
   const mp: Record<string, string> = {};
 
   list.forEach((historyItem) => {
-    mp[historyItem.itemNumber] = historyItem.submissionVersion;
+    mp[`${historyItem.itemNumber}(${historyItem.itemNumberVersion})`] =
+      historyItem.submissionVersion;
   });
 
   return mp;

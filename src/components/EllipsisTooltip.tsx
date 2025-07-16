@@ -1,9 +1,15 @@
-import React, { useRef, useState, useEffect, ReactNode } from "react";
+import React, {
+  useRef,
+  useState,
+  useEffect,
+  ReactElement,
+  cloneElement,
+} from "react";
 import { Tooltip } from "@mui/material";
 
 interface EllipsisTooltipProps {
   title: string;
-  children: ReactNode;
+  children: ReactElement;
 }
 
 const EllipsisTooltip: React.FC<EllipsisTooltipProps> = ({
@@ -27,11 +33,17 @@ const EllipsisTooltip: React.FC<EllipsisTooltipProps> = ({
     return () => window.removeEventListener("resize", checkOverflow);
   }, [title, show]);
 
+  const childWithRef = cloneElement(
+    children as React.ReactElement<
+      React.HTMLAttributes<HTMLSpanElement>,
+      "span"
+    >,
+    { ref } as unknown as React.HTMLAttributes<HTMLSpanElement>,
+  );
+
   return (
     <Tooltip title={show ? title : ""} arrow disableHoverListener={!show}>
-      <span ref={ref} className="tooltip-style">
-        {children}
-      </span>
+      {childWithRef}
     </Tooltip>
   );
 };

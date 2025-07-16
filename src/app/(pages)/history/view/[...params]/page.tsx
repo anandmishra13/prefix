@@ -50,14 +50,14 @@ const HistoryDetailsPage = () => {
         const orderHistory = json.orderHistory;
         const decodedOrderData = orderHistory.decodedOrderData;
         const decodedChangedOrderData = orderHistory.decodedChangedOrderData;
-        const orderFields: FieldItem[] = Object.keys(decodedOrderData).map(
-          (key) => ({
+        const orderFields: FieldItem[] = Object.keys(decodedOrderData)
+          .map((key) => ({
             label: key,
             key: key,
             original: decodedOrderData[key],
             submitted: decodedChangedOrderData[key] ?? "",
-          }),
-        );
+          }))
+          .sort((a, b) => a.label.localeCompare(b.label));
 
         const systemFieldData: SystemFieldData = {
           productNo: orderHistory.productNo,
@@ -88,10 +88,6 @@ const HistoryDetailsPage = () => {
     };
     fetchData();
   }, [productTypeCode, params]);
-
-  const handlePaxChange = (value: string) => {
-    setPaxTag(value);
-  };
 
   const handleOrderFieldChange = (cfKey: string, newValue: string) => {
     setOrderFields((prev) => {
@@ -170,7 +166,7 @@ const HistoryDetailsPage = () => {
         }
         paxTags={paxTag}
         onChange={() => {}}
-        onPaxChange={handlePaxChange}
+        onPaxChange={() => {}}
         handleOrderFieldChange={handleOrderFieldChange}
         mode="view"
       />

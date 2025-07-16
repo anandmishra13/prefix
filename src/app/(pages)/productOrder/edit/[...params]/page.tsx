@@ -14,13 +14,12 @@ import { ProductDetail, systemField } from "../../constants/systemFields";
 import { AlertType, ItemData } from "../../interface";
 import CustomSnackbar from "@/components/CustomSnackbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
 import { withPermission } from "@/lib/withPermission";
 import { Permission } from "@/constants/app/permissions";
 
 const EditProductOrderPage = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
-  const [paxTag, setPaxTag] = useState<string>(DEFAULT_PAX_TAG);
+  const [paxTag, setPaxTag] = useState<string>();
   const [loading, setLoading] = useState(true);
   const [itemData, setItemData] = useState<ItemData>();
   const [open, setOpen] = useState(false);
@@ -87,8 +86,8 @@ const EditProductOrderPage = () => {
           json.dictionary,
           json.optionsMap,
           json.originalData.attributes.configurationString,
-        );
-
+        ).sort((a, b) => a.label!.localeCompare(b.label!));
+        console.log("orderFields", orderFields);
         setOrderFields(orderFields);
         setSystemFields(systemField);
         const metaData = json.metadata;
@@ -139,6 +138,7 @@ const EditProductOrderPage = () => {
   };
 
   const handlePaxChange = (value: string) => {
+    console.log("handlePaxChange", value);
     setIsFormChanged(true);
     setPaxTag(value);
   };

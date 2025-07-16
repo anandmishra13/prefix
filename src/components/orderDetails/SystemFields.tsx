@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Typography, TextField, MenuItem, Tooltip } from "@mui/material";
+import { Box, Typography, TextField, Tooltip } from "@mui/material";
 import { FieldItem } from "@/interfaces/editProduct";
-import { PaxTags } from "@/interfaces/productType";
+import { Option } from "@/interfaces/productType";
 import { usePermissions } from "@/app/PermissionsProvider";
 import { Permission } from "@/constants/app/permissions";
+import CustomDropdown from "../customDropdown";
+import { usePathname } from "next/navigation";
 
 interface Props {
   systemFields: FieldItem[];
@@ -14,8 +16,9 @@ interface Props {
   onValidityChange?: (isValid: boolean) => void;
   mode: string;
   onPaxChange: (value: string) => void;
-  paxTagsValue: PaxTags[];
+  paxTagsValue: Option[];
   disabled?: boolean;
+  tagsDefaultValue?: string;
 }
 
 const SystemFields: React.FC<Props> = ({
@@ -27,14 +30,17 @@ const SystemFields: React.FC<Props> = ({
   mode,
   paxTagsValue,
   disabled,
+  tagsDefaultValue,
 }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   const { permissionsLoaded, hasPermission } = usePermissions();
+  const pathname = usePathname();
 
   const canEdit =
     permissionsLoaded &&
+    !pathname.includes("clone") &&
     hasPermission(
       ...(Permission.HistoryClonePaxVersionInsert.split(":") as [
         string,
@@ -115,15 +121,9 @@ const SystemFields: React.FC<Props> = ({
                 {mode === "view" ? (
                   <Typography fontSize="0.8rem">{field.value}</Typography>
                 ) : field.label === "Process Area" ? (
-                  <TextField
-                    select
-                    fullWidth
-                    size="small"
-                    disabled={disabled}
-                    className="inputCustomStyle"
-                    value={field.value}
+                  <CustomDropdown
                     onChange={(e) => {
-                      const value = e.target.value;
+                      const value = e;
                       onChange(field.key!, value);
                       const error = validateField(field.key!, value);
                       setErrors((prev) => ({ ...prev, [field.key!]: error }));
@@ -133,15 +133,18 @@ const SystemFields: React.FC<Props> = ({
                       const error = validateField(field.key!, field.value!);
                       setErrors((prev) => ({ ...prev, [field.key!]: error }));
                     }}
+                    disabled={disabled}
+                    allOptions={[
+                      { value: "USP", label: "USP" },
+                      { value: "DSP", label: "DSP" },
+                      { value: "PREP", label: "PREP" },
+                    ]}
+                    defaultOption={"USP"}
+                    width={"100%"}
+                    editPage={true}
                     error={isTouched && Boolean(errorMsg)}
-                    helperText={isTouched && errorMsg}
-                  >
-                    {["USP", "DSP", "PREP"].map((option) => (
-                      <MenuItem key={option} value={option}>
-                        {option}
-                      </MenuItem>
-                    ))}
-                  </TextField>
+                    helperText={isTouched ? errorMsg : undefined}
+                  />
                 ) : (
                   <TextField
                     fullWidth
@@ -190,47 +193,38 @@ const SystemFields: React.FC<Props> = ({
             (() => {
               const errorMsg = errors["paxTags"] || "";
               const isTouched = touched["paxTags"];
-              return (
-                <>
-                  <Tooltip
-                    title={!canEdit ? "Permission required" : ""}
-                    arrow
-                    placement="right"
-                  >
-                    <TextField
-                      select
-                      fullWidth
-                      disabled={disabled || !canEdit} //true
-                      size="small"
-                      className="inputCustomStyle"
-                      value={paxTags}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        onPaxChange(value);
-                        const error = validateField("paxTags", value);
-                        setErrors((prev) => ({ ...prev, paxTags: error }));
-                      }}
-                      onBlur={() => {
-                        setTouched((prev) => ({ ...prev, paxTags: true }));
-                        const error = validateField("paxTags", paxTags!);
-                        setErrors((prev) => ({ ...prev, paxTags: error }));
-                      }}
-                      error={isTouched && Boolean(errorMsg)}
-                      helperText={isTouched && errorMsg}
+              if (paxTagsValue.length > 0) {
+                return (
+                  <>
+                    <Tooltip
+                      title={!canEdit ? "Insufficient permission" : ""}
+                      arrow
+                      placement="right"
                     >
-                      {(paxTagsValue ?? []).length > 0 ? (
-                        paxTagsValue.map((option) => (
-                          <MenuItem key={option.objectId} value={option.name}>
-                            {option.name}
-                          </MenuItem>
-                        ))
-                      ) : (
-                        <MenuItem disabled>No options</MenuItem>
-                      )}
-                    </TextField>
-                  </Tooltip>
-                </>
-              );
+                      <CustomDropdown
+                        onChange={(e) => {
+                          const value = e;
+                          onPaxChange(value);
+                          const error = validateField("paxTags", value);
+                          setErrors((prev) => ({ ...prev, paxTags: error }));
+                        }}
+                        onBlur={() => {
+                          setTouched((prev) => ({ ...prev, paxTags: true }));
+                          const error = validateField("paxTags", paxTags!);
+                          setErrors((prev) => ({ ...prev, paxTags: error }));
+                        }}
+                        disabled={disabled || !canEdit}
+                        allOptions={paxTagsValue ?? []}
+                        defaultOption={tagsDefaultValue}
+                        width={"100%"}
+                        editPage={true}
+                        error={isTouched && Boolean(errorMsg)}
+                        helperText={isTouched ? errorMsg : undefined}
+                      />
+                    </Tooltip>
+                  </>
+                );
+              }
             })()
           )}
         </Box>

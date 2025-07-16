@@ -18,10 +18,10 @@ const NavItem = ({ label, href, icon, disabled }: NavItemProps) => {
 
   const item = (
     <ListItemButton
-      component={href.endsWith(".pdf") ? "a" : !disabled ? Link : "div"}
+      component={href.startsWith("https") ? "a" : !disabled ? Link : "div"}
       href={!disabled ? href : undefined}
-      target={href.endsWith(".pdf") ? "_blank" : undefined}
-      rel={href.endsWith(".pdf") ? "noopener noreferrer" : undefined}
+      target={href.startsWith("https") ? "_blank" : undefined}
+      rel={href.startsWith("https") ? "noopener noreferrer" : undefined}
       selected={selected}
       disabled={disabled}
       className={`${styles.navItem} ${disabled ? styles.disabled : ""}`}

@@ -27,7 +27,7 @@ import {
   paperStyle,
 } from "@/components/DynamicTable/table.styles";
 import Icon from "@/components/IconConfig";
-import EllipsisTooltip from "@/components/EllipsisTooltip";
+import EllipsedCell from "@/components/EllipsedCell";
 
 interface MemoizedTableRowProps<T extends RowData> {
   row: T;
@@ -47,15 +47,21 @@ function TableRowComponent<T extends RowData>({
       {columns.map((col) => (
         <TableCell
           key={col.id}
-          sx={tableCellStyle}
+          sx={{
+            ...tableCellStyle,
+            ...(col.maxWidth
+              ? { maxWidth: col.maxWidth, width: col.maxWidth }
+              : {}),
+          }}
+          style={col.style}
           align={col.align as "left" | "center" | "right"}
         >
           {col.render ? (
             col.render(row[col.id], row)
           ) : (
-            <EllipsisTooltip title={String(row[col.id] ?? "-")}>
+            <EllipsedCell title={String(row[col.id] ?? "-")}>
               {String(row[col.id] ?? "-")}
-            </EllipsisTooltip>
+            </EllipsedCell>
           )}
         </TableCell>
       ))}
@@ -141,7 +147,17 @@ const DynamicTable = <T extends RowData>({
                   return (
                     <TableCell
                       key={col.id}
-                      sx={{ ...tableHeaderStyle, fontWeight: "bold" }}
+                      sx={{
+                        ...tableHeaderStyle,
+                        whiteSpace: "normal",
+                        wordBreak: "break-word",
+                        overflowWrap: "break-word",
+                        fontWeight: "bold",
+                        ...(col.maxWidth
+                          ? { maxWidth: col.maxWidth, width: col.maxWidth }
+                          : {}),
+                      }}
+                      style={col.style}
                       sortDirection={isActive ? sortOrder : false}
                       align={
                         col.align as "left" | "center" | "right" | undefined

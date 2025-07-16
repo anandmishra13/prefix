@@ -11,7 +11,7 @@ import { formatDateTimeMMDDYYYY } from "@/utils/formatters";
 import HistoryActionButtons from "./HistoryActionButtons";
 import { Chip } from "@mui/material";
 import { useRouter } from "next/navigation";
-import EllipsisTooltip from "@/components/EllipsisTooltip";
+import EllipsedCell from "@/components/EllipsedCell";
 
 interface HistoryApiResponseItem {
   itemNumber: string;
@@ -19,6 +19,7 @@ interface HistoryApiResponseItem {
   orderName?: string;
   userDetails?: { name?: string };
   pipelineStatus?: string;
+  pipelineStatusUrl?: string;
   createdAt?: string;
   submissionVersion?: string;
   productTypeId?: string;
@@ -55,6 +56,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
               "productTypeId",
               "orderName",
               "id",
+              "pipelineStatusUrl",
             ],
             users: ["name"],
           },
@@ -84,6 +86,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           submissionVersion: item.submissionVersion || "--",
           itemNumberVersion: item.itemNumberVersion || "--",
           pipelineStatus: item.pipelineStatus || "--",
+          pipelineStatusUrl: item.pipelineStatusUrl || "--",
           productTypeId: item.productTypeId || "--",
           userDetails: { name: item.userDetails?.name || "--" },
           orderIdVersion: `${item.itemNumber} (${item.itemNumberVersion})`,
@@ -162,30 +165,22 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         id: "orderIdVersion",
         label: "Order ID (Version)",
         sortable: false,
-        render: (_: unknown, row: HistoryData) =>
-          `${row.itemNumber} (${row.itemNumberVersion})`,
+        render: (_: unknown, row: HistoryData) => (
+          <EllipsedCell title={`${row.itemNumber} (${row.itemNumberVersion})`}>
+            {`${row.itemNumber} (${row.itemNumberVersion})`}
+          </EllipsedCell>
+        ),
       },
       {
         id: "name",
-        label: "Name",
+        label: "Product Name",
         sortable: false,
-        render: (_: unknown, row: HistoryData) => {
-          return (
-            <EllipsisTooltip title={row.name ?? ""}>
-              <span
-                style={{
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  display: "inline-block",
-                  maxWidth: 150,
-                }}
-              >
-                {row.name}
-              </span>
-            </EllipsisTooltip>
-          );
-        },
+        maxWidth: 80,
+        width: 80,
+        align: "center",
+        render: (_: unknown, row: HistoryData) => (
+          <EllipsedCell title={row.name ?? ""}>{row.name}</EllipsedCell>
+        ),
       },
       {
         id: "updatedBy",
@@ -197,48 +192,61 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         id: "status",
         label: "Status",
         sortable: false,
-        render: (_: unknown, row: HistoryData) => (
-          <Chip
-            label={String(row.pipelineStatus ?? "-")}
-            size="small"
-            sx={{
-              backgroundColor:
-                row.pipelineStatus === "Failed" ? "#FEE4E2" : "#ECFDF3",
-              color: row.pipelineStatus === "Failed" ? "#D92D20" : "#027A48",
-              fontWeight: 500,
-              fontSize: "0.7rem",
-            }}
-          />
-        ),
+        maxWidth: 120,
+        width: 120,
+        render: (_: unknown, row: HistoryData) => {
+          const chip = (
+            <Chip
+              label={String(row.pipelineStatus ?? "-")}
+              size="small"
+              sx={{
+                backgroundColor:
+                  row.pipelineStatus === "Failed" ? "#FEE4E2" : "#ECFDF3",
+                color: row.pipelineStatus === "Failed" ? "#D92D20" : "#027A48",
+                fontWeight: 500,
+                fontSize: "0.7rem",
+              }}
+            />
+          );
+
+          return row.pipelineStatusUrl ? (
+            <a
+              href={row.pipelineStatusUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ textDecoration: "none" }}
+            >
+              {chip}
+            </a>
+          ) : (
+            chip
+          );
+        },
       },
       {
         id: "lastSubmitted",
         label: "Last Submitted",
         sortByName: "createdAt",
         sortable: true,
-        render: (_: unknown, row: HistoryData) => {
-          return (
-            <EllipsisTooltip title={row.lastSubmitted ?? ""}>
-              <span
-                style={{
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  display: "inline-block",
-                  maxWidth: 150,
-                }}
-              >
-                {row.lastSubmitted}
-              </span>
-            </EllipsisTooltip>
-          );
-        },
+        maxWidth: 180,
+        width: 180,
+        minWidth: 150,
+        render: (_: unknown, row: HistoryData) => (
+          <EllipsedCell
+            title={row.lastSubmitted ?? ""}
+            style={{ verticalAlign: "middle" }}
+          >
+            {row.lastSubmitted}
+          </EllipsedCell>
+        ),
       },
       {
         id: "submissionVersion",
         label: "Submission Version",
         align: "center",
         sortable: false,
+        maxWidth: 110,
+        width: 120,
         render: (_: unknown, row: HistoryData) => `${row.submissionVersion}`,
       },
       {

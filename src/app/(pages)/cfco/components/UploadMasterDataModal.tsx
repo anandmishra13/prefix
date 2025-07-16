@@ -74,7 +74,9 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !file.name.endsWith(".xlsx")) {
-      alert("Please upload a valid .xlsx file.");
+      showToast("Please upload a valid Excel (.xlsx) file.", "error");
+      setSelectedFile(null);
+      fileInputRef.current.value = "";
       return;
     }
 
@@ -123,6 +125,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
 
       if (response?.error) {
         showToast(response.message || response.error, "error");
+        handleRemoveFile();
         return;
       }
 

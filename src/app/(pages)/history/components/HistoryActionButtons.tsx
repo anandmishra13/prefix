@@ -27,7 +27,7 @@ const HistoryActionButtons: React.FC<Props> = ({ order, onEdit }) => {
     <Box className={styles.historyButtons}>
       {/* Clone Button (permission-gated) */}
       <Tooltip
-        title={canClone ? "Clone" : "Permission required"}
+        title={canClone ? "Clone" : "Insufficient permission"}
         arrow
         placement="left"
       >

@@ -3,4 +3,5 @@ export interface NavItemProps {
   href: string;
   icon: React.ReactNode;
   disabled?: boolean;
+  openInNewTab?: boolean;
 }

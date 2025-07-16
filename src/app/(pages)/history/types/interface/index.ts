@@ -11,6 +11,7 @@ export interface HistoryData extends RowData {
   submissionVersion: string;
   itemNumberVersion: string;
   pipelineStatus: string;
+  pipelineStatusUrl: string;
   productTypeId: string;
   alarmServerArea?: string;
   dataServerArea?: string;

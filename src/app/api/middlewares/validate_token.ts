@@ -14,7 +14,7 @@ export const validateToken = async (req: NextRequest) => {
       throw new Error("Invalid or expired session token!");
     }
 
-    res.roles = res?.roles || ["dev"]; //todo : to be removed
+    res.roles = res?.roles;
 
     return res;
   } catch (err) {

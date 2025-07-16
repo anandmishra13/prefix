@@ -2,11 +2,12 @@ import { SessionSchemaDetails } from "@/app/api/middlewares/models";
 import { SubmitCloneOrderRequest } from "./models";
 import db from "@/db/client";
 import { orderHistories } from "@/db/schema";
-import { desc, eq, InferInsertModel } from "drizzle-orm";
-import { BASE_SUBM_VERSION } from "@/constants/api/constants/submission_versions";
-import { incrementNumericString } from "@/utils/api/increment_numric_string";
+import { InferInsertModel } from "drizzle-orm";
 import { TxType } from "@/constants/api/types/db_types";
-import { submitToPipeline } from "@/utils/api/submit_to_azure_pipeline";
+import {
+  submitToPipeline,
+  SubmitToPipelineTemplateParamsExceptConfig,
+} from "@/utils/api/submit_to_azure_pipeline";
 import { ExecuteListOrderHistories } from "../../list/list_order_histories";
 import { ListOrderHistoriesRequestSchema } from "../../list/models";
 import { CustomAPIError } from "@/utils/api/custom_error";
@@ -19,6 +20,7 @@ import { ORDER_BY } from "@/constants/api/enums/orderBy";
 import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_lookup_entries";
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
 import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
+import { getNewSubmissionNumber } from "@/utils/api/get_latest_submission_num";
 
 interface ListLookupEntriesResponse {
   list: Array<MappingItem>;
@@ -39,11 +41,13 @@ interface OrderHistoryItem {
   paxTag: string;
   pipelineStatus?: string;
   pipelineStatusUrl?: string;
+  pipelineResponse?: string;
   productNo?: string;
   unitId?: number;
   dataServerArea?: string;
   alarmServerArea?: string;
   processArea?: string;
+  productId?: string;
   encodedChangedOrderData?: Record<string, unknown>;
   decodedChangedOrderData?: Record<string, unknown>;
   createdByUserId: string;
@@ -90,6 +94,7 @@ export const SubmitCloneOrder = async (
 
   const newSubmissionVersion = await getNewSubmissionNumber(
     orderHistory.itemNumber,
+    orderHistory.itemNumberVersion,
     tx,
   );
 
@@ -98,7 +103,22 @@ export const SubmitCloneOrder = async (
     orderHistory.lookupVersionId as string,
   );
 
-  const [pipelineStatus, pipelineStatusUrl] = await submitToPipeline();
+  const templateParameters: SubmitToPipelineTemplateParamsExceptConfig = {
+    productId: orderHistory.productId as string,
+    serialNumber: orderHistory.serialNumber as string,
+    productNo: req.systemFields.productNo,
+    unitId: req.systemFields.unitId.toString(),
+    dataServerArea: req.systemFields.dataServerArea,
+    alarmServerArea: req.systemFields.alarmServerArea,
+    processArea: req.systemFields.processArea,
+  };
+
+  const [pipelineStatus, pipelineStatusUrl, pipelineRespString] =
+    await submitToPipeline(
+      orderHistory.paxTag,
+      templateParameters,
+      decodedChangedOrderData,
+    );
 
   const orderHistoryId = await createOrderHistory({
     req: req,
@@ -109,6 +129,7 @@ export const SubmitCloneOrder = async (
     orderHistory: orderHistory,
     pipelineStatus: pipelineStatus,
     pipelineStatusUrl: pipelineStatusUrl,
+    pipelineRespString: pipelineRespString,
   });
 
   return { orderHistoryId, message: "Order successfully submitted!" };
@@ -183,20 +204,6 @@ const verifyChangedCFKeys = (
   }
 };
 
-const getNewSubmissionNumber = async (itemNumber: string, tx: TxType) => {
-  const result = await tx
-    .select({ submissionVersion: orderHistories.submissionVersion })
-    .from(orderHistories)
-    .where(eq(orderHistories.itemNumber, itemNumber))
-    .orderBy(desc(orderHistories.submissionVersion))
-    .limit(1);
-
-  const currLatestSubmissionVersion =
-    result.length > 0 ? result[0].submissionVersion : BASE_SUBM_VERSION;
-
-  return incrementNumericString(currLatestSubmissionVersion);
-};
-
 const decodeOrderData = async (
   changedOrderData: SubmitCloneOrderRequest["changedOrderData"],
   lookupVersionId: string,
@@ -269,6 +276,7 @@ const createOrderHistory = async ({
   orderHistory,
   pipelineStatus,
   pipelineStatusUrl,
+  pipelineRespString,
 }: {
   req: SubmitCloneOrderRequest;
   session: SessionSchemaDetails;
@@ -278,6 +286,7 @@ const createOrderHistory = async ({
   orderHistory: OrderHistoryItem;
   pipelineStatus: string;
   pipelineStatusUrl: string;
+  pipelineRespString: string;
 }) => {
   type OrderHistoryInsert = InferInsertModel<typeof orderHistories>;
   const insertData: OrderHistoryInsert = {
@@ -293,11 +302,14 @@ const createOrderHistory = async ({
     paxTag: orderHistory.paxTag,
     pipelineStatus: pipelineStatus,
     pipelineStatusUrl: pipelineStatusUrl,
+    pipelineResponse: pipelineRespString,
     productNo: req.systemFields.productNo,
     unitId: req.systemFields.unitId.toString(),
     dataServerArea: req.systemFields.dataServerArea,
     alarmServerArea: req.systemFields.alarmServerArea,
     processArea: req.systemFields.processArea,
+    productId: orderHistory.productId,
+    serialNumber: orderHistory.serialNumber as string,
     encodedChangedOrderData: req.changedOrderData,
     decodedChangedOrderData: decodedChangedOrderData,
     createdByUserId: session.id,

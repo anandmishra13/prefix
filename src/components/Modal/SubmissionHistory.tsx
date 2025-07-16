@@ -49,7 +49,11 @@ const SubmissionHistoryPopup: React.FC<SubmissionHistoryProps> = ({
                 <span className={styles.statusDot} />
 
                 <div className={styles.meta}>
-                  <Typography variant="body1" className={styles.name}>
+                  <Typography
+                    variant="body1"
+                    className={styles.name}
+                    sx={{ fontSize: "0.938rem" }}
+                  >
                     Submitted by {entry?.userDetails?.name}
                   </Typography>
                   <Typography variant="body2" className={styles.version}>
