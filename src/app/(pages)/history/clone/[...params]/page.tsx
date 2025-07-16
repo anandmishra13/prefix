@@ -19,14 +19,13 @@ import { parseOrderHistoryFieldsFromConfig } from "@/utils/common/parseOrderHist
 import CustomSnackbar from "@/components/CustomSnackbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { AlertType } from "@/app/(pages)/productOrder/interface";
-import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
 import { withPermission } from "@/lib/withPermission";
 import { Permission } from "@/constants/app/permissions";
 import { useUnsavedChangesPrompt } from "@/components/useUnsavedChangedPrompt";
 
 const HistoryClone = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
-  const [paxTag, setPaxTag] = useState<string>(DEFAULT_PAX_TAG);
+  const [paxTag, setPaxTag] = useState<string>();
   const [loading, setLoading] = useState(true);
   const params = useParams();
   const router = useRouter();
@@ -135,10 +134,6 @@ const HistoryClone = () => {
     );
   };
 
-  const handlePaxChange = (value: string) => {
-    setPaxTag(value);
-  };
-
   const handleSuccess = () => {
     setLoading(false);
     setShowSnackbar(true);
@@ -183,7 +178,6 @@ const HistoryClone = () => {
         {} as Record<string, string | number>,
       );
     systemFieldsPayload.paxTag = paxTag as string;
-    // systemFieldsPayload.paxMinor = +paxVersion.minor;
     systemFieldsPayload.unitId = +systemFieldsPayload.unitId;
 
     const payload = {
@@ -283,7 +277,7 @@ const HistoryClone = () => {
               systemFields={systemFields as FieldItem[]}
               paxTags={paxTag}
               onChange={handleFieldChange}
-              onPaxChange={handlePaxChange}
+              onPaxChange={() => {}}
               mode="edit"
               onValidityChange={setIsFormValid}
               handleOrderFieldChange={handleOrderFieldChange}
