@@ -16,6 +16,7 @@ interface Props {
   onPaxChange: (value: string) => void;
   paxTagsValue: PaxTags[];
   disabled?: boolean;
+  defaultValue?: string;
 }
 
 const SystemFields: React.FC<Props> = ({
@@ -27,6 +28,7 @@ const SystemFields: React.FC<Props> = ({
   mode,
   paxTagsValue,
   disabled,
+  defaultValue,
 }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -193,6 +195,9 @@ const SystemFields: React.FC<Props> = ({
               return (
                 <>
                   <Tooltip
+                    onClick={() =>
+                      console.log("canEdit", canEdit, defaultValue)
+                    }
                     title={!canEdit ? "Permission required" : ""}
                     arrow
                     placement="right"
@@ -203,7 +208,7 @@ const SystemFields: React.FC<Props> = ({
                       disabled={disabled || !canEdit} //true
                       size="small"
                       className="inputCustomStyle"
-                      value={paxTags}
+                      value={defaultValue}
                       onChange={(e) => {
                         const value = e.target.value;
                         onPaxChange(value);

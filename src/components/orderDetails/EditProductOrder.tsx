@@ -19,6 +19,7 @@ const EditProductOrder: React.FC<Props> = ({
 }) => {
   const [paxTagsValue, setPaxtagsValue] = useState<PaxTags[]>();
   const [checked, setChecked] = useState<boolean>(false);
+  const [defaultValue, setDefaultValue] = useState<string>();
 
   useEffect(() => {
     const fetchPaxTags = async () => {
@@ -34,6 +35,11 @@ const EditProductOrder: React.FC<Props> = ({
         //   };
         // });
         setPaxtagsValue(json.value);
+        const defaultValue = json.value.filter(
+          (pax: { name: string; isLatest: boolean }) => pax.isLatest,
+        );
+        setDefaultValue(defaultValue.name);
+        console.log("defaultValue", defaultValue.name);
       } catch (error) {
         console.error(error);
       }
@@ -161,6 +167,7 @@ const EditProductOrder: React.FC<Props> = ({
           disabled={!checked}
           onPaxChange={onPaxChange}
           paxTagsValue={paxTagsValue!}
+          defaultValue={defaultValue}
         />
       </Box>
     </Box>
