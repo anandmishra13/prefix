@@ -6,3 +6,4 @@ export const USER_NAME = "userName";
 export const USER_ID = "userId";
 export const GLOBAL_SEARCH = "globalSearch";
 export const MULTIPLE_ITEM_NUMBERS = "itemNumbers";
+export const ITEM_NUMBERS_VERSIONS_COMBO_FILTER = "itemNumbersVersionsFilter";

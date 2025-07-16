@@ -193,9 +193,8 @@ export const orderHistories = pgTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex("order_histories_item_number_submission_version_unique").on(
-      table.itemNumber,
-      table.submissionVersion,
-    ),
+    uniqueIndex(
+      "order_histories_item_number_item_number_version_submission_version_unique",
+    ).on(table.itemNumber, table.itemNumberVersion, table.submissionVersion),
   ],
 );
