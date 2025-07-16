@@ -62,96 +62,127 @@ const EditProductOrder: React.FC<Props> = ({
       <Divider sx={{ mb: 2 }} />
 
       <Box display="flex" flexDirection="column" gap={2}>
-        {/* Table-like layout */}
-        <Box display="flex" flexDirection="column">
-          <Box display="flex">
-            <Typography
-              sx={{ flex: "2" }}
-              variant="subtitle2"
-              fontWeight={600}
-              fontSize="0.8rem"
-              color="text.secondary"
-            >
-              Field
-            </Typography>
-            <Typography
-              sx={{ flex: "1" }}
-              variant="subtitle2"
-              fontWeight={600}
-              fontSize="0.8rem"
-              color="text.secondary"
-            >
-              Original Value{" "}
-            </Typography>
-            <Typography
-              sx={{ flex: "1" }}
-              variant="subtitle2"
-              fontWeight={600}
-              fontSize="0.8rem"
-              color="text.secondary"
-            >
-              {mode === "edit" ? "New Value" : "Submitted Value"}
-            </Typography>
-          </Box>
+        {["mapped", "unmapped"].map((section) => {
+          const sectionFields = orderFields.filter(
+            (field) => field.source === section,
+          );
+          if (sectionFields.length === 0) return null;
 
-          {orderFields.map((field) => (
-            <Box
-              key={field.key}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 2,
-                my: 1,
-              }}
-            >
+          return (
+            <Box key={section} display="flex" flexDirection="column">
+              {/* Section title */}
               <Typography
-                flexBasis="33.33%"
-                variant="subtitle1"
-                fontSize="0.8rem"
-                color="#334053"
-                fontWeight={500}
-                sx={{ flex: "2" }}
+                variant="h6"
+                fontSize="0.9rem"
+                fontWeight={600}
+                mb={1}
               >
-                {field.label}{" "}
+                {section === "mapped" ? "Mapped Fields" : "Unmapped Fields"}
               </Typography>
 
-              <Typography
-                flexBasis={mode === "view" ? "33.33%" : "30.33%"}
-                variant="subtitle2"
-                fontSize="0.8rem"
-                fontWeight={500}
-                sx={{ flex: "1" }}
-                color="text.secondary"
+              {/* Header row   */}
+              <Box
+                display="flex"
+                sx={{
+                  backgroundColor: "#eef1f3",
+                  padding: "5px 4px",
+                  flex: "2",
+                  gap: 2,
+                  borderRadius: 1,
+                }}
               >
-                {field.original || "-"}
-              </Typography>
-              <Box sx={{ flex: "1" }}>
-                {field.options ? (
-                  <CustomDropdown
-                    width={"100%"}
-                    defaultOption={field.value}
-                    allOptions={field.options}
-                    disabled={field.disabled}
-                    editPage={true}
-                    onChange={(newValue: string) =>
-                      handleOrderFieldChange(field.key!, newValue)
-                    }
-                  />
-                ) : (
+                <Typography
+                  sx={{ flex: "2" }}
+                  variant="subtitle2"
+                  fontWeight={600}
+                  fontSize="0.8rem"
+                  color="text.secondary"
+                >
+                  Field
+                </Typography>
+                <Typography
+                  sx={{ flex: "1" }}
+                  variant="subtitle2"
+                  fontWeight={600}
+                  fontSize="0.8rem"
+                  color="text.secondary"
+                >
+                  Original Value
+                </Typography>
+                <Typography
+                  sx={{ flex: "1" }}
+                  variant="subtitle2"
+                  fontWeight={600}
+                  fontSize="0.8rem"
+                  color="text.secondary"
+                >
+                  {mode === "edit" ? "New Value" : "Submitted Value"}
+                </Typography>
+              </Box>
+
+              {/* Field rows */}
+              {sectionFields.map((field) => (
+                <Box
+                  key={field.key}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 2,
+                    my: 1,
+                  }}
+                >
                   <Typography
+                    flexBasis="33.33%"
                     variant="subtitle1"
                     fontSize="0.8rem"
-                    color="#00886F"
+                    color="#334053"
                     fontWeight={500}
+                    sx={{ flex: "2" }}
                   >
-                    {field.value}
+                    {field.label}
                   </Typography>
-                )}
-              </Box>
-            </Box>
-          ))}
-        </Box>
 
+                  <Typography
+                    flexBasis={mode === "view" ? "33.33%" : "30.33%"}
+                    variant="subtitle2"
+                    fontSize="0.8rem"
+                    fontWeight={500}
+                    sx={{ flex: "1" }}
+                    color="text.secondary"
+                  >
+                    {field.original || "-"}
+                  </Typography>
+
+                  <Box sx={{ flex: "1" }}>
+                    {field.options ? (
+                      <CustomDropdown
+                        width={"100%"}
+                        defaultOption={field.value}
+                        allOptions={field.options}
+                        disabled={field.disabled}
+                        editPage={true}
+                        onChange={(newValue: string) =>
+                          handleOrderFieldChange(field.key!, newValue)
+                        }
+                      />
+                    ) : (
+                      <Typography
+                        variant="subtitle1"
+                        fontSize="0.8rem"
+                        color="#00886F"
+                        fontWeight={500}
+                      >
+                        {field.value}
+                      </Typography>
+                    )}
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          );
+        })}
+
+        {/* System Fields Section */}
         <Box display="flex" alignItems="center">
           <Typography variant="subtitle1" fontWeight={600}>
             System Fields
