@@ -86,7 +86,7 @@ const HistoryClone = () => {
           json.optionsMap,
           json.orderHistory.encodedChangedOrderData.mappedSection,
           json.orderHistory.encodedChangedOrderData.unmappedSection,
-        );
+        ).sort((a, b) => a.label.localeCompare(b.label));
 
         const updatedSystemFields = systemField.map((field) => ({
           ...field,

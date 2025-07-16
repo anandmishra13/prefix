@@ -50,14 +50,14 @@ const HistoryDetailsPage = () => {
         const orderHistory = json.orderHistory;
         const decodedOrderData = orderHistory.decodedOrderData;
         const decodedChangedOrderData = orderHistory.decodedChangedOrderData;
-        const orderFields: FieldItem[] = Object.keys(decodedOrderData).map(
-          (key) => ({
+        const orderFields: FieldItem[] = Object.keys(decodedOrderData)
+          .map((key) => ({
             label: key,
             key: key,
             original: decodedOrderData[key],
             submitted: decodedChangedOrderData[key] ?? "",
-          }),
-        );
+          }))
+          .sort((a, b) => a.label.localeCompare(b.label));
 
         const systemFieldData: SystemFieldData = {
           productNo: orderHistory.productNo,
