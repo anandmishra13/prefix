@@ -7,6 +7,7 @@ import {
   MenuItem,
   OutlinedInput,
   SelectChangeEvent,
+  FormHelperText,
 } from "@mui/material";
 import { CustomDropdownProps } from "@/interfaces/dropDown";
 import { useAppDispatch, useAppSelector } from "@/app/hooks/reduxHooks";
@@ -34,6 +35,9 @@ const CustomDropdown: React.FC<
     fetchVersions?: boolean;
     editPage?: boolean;
     onChange?: (id: string) => void;
+    onBlur?: () => void;
+    helperText?: string;
+    error?: boolean;
   }
 > = ({
   style,
@@ -45,6 +49,9 @@ const CustomDropdown: React.FC<
   editPage = false,
   onChange,
   disabled,
+  onBlur,
+  helperText,
+  error,
 }) => {
   const dispatch = useAppDispatch();
   const productTypeId = useAppSelector(
@@ -183,10 +190,12 @@ const CustomDropdown: React.FC<
       size="small"
       style={{ width: width, ...style, verticalAlign: "middle" }}
       className="custom-dropdown-form-control"
+      error={error}
     >
       <Select
         value={value}
         onChange={handleChange}
+        onBlur={onBlur}
         disabled={disabled}
         renderValue={(selected) => {
           const selectedOption = options.find((opt) => opt.value === selected);
@@ -258,6 +267,7 @@ const CustomDropdown: React.FC<
           </MenuItem>
         ))}
       </Select>
+      {helperText && <FormHelperText>{helperText}</FormHelperText>}
     </FormControl>
   );
 };

@@ -19,14 +19,27 @@ export function parseOrderFieldsFromConfig(
   }
 
   return Object.entries(config).map(([cfKey, coCode]) => {
-    const label = dictionary[cfKey] || cfKey;
     const hasValidCF = !!dictionary[cfKey];
     const hasValidCO = !!dictionary[coCode];
-    const original = hasValidCO ? dictionary[coCode] : coCode;
 
+    if (!hasValidCF) {
+      return {
+        key: cfKey,
+        label: cfKey,
+        original: coCode,
+        value: coCode,
+        options: [{ value: coCode, label: coCode }],
+        disabled: true,
+        source: "unmapped",
+      };
+    }
+
+    const label = dictionary[cfKey];
+    const original = hasValidCO ? dictionary[coCode] : coCode;
+    const value = coCode;
     const rawOptions = optionsMap[cfKey] || [];
 
-    let options = rawOptions.map((opt: string) => ({
+    let options = rawOptions.map((opt) => ({
       value: opt,
       label: dictionary[opt] || opt,
     }));
@@ -38,17 +51,14 @@ export function parseOrderFieldsFromConfig(
       ];
     }
 
-    const source: "mapped" | "unmapped" =
-      hasValidCF && hasValidCO ? "mapped" : "unmapped";
-
     return {
       key: cfKey,
       label,
       original,
-      value: coCode,
+      value,
       options,
       disabled: rawOptions.length === 0,
-      source,
+      source: "mapped",
     };
   });
 }

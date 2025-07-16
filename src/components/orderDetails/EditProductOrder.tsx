@@ -5,7 +5,7 @@ import CustomDropdown from "../customDropdown";
 import SystemFields from "./SystemFields";
 import { Props } from "@/interfaces/editProduct";
 import { useEffect, useState } from "react";
-import { PaxTags } from "@/interfaces/productType";
+import { PaxTags, Option } from "@/interfaces/productType";
 
 const EditProductOrder: React.FC<Props> = ({
   orderFields,
@@ -17,9 +17,9 @@ const EditProductOrder: React.FC<Props> = ({
   onValidityChange,
   handleOrderFieldChange,
 }) => {
-  const [paxTagsValue, setPaxtagsValue] = useState<PaxTags[]>();
+  const [paxTagsValue, setPaxtagsValue] = useState<Option[]>([]);
   const [checked, setChecked] = useState<boolean>(false);
-  const [defaultValue, setDefaultValue] = useState<string>();
+  const [tagsDefaultValue, setTagsDefaultValue] = useState<string>();
 
   useEffect(() => {
     const fetchPaxTags = async () => {
@@ -27,26 +27,31 @@ const EditProductOrder: React.FC<Props> = ({
         const res = await fetch("/api/pax_tags/list");
         if (!res.ok) throw new Error("Faild to fetch the data");
         const json = await res.json();
-        // const mappedValue = json.value.map((tag: PaxTags) => {
-        //   const value = tag.name.replace("refs/tags/", "");
-        //   return {
-        //     ...tag,
-        //     value: value,
-        //   };
-        // });
-        setPaxtagsValue(json.value);
-        const defaultValue = json.value.filter(
-          (pax: { name: string; isLatest: boolean }) => pax.isLatest,
-        );
-        setDefaultValue(defaultValue.name);
-        console.log("defaultValue", defaultValue.name);
+        const mappedValue: Option[] = json.value.map((tag: PaxTags) => {
+          return {
+            value: tag.name,
+            label: tag.name,
+          };
+        });
+        setPaxtagsValue(mappedValue);
+        if (paxTags !== undefined) {
+          setTagsDefaultValue(paxTags);
+          onPaxChange(paxTags);
+        } else {
+          const defaultValue = json.value.find(
+            (obj: { name: string; isLatest: boolean }) => obj.isLatest === true,
+          );
+          onPaxChange(defaultValue.name);
+          setTagsDefaultValue(defaultValue.name);
+        }
       } catch (error) {
         console.error(error);
       }
     };
-    fetchPaxTags();
-    console.log("paxTags", paxTags);
-  }, [paxTags]);
+    if (mode === "edit") {
+      fetchPaxTags();
+    }
+  }, []);
 
   return (
     <Box sx={{ backgroundColor: "white", borderRadius: 2, padding: 2 }}>
@@ -61,7 +66,7 @@ const EditProductOrder: React.FC<Props> = ({
         <Box display="flex" flexDirection="column">
           <Box display="flex">
             <Typography
-              flexBasis="33.33%"
+              sx={{ flex: "2" }}
               variant="subtitle2"
               fontWeight={600}
               fontSize="0.8rem"
@@ -70,7 +75,7 @@ const EditProductOrder: React.FC<Props> = ({
               Field
             </Typography>
             <Typography
-              flexBasis="33.33%"
+              sx={{ flex: "1" }}
               variant="subtitle2"
               fontWeight={600}
               fontSize="0.8rem"
@@ -79,7 +84,7 @@ const EditProductOrder: React.FC<Props> = ({
               Original Value{" "}
             </Typography>
             <Typography
-              flexBasis="33.33%"
+              sx={{ flex: "1" }}
               variant="subtitle2"
               fontWeight={600}
               fontSize="0.8rem"
@@ -94,7 +99,6 @@ const EditProductOrder: React.FC<Props> = ({
               key={field.key}
               sx={{
                 display: "flex",
-                justifyContent: "space-between",
                 alignItems: "center",
                 gap: 2,
                 my: 1,
@@ -106,6 +110,7 @@ const EditProductOrder: React.FC<Props> = ({
                 fontSize="0.8rem"
                 color="#334053"
                 fontWeight={500}
+                sx={{ flex: "2" }}
               >
                 {field.label}{" "}
               </Typography>
@@ -115,11 +120,12 @@ const EditProductOrder: React.FC<Props> = ({
                 variant="subtitle2"
                 fontSize="0.8rem"
                 fontWeight={500}
+                sx={{ flex: "1" }}
                 color="text.secondary"
               >
                 {field.original || "-"}
               </Typography>
-              <Box flexBasis={mode === "view" ? "33.33%" : "36.33%"}>
+              <Box sx={{ flex: "1" }}>
                 {field.options ? (
                   <CustomDropdown
                     width={"100%"}
@@ -161,14 +167,14 @@ const EditProductOrder: React.FC<Props> = ({
         <Divider sx={{ mb: 2, mt: -2 }} />
         <SystemFields
           systemFields={systemFields}
-          paxTags={paxTags}
           onChange={onChange}
           onValidityChange={onValidityChange}
           mode={mode}
           disabled={!checked}
+          paxTags={paxTags}
           onPaxChange={onPaxChange}
           paxTagsValue={paxTagsValue!}
-          defaultValue={defaultValue}
+          tagsDefaultValue={tagsDefaultValue}
         />
       </Box>
     </Box>

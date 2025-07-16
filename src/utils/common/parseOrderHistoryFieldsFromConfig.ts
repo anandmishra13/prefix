@@ -24,8 +24,24 @@ export function parseOrderHistoryFieldsFromConfig(
   ];
 
   return combinedChanges.map(({ key: cfKey, value: coCode, source }) => {
-    const label = dictionary[cfKey] || cfKey;
-    const original = dictionary[coCode] || coCode || "--";
+    const hasValidCF = !!dictionary[cfKey];
+    const hasValidCO = !!dictionary[coCode];
+
+    if (!hasValidCF) {
+      return {
+        key: cfKey,
+        label: cfKey,
+        original: coCode,
+        value: coCode,
+        options: [{ value: coCode, label: coCode }],
+        disabled: true,
+        source: "unmapped",
+      };
+    }
+
+    const label = dictionary[cfKey];
+    const original = hasValidCO ? dictionary[coCode] : coCode;
+    const value = coCode;
 
     const rawOptions = optionsMap[cfKey] || [];
 
@@ -45,7 +61,7 @@ export function parseOrderHistoryFieldsFromConfig(
       key: cfKey,
       label,
       original,
-      value: coCode,
+      value,
       options,
       disabled: rawOptions.length === 0,
       source,
