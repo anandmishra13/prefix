@@ -1,0 +1,1 @@
+ALTER TABLE "order_histories" ADD COLUMN "serial_number" varchar(255);
