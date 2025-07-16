@@ -164,8 +164,8 @@ export default function HistoryTable({ search }: HistoryTableProps) {
       {
         id: "orderIdVersion",
         label: "Order ID (Version)",
-        maxWidth: 110,
-        width: 110,
+        maxWidth: 130,
+        width: 130,
         sortable: false,
         render: (_: unknown, row: HistoryData) => (
           <EllipsedCell title={`${row.itemNumber} (${row.itemNumberVersion})`}>
@@ -257,6 +257,8 @@ export default function HistoryTable({ search }: HistoryTableProps) {
         label: "Action",
         align: "center",
         sortable: false,
+        maxWidth: 100,
+        width: 100,
         render: (_: unknown, row: HistoryData) => (
           <HistoryActionButtons
             order={row}
