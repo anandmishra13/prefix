@@ -7,6 +7,7 @@ import {
   Divider,
   Box,
   Button,
+  Chip,
 } from "@mui/material";
 import KeyboardArrowDown from "@mui/icons-material/KeyboardArrowDown";
 import { signOut, useSession } from "next-auth/react";
@@ -37,11 +38,29 @@ const getRandomColor = () => {
   return colors[Math.floor(Math.random() * colors.length)];
 };
 
+const parseRoles = (roles: string[] | undefined) => {
+  if (!Array.isArray(roles) || roles.length === 0) {
+    return "No roles assigned.";
+  }
+
+  const hasNonAppRole = roles.some((role) => !role.startsWith("App."));
+
+  if (hasNonAppRole) {
+    return roles.join(", ");
+  }
+
+  const cleanedRoles = roles.map((role) => role.replace(/^App\./, ""));
+  return cleanedRoles.length > 0
+    ? cleanedRoles.join(", ")
+    : "No roles assigned.";
+};
+
 const UserAvatarDropdown = ({ onLogout }: { onLogout: () => void }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const { data: session } = useSession();
   const userName: string = session?.user?.name || "John Doe";
+  const userRoles: string = parseRoles(session?.user.roles);
   const initials = useMemo(() => getInitials(userName), [userName]);
   const bgColor = useMemo(() => getRandomColor(), []); // only once on mount
 
@@ -73,80 +92,94 @@ const UserAvatarDropdown = ({ onLogout }: { onLogout: () => void }) => {
 
   return (
     <>
-      <Button
-        onClick={handleOpen}
-        startIcon={
-          session?.user.image ? (
-            <Avatar
-              sx={{
-                width: 30,
-                height: 30,
-              }}
-              alt={userName}
-              src={session.user.image}
-            />
-          ) : (
-            <Avatar
-              sx={{
-                bgcolor: bgColor,
-                width: 30,
-                height: 30,
-                fontSize: "12px !important",
-              }}
-            >
-              {initials}
-            </Avatar>
-          )
-        }
-        endIcon={
-          <KeyboardArrowDown sx={{ fontSize: 20, marginLeft: "-12px" }} />
-        }
-        sx={{
-          textTransform: "none",
-          padding: "4px 8px",
-          borderRadius: "24px",
-          color: "#333",
-        }}
-      >
-        {/* <Typography variant="body2" fontWeight={500}>
+      <Box>
+        {userRoles !== "No roles assigned." && (
+          <Chip
+            label={userRoles}
+            sx={{
+              backgroundColor: "rgb(0, 136, 111)",
+              color: "#FFFFFF",
+              fontSize: "12px",
+              height: "24px",
+            }}
+            size="small"
+          />
+        )}
+        <Button
+          onClick={handleOpen}
+          startIcon={
+            session?.user.image ? (
+              <Avatar
+                sx={{
+                  width: 30,
+                  height: 30,
+                }}
+                alt={userName}
+                src={session.user.image}
+              />
+            ) : (
+              <Avatar
+                sx={{
+                  bgcolor: bgColor,
+                  width: 30,
+                  height: 30,
+                  fontSize: "12px !important",
+                }}
+              >
+                {initials}
+              </Avatar>
+            )
+          }
+          endIcon={
+            <KeyboardArrowDown sx={{ fontSize: 20, marginLeft: "-12px" }} />
+          }
+          sx={{
+            textTransform: "none",
+            padding: "4px 8px",
+            borderRadius: "24px",
+            color: "#333",
+          }}
+        >
+          {/* <Typography variant="body2" fontWeight={500}>
           {userName}
         </Typography> */}
-      </Button>
+        </Button>
 
-      <Menu
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        PaperProps={{
-          elevation: 4,
-          sx: {
-            mt: 1.5,
-            minWidth: 180,
-            overflow: "visible",
-            filter: "drop-shadow(0px 2px 8px rgba(0,0,0,0.1))",
-            "&:before": {
-              content: '""',
-              display: "block",
-              position: "absolute",
-              top: 0,
-              right: 20,
-              width: 10,
-              height: 10,
-              bgcolor: "background.paper",
-              transform: "translateY(-50%) rotate(45deg)",
-              zIndex: 0,
+        <Menu
+          anchorEl={anchorEl}
+          open={open}
+          onClose={handleClose}
+          PaperProps={{
+            elevation: 4,
+            sx: {
+              mt: 1.5,
+              minWidth: 180,
+              overflow: "visible",
+              filter: "drop-shadow(0px 2px 8px rgba(0,0,0,0.1))",
+              "&:before": {
+                content: '""',
+                display: "block",
+                position: "absolute",
+                top: 0,
+                right: 20,
+                width: 10,
+                height: 10,
+                bgcolor: "background.paper",
+                transform: "translateY(-50%) rotate(45deg)",
+                zIndex: 0,
+              },
             },
-          },
-        }}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <Box px={2} pt={1}>
-          <Typography variant="subtitle1">{userName}</Typography>
-        </Box>
-        <Divider />
-        <MenuItem onClick={handleLogout}>Logout</MenuItem>
-      </Menu>
+          }}
+          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+          transformOrigin={{ vertical: "top", horizontal: "right" }}
+        >
+          <Box px={2} pt={1}>
+            <Typography variant="subtitle1">{userName}</Typography>
+          </Box>
+          <Divider />
+          <MenuItem onClick={handleLogout}>Logout</MenuItem>
+        </Menu>
+      </Box>
     </>
   );
 };
