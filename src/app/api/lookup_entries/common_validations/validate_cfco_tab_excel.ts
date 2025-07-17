@@ -1,6 +1,7 @@
 import { CustomAPIError } from "@/utils/api/custom_error";
 import * as XLSX from "xlsx";
 import { CFCOFileFieldsSchemaType } from "../common_models/cfco_file_fields_schema";
+import { validateHeaders } from "./validate_cfco_col_headers";
 
 export const validateAndGetDataFromCFCOExcelTab = async (file: File) => {
   const arrayBuffer = await file.arrayBuffer();
@@ -18,6 +19,9 @@ export const validateAndGetDataFromCFCOExcelTab = async (file: File) => {
     });
 
   const sheet = workbook.Sheets[cfcoSheet];
+
+  validateHeaders(sheet);
+
   const raw = XLSX.utils.sheet_to_json<CFCOFileFieldsSchemaType>(sheet, {
     defval: "",
   });
