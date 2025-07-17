@@ -61,153 +61,252 @@ const EditProductOrder: React.FC<Props> = ({
 
       <Divider sx={{ mb: 2 }} />
 
-      <Box display="flex" flexDirection="column" gap={2}>
-        {["mapped", "unmapped"].map((section) => {
-          const sectionFields = orderFields.filter(
-            (field) => field.source === section,
-          );
-          if (sectionFields.length === 0) return null;
+      {mode === "edit" ? (
+        <Box display="flex" flexDirection="column" gap={2}>
+          {["mapped", "unmapped"].map((section) => {
+            const sectionFields = orderFields.filter(
+              (field) => field.source === section,
+            );
+            if (sectionFields.length === 0) return null;
 
-          return (
-            <Box key={section} display="flex" flexDirection="column">
-              {/* Section title */}
-              <Typography
-                variant="h6"
-                fontSize="0.9rem"
-                fontWeight={600}
-                mb={1}
-              >
-                {section === "mapped" ? "Mapped Fields" : "Unmapped Fields"}
-              </Typography>
+            return (
+              <Box key={section} display="flex" flexDirection="column">
+                {/* Section title */}
+                <Typography
+                  variant="h6"
+                  fontSize="0.9rem"
+                  fontWeight={600}
+                  mb={1}
+                >
+                  {section === "mapped" ? "Mapped Fields" : "Unmapped Fields"}
+                </Typography>
 
-              {/* Header row   */}
-              <Box
-                display="flex"
-                sx={{
-                  backgroundColor: "#eef1f3",
-                  padding: "5px 4px",
-                  flex: "2",
-                  gap: 2,
-                  borderRadius: 1,
-                }}
-              >
-                <Typography
-                  sx={{ flex: "2" }}
-                  variant="subtitle2"
-                  fontWeight={600}
-                  fontSize="0.8rem"
-                  color="text.secondary"
-                >
-                  Field
-                </Typography>
-                <Typography
-                  sx={{ flex: "1" }}
-                  variant="subtitle2"
-                  fontWeight={600}
-                  fontSize="0.8rem"
-                  color="text.secondary"
-                >
-                  Original Value
-                </Typography>
-                <Typography
-                  sx={{ flex: "1" }}
-                  variant="subtitle2"
-                  fontWeight={600}
-                  fontSize="0.8rem"
-                  color="text.secondary"
-                >
-                  {mode === "edit" ? "New Value" : "Submitted Value"}
-                </Typography>
-              </Box>
-
-              {/* Field rows */}
-              {sectionFields.map((field) => (
+                {/* Header row   */}
                 <Box
-                  key={field.key}
+                  display="flex"
                   sx={{
-                    display: "flex",
-                    alignItems: "center",
+                    backgroundColor: "#eef1f3",
+                    padding: "5px 4px",
+                    flex: "2",
                     gap: 2,
-                    my: 1,
+                    borderRadius: 1,
                   }}
                 >
                   <Typography
-                    flexBasis="33.33%"
-                    variant="subtitle1"
-                    fontSize="0.8rem"
-                    color="#334053"
-                    fontWeight={500}
                     sx={{ flex: "2" }}
-                  >
-                    {field.label}
-                  </Typography>
-
-                  <Typography
-                    flexBasis={mode === "view" ? "33.33%" : "30.33%"}
                     variant="subtitle2"
+                    fontWeight={600}
                     fontSize="0.8rem"
-                    fontWeight={500}
-                    sx={{ flex: "1" }}
                     color="text.secondary"
                   >
-                    {field.original || "-"}
+                    Field
                   </Typography>
-
-                  <Box sx={{ flex: "1" }}>
-                    {field.options ? (
-                      <CustomDropdown
-                        width={"100%"}
-                        defaultOption={field.value}
-                        allOptions={field.options}
-                        disabled={field.disabled}
-                        editPage={true}
-                        onChange={(newValue: string) =>
-                          handleOrderFieldChange(field.key!, newValue)
-                        }
-                      />
-                    ) : (
-                      <Typography
-                        variant="subtitle1"
-                        fontSize="0.8rem"
-                        color="#00886F"
-                        fontWeight={500}
-                      >
-                        {field.value}
-                      </Typography>
-                    )}
-                  </Box>
+                  <Typography
+                    sx={{ flex: "1" }}
+                    variant="subtitle2"
+                    fontWeight={600}
+                    fontSize="0.8rem"
+                    color="text.secondary"
+                  >
+                    Original Value
+                  </Typography>
+                  <Typography
+                    sx={{ flex: "1" }}
+                    variant="subtitle2"
+                    fontWeight={600}
+                    fontSize="0.8rem"
+                    color="text.secondary"
+                  >
+                    New Value
+                  </Typography>
                 </Box>
-              ))}
-            </Box>
-          );
-        })}
 
-        {/* System Fields Section */}
-        <Box display="flex" alignItems="center">
-          <Typography variant="subtitle1" fontWeight={600}>
-            System Fields
-          </Typography>
-          {mode == "edit" && (
-            <Checkbox
-              checked={checked}
-              onChange={(e) => setChecked(e.target.checked)}
-            />
-          )}
+                {/* Field rows */}
+                {sectionFields.map((field) => (
+                  <Box
+                    key={field.key}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 2,
+                      my: 1,
+                    }}
+                  >
+                    <Typography
+                      flexBasis="33.33%"
+                      variant="subtitle1"
+                      fontSize="0.8rem"
+                      color="#334053"
+                      fontWeight={500}
+                      sx={{ flex: "2" }}
+                    >
+                      {field.label}
+                    </Typography>
+
+                    <Typography
+                      flexBasis="30.33%"
+                      variant="subtitle2"
+                      fontSize="0.8rem"
+                      fontWeight={500}
+                      sx={{ flex: "1" }}
+                      color="text.secondary"
+                    >
+                      {field.original || "-"}
+                    </Typography>
+
+                    <Box sx={{ flex: "1" }}>
+                      {field.options ? (
+                        <CustomDropdown
+                          width={"100%"}
+                          defaultOption={field.value}
+                          allOptions={field.options}
+                          disabled={field.disabled}
+                          editPage={true}
+                          onChange={(newValue: string) =>
+                            handleOrderFieldChange(field.key!, newValue)
+                          }
+                        />
+                      ) : (
+                        <Typography
+                          variant="subtitle1"
+                          fontSize="0.8rem"
+                          color="#00886F"
+                          fontWeight={500}
+                        >
+                          {field.value}
+                        </Typography>
+                      )}
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
+            );
+          })}
         </Box>
+      ) : (
+        <Box display="flex" flexDirection="column">
+          <Box
+            display="flex"
+            sx={{
+              backgroundColor: "#eef1f3",
+              padding: "5px 4px",
+              flex: "2",
+              gap: 2,
+              borderRadius: 1,
+            }}
+          >
+            <Typography
+              sx={{ flex: "2" }}
+              variant="subtitle2"
+              fontWeight={600}
+              fontSize="0.8rem"
+              color="text.secondary"
+            >
+              Field
+            </Typography>
+            <Typography
+              sx={{ flex: "1" }}
+              variant="subtitle2"
+              fontWeight={600}
+              fontSize="0.8rem"
+              color="text.secondary"
+            >
+              Original Value{" "}
+            </Typography>
+            <Typography
+              sx={{ flex: "1" }}
+              variant="subtitle2"
+              fontWeight={600}
+              fontSize="0.8rem"
+              color="text.secondary"
+            >
+              Submitted Value
+            </Typography>
+          </Box>
 
-        <Divider sx={{ mb: 2, mt: -2 }} />
-        <SystemFields
-          systemFields={systemFields}
-          onChange={onChange}
-          onValidityChange={onValidityChange}
-          mode={mode}
-          disabled={!checked}
-          paxTags={paxTags}
-          onPaxChange={onPaxChange}
-          paxTagsValue={paxTagsValue!}
-          tagsDefaultValue={tagsDefaultValue}
-        />
+          {orderFields.map((field) => (
+            <Box
+              key={field.key}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                my: 1,
+              }}
+            >
+              <Typography
+                flexBasis="33.33%"
+                variant="subtitle1"
+                fontSize="0.8rem"
+                color="#334053"
+                fontWeight={500}
+                sx={{ flex: "2" }}
+              >
+                {field.label}{" "}
+              </Typography>
+
+              <Typography
+                flexBasis="30.33%" //33.33%
+                variant="subtitle2"
+                fontSize="0.8rem"
+                fontWeight={500}
+                sx={{ flex: "1" }}
+                color="text.secondary"
+              >
+                {field.original || "-"}
+              </Typography>
+              <Box sx={{ flex: "1" }}>
+                {field.options ? (
+                  <CustomDropdown
+                    width={"100%"}
+                    defaultOption={field.value}
+                    allOptions={field.options}
+                    disabled={field.disabled}
+                    editPage={true}
+                    onChange={(newValue: string) =>
+                      handleOrderFieldChange(field.key!, newValue)
+                    }
+                  />
+                ) : (
+                  <Typography
+                    variant="subtitle1"
+                    fontSize="0.8rem"
+                    color="#00886F"
+                    fontWeight={500}
+                  >
+                    {field.value}
+                  </Typography>
+                )}
+              </Box>
+            </Box>
+          ))}
+        </Box>
+      )}
+      {/* System Fields Section */}
+      <Box display="flex" alignItems="center" sx={{ mt: 1 }}>
+        <Typography variant="subtitle1" fontWeight={600}>
+          System Fields
+        </Typography>
+        {mode == "edit" && (
+          <Checkbox
+            checked={checked}
+            onChange={(e) => setChecked(e.target.checked)}
+          />
+        )}
       </Box>
+
+      <Divider sx={{ mb: 2, mt: mode === "view" ? "10px" : "" }} />
+      <SystemFields
+        systemFields={systemFields}
+        onChange={onChange}
+        onValidityChange={onValidityChange}
+        mode={mode}
+        disabled={!checked}
+        paxTags={paxTags}
+        onPaxChange={onPaxChange}
+        paxTagsValue={paxTagsValue!}
+        tagsDefaultValue={tagsDefaultValue}
+      />
     </Box>
   );
 };
