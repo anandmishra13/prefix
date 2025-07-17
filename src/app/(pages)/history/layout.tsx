@@ -4,6 +4,7 @@ import React, {
   cloneElement,
   isValidElement,
   ReactElement,
+  useEffect,
   useState,
 } from "react";
 import CommonLayout from "@/components/CommonLayout";
@@ -28,6 +29,10 @@ export default function HistoryLayout({
   const pathname = usePathname();
   const showRightSection = pathname === "/history";
   const dispatch = useDispatch();
+  useEffect(() => {
+    dispatch(setSearchQuery(""));
+    setSearchValue("");
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
