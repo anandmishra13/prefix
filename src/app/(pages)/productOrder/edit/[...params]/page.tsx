@@ -87,7 +87,6 @@ const EditProductOrderPage = () => {
           json.optionsMap,
           json.originalData.attributes.configurationString,
         ).sort((a, b) => a.label!.localeCompare(b.label!));
-        console.log("orderFields", orderFields);
         setOrderFields(orderFields);
         setSystemFields(systemField);
         const metaData = json.metadata;
@@ -138,7 +137,6 @@ const EditProductOrderPage = () => {
   };
 
   const handlePaxChange = (value: string) => {
-    console.log("handlePaxChange", value);
     setIsFormChanged(true);
     setPaxTag(value);
   };
