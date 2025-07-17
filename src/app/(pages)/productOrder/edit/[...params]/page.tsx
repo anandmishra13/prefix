@@ -16,13 +16,13 @@ import CustomSnackbar from "@/components/CustomSnackbar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { withPermission } from "@/lib/withPermission";
 import { Permission } from "@/constants/app/permissions";
+import { useUnsavedChangesPrompt } from "@/components/useUnsavedChangedPrompt";
 
 const EditProductOrderPage = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
   const [paxTag, setPaxTag] = useState<string>();
   const [loading, setLoading] = useState(true);
   const [itemData, setItemData] = useState<ItemData>();
-  const [open, setOpen] = useState(false);
   const [isFormChanged, setIsFormChanged] = useState<boolean>(false);
   const [loadingType, setLoadingType] = useState<string>("");
   const [productDetails, setProductDetails] =
@@ -35,6 +35,12 @@ const EditProductOrderPage = () => {
   const params = useParams();
   const router = useRouter();
   const hasFetched = useRef(false);
+
+  const { showPrompt, handleConfirmDiscard, handleStay, triggerPrompt } =
+    useUnsavedChangesPrompt({
+      isFormChanged,
+      onDiscard: () => setIsFormChanged(false),
+    });
 
   const [snackbarType, setSnackbarType] = useState<AlertType>("success");
 
@@ -50,7 +56,7 @@ const EditProductOrderPage = () => {
     if (hasFetched.current) return;
 
     if (paramsData.length !== 3) {
-      router.replace("/productOrder");
+      triggerPrompt("/productOrder");
       return;
     }
 
@@ -87,7 +93,6 @@ const EditProductOrderPage = () => {
           json.optionsMap,
           json.originalData.attributes.configurationString,
         ).sort((a, b) => a.label!.localeCompare(b.label!));
-        console.log("orderFields", orderFields);
         setOrderFields(orderFields);
         setSystemFields(systemField);
         const metaData = json.metadata;
@@ -138,7 +143,6 @@ const EditProductOrderPage = () => {
   };
 
   const handlePaxChange = (value: string) => {
-    console.log("handlePaxChange", value);
     setIsFormChanged(true);
     setPaxTag(value);
   };
@@ -215,16 +219,7 @@ const EditProductOrderPage = () => {
   };
 
   const handleCancel = () => {
-    if (isFormChanged) {
-      setOpen(true);
-    } else {
-      router.push("/productOrder");
-    }
-  };
-
-  const handleConfirmDiscard = () => {
-    setOpen(false);
-    router.push("/productOrder");
+    triggerPrompt("/productOrder");
   };
 
   if (loading && loadingType === "fetch") return <SpinnerLoader open={true} />;
@@ -342,10 +337,10 @@ const EditProductOrderPage = () => {
         severity={snackbarType}
       />
       <ConfirmDialog
-        open={open}
+        open={showPrompt}
         title="Discard Changes?"
         message="You have unsaved changes. Are you sure you want to discard them?"
-        onClose={() => setOpen(false)}
+        onClose={handleStay}
         onConfirm={handleConfirmDiscard}
         confirmText="Discard"
         cancelText="Continue Editing"

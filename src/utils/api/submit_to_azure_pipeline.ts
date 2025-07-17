@@ -1,4 +1,5 @@
 import { REQUEST_METHODS } from "@/constants/common/enums/request_methods";
+import { CustomAPIError } from "./custom_error";
 
 export interface SubmitToPipelineTemplateParamsExceptConfig {
   productId: string;
@@ -32,11 +33,6 @@ export const submitToPipeline = async (
     },
   };
 
-  console.log(
-    "Submitting to Azure Pipeline with payload:",
-    JSON.stringify(payload),
-  );
-
   const apiUrl = process.env.AZURE_PIPELINE_URL!;
   const username = process.env.AZURE_PAT_USERNAME!;
   const password = process.env.AZURE_PAT!;
@@ -52,7 +48,11 @@ export const submitToPipeline = async (
   });
 
   if (!res.ok) {
-    throw new Error(`Error submitting to pipeline: ${res.statusText}`);
+    throw new CustomAPIError({
+      clientMessage: `Error submitting to pipeline! Please Contact Administrator.`,
+      innerError: `HTTP ${res.status} – ${await res.text()}`,
+      statusCode: res.status,
+    });
   }
 
   const pipelineRes = await res.json();
