@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import CommonLayout from "@/components/CommonLayout";
 import SubNav from "@/components/navbars/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
@@ -21,6 +21,10 @@ export default function ProductOrderLayout({
   const showRightSection = pathname === "/productOrder";
   const [searchValue, setSearchValue] = useState("");
   const dispatch = useDispatch();
+  useEffect(() => {
+    dispatch(setSearchQuery(""));
+    setSearchValue("");
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
