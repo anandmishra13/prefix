@@ -13,7 +13,11 @@ import { ProductOrderData, ReqBody } from "../interface";
 import { selectSearchQuery } from "@/app/store/searchSlice";
 import EllipsedCell from "@/components/EllipsedCell";
 
-export default function ProductOrdersTable() {
+export interface ProductOrderTableProps {
+  search: string;
+}
+
+export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
   const router = useRouter();
   const searchQuery = useSelector(selectSearchQuery);
   const { productTypeCode, productTypeName, productTypeId } = useAppSelector(
@@ -68,7 +72,7 @@ export default function ProductOrdersTable() {
 
         if (searchQuery) {
           reqBody.filters = {
-            itemNumber: searchQuery,
+            itemNumber: page === 1 ? search : searchQuery,
             ...reqBody.filters,
           };
         }
