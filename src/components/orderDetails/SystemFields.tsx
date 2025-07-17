@@ -146,26 +146,37 @@ const SystemFields: React.FC<Props> = ({
                     helperText={isTouched ? errorMsg : undefined}
                   />
                 ) : (
-                  <TextField
-                    fullWidth
-                    size="small"
-                    disabled={disabled}
-                    className="inputCustomStyle"
-                    value={field.value}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      onChange(field.key!, value);
-                      const error = validateField(field.key!, value);
-                      setErrors((prev) => ({ ...prev, [field.key!]: error }));
-                    }}
-                    onBlur={() => {
-                      setTouched((prev) => ({ ...prev, [field.key!]: true }));
-                      const error = validateField(field.key!, field.value!);
-                      setErrors((prev) => ({ ...prev, [field.key!]: error }));
-                    }}
-                    error={isTouched && Boolean(errorMsg)}
-                    helperText={isTouched && errorMsg}
-                  />
+                  <Box sx={{ position: "relative", mb: "0.3rem" }}>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      disabled={disabled}
+                      className="inputCustomStyle"
+                      value={field.value}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        onChange(field.key!, value);
+                        const error = validateField(field.key!, value);
+                        setErrors((prev) => ({ ...prev, [field.key!]: error }));
+                      }}
+                      onBlur={() => {
+                        setTouched((prev) => ({ ...prev, [field.key!]: true }));
+                        const error = validateField(field.key!, field.value!);
+                        setErrors((prev) => ({ ...prev, [field.key!]: error }));
+                      }}
+                      error={isTouched && Boolean(errorMsg)}
+                      helperText={isTouched && errorMsg}
+                      sx={{
+                        "& .MuiFormHelperText-root": {
+                          position: "absolute",
+                          bottom: "-22px",
+                          left: 0,
+                          margin: 0,
+                          marginTop: "0.2rem",
+                        },
+                      }}
+                    />
+                  </Box>
                 )}
               </Box>
             </Box>
