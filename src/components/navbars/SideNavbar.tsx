@@ -70,7 +70,7 @@ export default function SideNavbar() {
           return (
             <div key={item.label}>
               {isDisabled ? (
-                <Tooltip title="Permission required.">{navContent}</Tooltip>
+                <Tooltip title="Permission required">{navContent}</Tooltip>
               ) : (
                 navContent
               )}
