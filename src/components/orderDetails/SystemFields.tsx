@@ -146,7 +146,7 @@ const SystemFields: React.FC<Props> = ({
                     helperText={isTouched ? errorMsg : undefined}
                   />
                 ) : (
-                  <Box sx={{ position: "relative", mb: 0 }}>
+                  <Box sx={{ position: "relative", mb: "0.3rem" }}>
                     <TextField
                       fullWidth
                       size="small"
@@ -169,9 +169,10 @@ const SystemFields: React.FC<Props> = ({
                       sx={{
                         "& .MuiFormHelperText-root": {
                           position: "absolute",
-                          bottom: "-18px",
+                          bottom: "-22px",
                           left: 0,
                           margin: 0,
+                          marginTop: "0.2rem",
                         },
                       }}
                     />
