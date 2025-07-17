@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, {
+  cloneElement,
+  isValidElement,
+  ReactElement,
+  useEffect,
+  useState,
+} from "react";
 import CommonLayout from "@/components/CommonLayout";
 import SubNav from "@/components/navbars/CommonSubNav";
 import CustomDropdown from "@/components/customDropdown";
@@ -11,10 +17,14 @@ import styles from "@/app/(pages)/productOrder/productOrder.module.scss";
 import { useDispatch } from "react-redux";
 import { setSearchQuery } from "@/app/store/searchSlice";
 
+type ProductOrdersChildProps = {
+  searchValue: string;
+};
+
 export default function ProductOrderLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactElement<ProductOrdersChildProps>;
   modal?: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -62,7 +72,9 @@ export default function ProductOrderLayout({
               : "main-content-deep-nesting"
           }
         >
-          {children}
+          {isValidElement(children)
+            ? cloneElement(children, { searchValue })
+            : children}
         </main>
       </CommonLayout>
     </Box>
