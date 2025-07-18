@@ -11,7 +11,11 @@ export const validateToken = async (req: NextRequest) => {
       })) || {};
 
     if (!res?.sub || !res?.name) {
-      throw new Error("Invalid or expired session token!");
+      throw new CustomAPIError({
+        statusCode: 401,
+        clientMessage: "Invalid or expired session token!",
+        innerError: "Invalid or expired session token!",
+      });
     }
 
     res.roles = res?.roles;

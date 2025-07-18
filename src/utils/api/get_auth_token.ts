@@ -2,6 +2,7 @@ import { getItemFromCache, setItemInCache } from "@/app/lib/api/in_mem_cache";
 import { tactonApiRequest } from "@/app/lib/api/tacton_client";
 import { TACTON_TOKEN } from "@/constants/api/constants/tacton_access_token";
 import { REQUEST_METHODS } from "@/constants/common/enums/request_methods";
+import { CustomAPIError } from "./custom_error";
 
 export const getTactonAccessToken = async () => {
   try {
@@ -27,8 +28,12 @@ export const getTactonAccessToken = async () => {
 
     return accessToken;
   } catch (error) {
-    console.error(error);
-    //todo: if tacton is down or think of different scenarios
+    throw new CustomAPIError({
+      clientMessage:
+        "Failed to get data from Tacton! Please contact Administrator.",
+      innerError: `Error while fetching Tacton access token: ${error instanceof Error ? error.message : error}`,
+      statusCode: 500,
+    });
   }
 };
 

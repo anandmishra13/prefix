@@ -32,8 +32,6 @@ export const ExecuteListPaxTags = async (): Promise<[object, number]> => {
 
   const data = await res.json();
 
-  console.log(data);
-
   const parsedData = PaxTagsSchema.parse(data);
 
   const updatedTags = addLatestDefault(parsedData);

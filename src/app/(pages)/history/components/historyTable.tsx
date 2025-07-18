@@ -43,6 +43,8 @@ export default function HistoryTable({ search }: HistoryTableProps) {
 
   const fetchData = useCallback(
     async (pageToFetch: number, reset = false) => {
+      console.log(pageToFetch, "pageToFetch");
+
       setLoadingMore(true);
       try {
         const reqBody = {
@@ -70,7 +72,9 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           page: pageToFetch,
           filters: {
             productTypeId: productTypeId,
-            ...(searchQuery ? { globalSearch: searchQuery } : {}),
+            ...(searchQuery
+              ? { globalSearch: page == 1 ? search : searchQuery }
+              : {}),
           },
         };
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
