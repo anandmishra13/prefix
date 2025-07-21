@@ -35,8 +35,6 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
 
   const fetchData = useCallback(
     async (pageToFetch: number, reset = false) => {
-      console.log(pageRender);
-
       setLoadingMore(true);
       if (!productTypeCode) {
         setData([]);
