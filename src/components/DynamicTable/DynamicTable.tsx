@@ -23,7 +23,6 @@ import {
   tableCellStyle,
   tableHeaderStyle,
   actionCellStyle,
-  tableContainerStyle,
   paperStyle,
 } from "@/components/DynamicTable/table.styles";
 import Icon from "@/components/IconConfig";
@@ -107,6 +106,7 @@ const DynamicTable = <T extends RowData>({
 }: DynamicTablePropsWithInfinite<T>) => {
   const observer = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useRef<HTMLTableRowElement | null>(null);
+  const tableContainerRef = useRef<HTMLDivElement | null>(null);
 
   const handleObserver = useCallback(
     (entries: IntersectionObserverEntry[]) => {
@@ -122,7 +122,9 @@ const DynamicTable = <T extends RowData>({
     if (loadMoreRef.current && onLoadMore) {
       if (observer.current) observer.current.disconnect();
       observer.current = new IntersectionObserver(handleObserver, {
+        root: tableContainerRef.current,
         threshold: 1.0,
+        rootMargin: "10px",
       });
       observer.current.observe(loadMoreRef.current);
     }
@@ -130,12 +132,15 @@ const DynamicTable = <T extends RowData>({
   }, [data, handleObserver, onLoadMore]);
 
   return (
-    <Box
-      className="dynamic-table-wrapper"
-      sx={{ width: "100%", overflowX: "auto" }}
-    >
+    <Box className="dynamic-table-wrapper" sx={{ width: "100%" }}>
       <Paper elevation={0} sx={paperStyle}>
-        <TableContainer sx={tableContainerStyle}>
+        <TableContainer
+          ref={tableContainerRef}
+          sx={{
+            maxHeight: "80vh", // Enables vertical scroll
+            overflow: "auto",
+          }}
+        >
           <Table
             stickyHeader
             sx={{ minWidth: 800, width: "100%", tableLayout: "fixed" }}
@@ -196,7 +201,7 @@ const DynamicTable = <T extends RowData>({
               </TableRow>
             </TableHead>
             {loading ? (
-              <TableBody sx={tableContainerStyle}>
+              <TableBody>
                 {[...Array(15)].map((_, index) => (
                   <TableRow key={index}>
                     <TableCell
@@ -253,7 +258,12 @@ const DynamicTable = <T extends RowData>({
                     </TableRow>
                   ))}
                 {onLoadMore && (
-                  <TableRow ref={loadMoreRef} style={{ height: 0 }} />
+                  <TableRow ref={loadMoreRef}>
+                    <TableCell
+                      colSpan={columns.length + (showEditAction ? 1 : 0)}
+                      sx={{ height: 40 }}
+                    />
+                  </TableRow>
                 )}
               </TableBody>
             )}

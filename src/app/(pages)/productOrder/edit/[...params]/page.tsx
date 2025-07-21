@@ -31,6 +31,7 @@ const EditProductOrderPage = () => {
   const [isFormValid, setIsFormValid] = useState<boolean>(false);
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [message, setMessage] = useState("");
+  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
 
   const params = useParams();
   const router = useRouter();
@@ -148,6 +149,7 @@ const EditProductOrderPage = () => {
   };
 
   const handleSuccess = () => {
+    setIsSubmitted(true);
     setLoading(false);
     setShowSnackbar(true);
     setMessage("Successfully submitted");
@@ -313,7 +315,7 @@ const EditProductOrderPage = () => {
           Cancel
         </Button>
         <Button
-          disabled={!isFormValid}
+          disabled={!isFormValid || isSubmitted}
           onClick={handleSubmit}
           variant="contained"
           sx={{

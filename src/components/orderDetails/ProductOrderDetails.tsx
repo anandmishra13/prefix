@@ -102,13 +102,21 @@ const ProductDetails: React.FC<Props> = ({
                       </Box>
                     </Tooltip>
                   ) : (
-                    <IconButton
-                      onClick={handleOpen}
-                      sx={{ color: "#0288D1" }}
-                      aria-label="View Submission History"
+                    <Tooltip
+                      title={
+                        field.label === "Submission Version"
+                          ? "Submission History"
+                          : ""
+                      }
                     >
-                      <Icon name="view" size={15} />
-                    </IconButton>
+                      <IconButton
+                        onClick={handleOpen}
+                        sx={{ color: "#0288D1" }}
+                        aria-label="View Submission History"
+                      >
+                        <Icon name="view" size={15} />
+                      </IconButton>
+                    </Tooltip>
                   )}
                 </>
               )}
