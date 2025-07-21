@@ -134,7 +134,7 @@ const HistoryDetailsPage = () => {
           },
           {
             key: "submissionHistory",
-            label: "Submission History",
+            label: "Submission Version",
             submitted: data?.metadata.orderDetails.submissionVersion,
             visibleIn: "both",
           },

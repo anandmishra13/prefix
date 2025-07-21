@@ -40,11 +40,10 @@ export default function HistoryTable({ search }: HistoryTableProps) {
   const searchQuery = useSelector(selectSearchQuery);
   const dispatch = useDispatch();
   const router = useRouter();
+  const [pageRender, setPageRender] = useState<boolean>(false);
 
   const fetchData = useCallback(
     async (pageToFetch: number, reset = false) => {
-      console.log(pageToFetch, "pageToFetch");
-
       setLoadingMore(true);
       try {
         const reqBody = {
@@ -73,7 +72,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           filters: {
             productTypeId: productTypeId,
             ...(searchQuery
-              ? { globalSearch: page == 1 ? search : searchQuery }
+              ? { globalSearch: !pageRender ? search : searchQuery }
               : {}),
           },
         };
@@ -108,6 +107,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           setData((prev) => [...prev, ...transformedData]);
         }
         setHasMore(json.totalCount === transformedData.length);
+        setPageRender(true);
       } catch {
         setHasMore(false);
       } finally {

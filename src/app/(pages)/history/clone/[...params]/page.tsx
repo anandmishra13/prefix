@@ -263,7 +263,7 @@ const HistoryClone = () => {
                 },
                 {
                   key: "submissionHistory",
-                  label: "Submission History",
+                  label: "Submission Version",
                   submitted: productDetails.submissionHistory,
                   visibleIn: "edit",
                 },
