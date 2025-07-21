@@ -31,9 +31,12 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [pageRender, setPageRender] = useState<boolean>(false);
 
   const fetchData = useCallback(
     async (pageToFetch: number, reset = false) => {
+      console.log(pageRender);
+
       setLoadingMore(true);
       if (!productTypeCode) {
         setData([]);
@@ -72,7 +75,7 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
 
         if (searchQuery) {
           reqBody.filters = {
-            itemNumber: page === 1 ? search : searchQuery,
+            itemNumber: !pageRender ? search : searchQuery,
             ...reqBody.filters,
           };
         }
@@ -86,7 +89,6 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
 
         const json = await response.json();
         const list = json?.list || [];
-
         // @ts-expect-error: API response is not guaranteed to match
         const transformedData: ProductOrderData[] = list.map((item) => ({
           id: item.id,
@@ -106,6 +108,7 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
         }
 
         setHasMore(transformedData.length > 0);
+        setPageRender(true);
       } catch (error) {
         console.error("Error fetching product orders:", error);
         setHasMore(false);
