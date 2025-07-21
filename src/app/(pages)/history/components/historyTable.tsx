@@ -103,10 +103,14 @@ export default function HistoryTable({ search }: HistoryTableProps) {
 
         if (reset) {
           setData(transformedData);
+          setHasMore(json.totalCount > transformedData.length);
         } else {
-          setData((prev) => [...prev, ...transformedData]);
+          setData((prev) => {
+            const updated = [...prev, ...transformedData];
+            setHasMore(json.totalCount > updated.length);
+            return updated;
+          });
         }
-        setHasMore(json.totalCount === transformedData.length);
         setPageRender(true);
       } catch {
         setHasMore(false);
