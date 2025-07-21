@@ -42,6 +42,7 @@ const HistoryClone = () => {
   const [itemData, setItemData] = useState<{
     clonedFromOrderHistoryId: string;
   }>();
+  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
 
   const { showPrompt, handleConfirmDiscard, handleStay, triggerPrompt } =
     useUnsavedChangesPrompt({
@@ -135,6 +136,7 @@ const HistoryClone = () => {
   };
 
   const handleSuccess = () => {
+    setIsSubmitted(true);
     setLoading(false);
     setShowSnackbar(true);
     setMessage("Successfully submitted");
@@ -309,7 +311,7 @@ const HistoryClone = () => {
             Cancel
           </Button>
           <Button
-            disabled={!isFormValid}
+            disabled={!isFormValid || isSubmitted}
             onClick={handleSubmit}
             variant="contained"
             sx={{
