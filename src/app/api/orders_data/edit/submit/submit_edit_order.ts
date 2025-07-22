@@ -56,8 +56,7 @@ interface ListOrdersDataResponse {
   }>;
   [key: string]: unknown;
 }
-//todo: check individual functions functionality on different scenarios
-//todo: optimize
+
 export const ExecuteSubmitEditOrder = async (
   req: SubmitEditOrderRequest,
   session: SessionSchemaDetails,

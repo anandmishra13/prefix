@@ -94,7 +94,6 @@ const applyValidations = async (
   );
   await validateVersionNameUniqueness(versionName, req.productTypeId);
 
-  //todo: convert it to class to avoid copying data for every call
   const rawCFCOs = await validateAndGetDataFromCFCOExcelTab(req.file);
   const cfcos = validateCFCOsColumns(rawCFCOs);
   validateEmptyCFCOs(cfcos);
