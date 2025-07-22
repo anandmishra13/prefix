@@ -158,8 +158,8 @@ const HistoryClone = () => {
   };
 
   const handleSubmit = async () => {
-    setLoading(true);
     setLoadingType("submit");
+    setLoading(true);
     const mapped: Record<string, string> = {};
     const unmapped: Record<string, string> = {};
 
