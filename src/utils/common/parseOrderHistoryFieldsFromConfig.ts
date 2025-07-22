@@ -3,9 +3,18 @@ import { HistoryOrderField } from "@/interfaces/submissionhistory";
 export function parseOrderHistoryFieldsFromConfig(
   dictionary: Record<string, string>,
   optionsMap: Record<string, string[]>,
+  encodedOrderDataConfigString: string,
   changedMappedSection: Record<string, string>,
   changedUnmappedSection: Record<string, string>,
 ): HistoryOrderField[] {
+  let originalConfig: Record<string, string> = {};
+  try {
+    originalConfig = JSON.parse(encodedOrderDataConfigString);
+  } catch (e) {
+    console.error("Invalid encodedOrderData.configurationString", e);
+    return [];
+  }
+
   const combinedChanges: {
     key: string;
     value: string;
@@ -23,25 +32,16 @@ export function parseOrderHistoryFieldsFromConfig(
     })),
   ];
 
-  return combinedChanges.map(({ key: cfKey, value: coCode, source }) => {
+  return combinedChanges.map(({ key: cfKey, value: newCoCode, source }) => {
     const hasValidCF = !!dictionary[cfKey];
-    const hasValidCO = !!dictionary[coCode];
+    const originalCoCode = originalConfig[cfKey];
+    const hasValidOriginalCO = !!dictionary[originalCoCode];
 
-    if (!hasValidCF) {
-      return {
-        key: cfKey,
-        label: cfKey,
-        original: coCode,
-        value: coCode,
-        options: [{ value: coCode, label: coCode }],
-        disabled: true,
-        source: "unmapped",
-      };
-    }
-
-    const label = dictionary[cfKey];
-    const original = hasValidCO ? dictionary[coCode] : coCode;
-    const value = coCode;
+    const label = hasValidCF ? dictionary[cfKey] : cfKey;
+    const original = hasValidOriginalCO
+      ? dictionary[originalCoCode]
+      : originalCoCode || "--";
+    const value = newCoCode;
 
     const rawOptions = optionsMap[cfKey] || [];
 
@@ -50,11 +50,23 @@ export function parseOrderHistoryFieldsFromConfig(
       label: dictionary[opt] || opt,
     }));
 
-    if (coCode && !rawOptions.includes(coCode)) {
+    if (newCoCode && !rawOptions.includes(newCoCode)) {
       options = [
-        { value: coCode, label: dictionary[coCode] || coCode },
+        { value: newCoCode, label: dictionary[newCoCode] || newCoCode },
         ...options,
       ];
+    }
+
+    if (!hasValidCF) {
+      return {
+        key: cfKey,
+        label: cfKey,
+        original: originalCoCode || "--",
+        value: newCoCode,
+        options: [{ value: newCoCode, label: newCoCode }],
+        disabled: true,
+        source: "unmapped",
+      };
     }
 
     return {

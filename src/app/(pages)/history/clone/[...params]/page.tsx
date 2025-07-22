@@ -91,6 +91,8 @@ const HistoryClone = () => {
         const fields = parseOrderHistoryFieldsFromConfig(
           json.dictionary,
           json.optionsMap,
+          json.orderHistory.encodedOrderData.list[0].attributes
+            .configurationString,
           json.orderHistory.encodedChangedOrderData.mappedSection,
           json.orderHistory.encodedChangedOrderData.unmappedSection,
         ).sort((a, b) => a.label.localeCompare(b.label));
