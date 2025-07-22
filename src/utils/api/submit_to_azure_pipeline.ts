@@ -2,8 +2,8 @@ import { REQUEST_METHODS } from "@/constants/common/enums/request_methods";
 import { CustomAPIError } from "./custom_error";
 
 export interface SubmitToPipelineTemplateParamsExceptConfig {
-  productId: string;
-  serialNumber: string;
+  originProduct: string;
+  productCode: string;
   productNo: string;
   unitId: string;
   dataServerArea: string;
