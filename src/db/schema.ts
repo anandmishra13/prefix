@@ -90,7 +90,6 @@ export const productTypes = pgTable("product_types", {
   name: varchar("name", { length: 255 }).notNull(),
   fileNameUsed: varchar("file_name_used", { length: 255 }).notNull(),
   productTypeCode: varchar("product_type_code", { length: 255 }).notNull(),
-  activeLookupVersionId: uuid("active_lookup_version_id").notNull(),
   identifierCode: varchar("identifier_code", { length: 255 }),
   createdByUserId: uuid("created_by_user_id")
     .notNull()
