@@ -32,6 +32,7 @@ const EditProductOrderPage = () => {
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [message, setMessage] = useState("");
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [snackbarDuration, setSnackbarDuration] = useState<number>(4000);
 
   const params = useParams();
   const router = useRouter();
@@ -154,20 +155,23 @@ const EditProductOrderPage = () => {
     setShowSnackbar(true);
     setMessage("Successfully submitted");
     setSnackbarType("success");
+    setSnackbarDuration(4000);
     setTimeout(() => {
       router.push("/history");
     }, 2000);
   };
 
-  const handleError = (error: unknown) => {
+  const handleError = (error: Error) => {
     setLoading(false);
     setShowSnackbar(true);
-    setMessage("Submission failed!");
+    setMessage(error.message);
     setSnackbarType("error");
+    setSnackbarDuration(8000);
     console.error("❌ Submission failed:", error);
   };
 
   const handleSubmit = async () => {
+    setLoadingType("submit");
     setLoading(true);
     const mapped: Record<string, string> = {};
     const unmapped: Record<string, string> = {};
@@ -211,12 +215,21 @@ const EditProductOrderPage = () => {
         },
         body: JSON.stringify(payload),
       });
+
+      // Always parse the response
+      const responseData = await res.json().catch(async () => {
+        return { error: await res.text() };
+      });
+
       if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
+        throw new Error(
+          `${responseData.message || responseData.error || "Unknown error"}`,
+        );
       }
+
       handleSuccess();
     } catch (error) {
-      handleError(error);
+      handleError(error as Error);
     }
   };
 
@@ -337,6 +350,7 @@ const EditProductOrderPage = () => {
         onClose={() => setShowSnackbar(false)}
         message={message}
         severity={snackbarType}
+        duration={snackbarDuration}
       />
       <ConfirmDialog
         open={showPrompt}

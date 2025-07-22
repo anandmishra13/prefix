@@ -23,10 +23,10 @@ import {
   submitToPipeline,
   SubmitToPipelineTemplateParamsExceptConfig,
 } from "@/utils/api/submit_to_azure_pipeline";
-import { DEFAULT_PAX_TAG } from "@/constants/common/constants/default_system_fields";
 import { MODULE } from "@/constants/api/enums/module_names";
 import { ACTION } from "@/constants/api/enums/actions";
 import { getNewSubmissionNumber } from "@/utils/api/get_latest_submission_num";
+import { ExecuteListPaxTags } from "@/app/api/pax_tags/list/list_pax_tags";
 
 interface ListLookupVersionsResponse {
   list: Array<{
@@ -83,7 +83,7 @@ export const SubmitEditOrder = async (
   session: SessionSchemaDetails,
   tx: TxType,
 ): Promise<[object, number]> => {
-  authorizePaxTagChange(req.systemFields.paxTag, session.featPermissions);
+  await authorizePaxTagChange(req.systemFields.paxTag, session.featPermissions);
 
   req.productTypeCode = await validateProductTypeAndLookupVersionCombo(
     req.productTypeId,
@@ -142,11 +142,11 @@ export const SubmitEditOrder = async (
   ];
 };
 
-const authorizePaxTagChange = (
+const authorizePaxTagChange = async (
   paxTag: string,
   featPermissions: SessionSchemaDetails["featPermissions"],
 ) => {
-  if (paxTag === DEFAULT_PAX_TAG) return;
+  if (paxTag === (await getDefaultPAxTag())) return;
 
   for (const perm of featPermissions) {
     if (
@@ -161,6 +161,19 @@ const authorizePaxTagChange = (
     innerError: "Pax Tag not authorized to change!",
     statusCode: 403,
   });
+};
+
+const getDefaultPAxTag = async (): Promise<string> => {
+  const [paxTags] = (await ExecuteListPaxTags()) as [
+    { value: Array<{ name: string; isLatest?: boolean }> },
+    number,
+  ];
+
+  for (const tag of paxTags.value) {
+    if (tag?.isLatest === true) return tag.name;
+  }
+
+  return "NA";
 };
 
 const validateProductTypeAndLookupVersionCombo = async (
