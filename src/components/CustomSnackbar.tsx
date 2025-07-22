@@ -9,6 +9,7 @@ interface CustomSnackbarProps {
   onClose: () => void;
   message: string;
   severity?: "success" | "error" | "info" | "warning";
+  duration?: number;
 }
 
 const CustomSnackbar: React.FC<CustomSnackbarProps> = ({
@@ -16,11 +17,12 @@ const CustomSnackbar: React.FC<CustomSnackbarProps> = ({
   onClose,
   message,
   severity = "success",
+  duration = 4000,
 }) => {
   return (
     <Snackbar
       open={open}
-      autoHideDuration={4000}
+      autoHideDuration={duration}
       onClose={onClose}
       anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
     >
