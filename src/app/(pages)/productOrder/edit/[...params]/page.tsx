@@ -171,6 +171,7 @@ const EditProductOrderPage = () => {
   };
 
   const handleSubmit = async () => {
+    setLoadingType("submit");
     setLoading(true);
     const mapped: Record<string, string> = {};
     const unmapped: Record<string, string> = {};
