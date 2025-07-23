@@ -49,8 +49,8 @@ export const runMigrations = async () => {
   }
 };
 
-// runMigrations().catch((err) => {
-//   console.error("❌ Migration script failed");
-//   console.error("Error: ", err);
-//   process.exit(1);
-// });
+runMigrations().catch((err) => {
+  console.error("❌ Migration script failed");
+  console.error("Error: ", err);
+  process.exit(1);
+});

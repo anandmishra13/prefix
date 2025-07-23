@@ -25,6 +25,9 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/next.config.ts ./next.config.ts
 COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/drizzle ./drizzle
+COPY --from=builder /app/src/db/migrate.ts ./src/db/migrate.ts
+COPY --from=builder /app/src/db/schema.ts ./src/db/schema.ts
 
 # Configure SSH: set root password and permit root login
 RUN echo "root:Docker!" | chpasswd \
