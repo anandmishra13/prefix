@@ -84,14 +84,15 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
       <TableContainer
         sx={{
           ...tableContainerStyle,
-          width: "100%",
+        //  width: "100%",
           overflowX: "auto",
-          maxHeight: "calc(100vh - 9rem)",
+        //  maxHeight: "calc(100vh - 9rem)",
         }}
       >
+        <div style={{ overflowX: "auto", width: "100%" }}>
         <Table
           stickyHeader
-          sx={{ minWidth: 800, width: "100%", tableLayout: "fixed" }}
+          sx={{ minWidth: 1200, width: "max-content", tableLayout: "auto" }}
         >
           <TableHead>
             <TableRow>
@@ -175,6 +176,7 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
             )}
           </TableBody>
         </Table>
+        </div>
       </TableContainer>
     </Paper>
   );

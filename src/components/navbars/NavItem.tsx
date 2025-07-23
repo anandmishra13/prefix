@@ -1,5 +1,3 @@
-"use client";
-
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
@@ -8,11 +6,16 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Box,
 } from "@mui/material";
 import styles from "@/components/navbars/navbars.module.scss";
 import { NavItemProps } from "@/components/navbars/interfaces";
 
-const NavItem = ({ label, href, icon, disabled }: NavItemProps) => {
+interface CollapsibleNavItemProps extends NavItemProps {
+  collapsed?: boolean;
+}
+
+const NavItem = ({ label, href, icon, disabled, collapsed }: CollapsibleNavItemProps) => {
   const pathname = usePathname();
   const selected = pathname.startsWith(href);
 
@@ -25,30 +28,38 @@ const NavItem = ({ label, href, icon, disabled }: NavItemProps) => {
       selected={selected}
       disabled={disabled}
       className={`${styles.navItem} ${disabled ? styles.disabled : ""}`}
+      sx={{ justifyContent: collapsed ? 'center' : 'flex-start', px: collapsed ? 1 : 2 }}
     >
       <ListItemIcon
-        sx={{ minWidth: "36px", color: disabled ? "#B0B0B0" : "#475466" }}
+        sx={{
+          minWidth: 0,
+          mr: collapsed ? 0 : 1.5,
+          justifyContent: 'center',
+          color: disabled ? "#B0B0B0" : "#475466",
+        }}
       >
         {icon}
       </ListItemIcon>
-      <ListItemText
-        primary={
-          <Typography
-            sx={{
-              color: disabled ? "#B0B0B0" : "#475466",
-              fontWeight: 600,
-              fontSize: "14px",
-            }}
-          >
-            {label}
-          </Typography>
-        }
-      />
+      {!collapsed && (
+        <ListItemText
+          primary={
+            <Typography
+              sx={{
+                color: disabled ? "#B0B0B0" : "#475466",
+                fontWeight: 600,
+                fontSize: "14px",
+              }}
+            >
+              {label}
+            </Typography>
+          }
+        />
+      )}
     </ListItemButton>
   );
 
   return disabled ? (
-    <Tooltip title="Coming soon">
+    <Tooltip title="Coming soon" placement="right">
       <span>{item}</span>
     </Tooltip>
   ) : (

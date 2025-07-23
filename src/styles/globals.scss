@@ -223,12 +223,19 @@
   justify-content: space-between;
   align-items: center;
   position: fixed;
-  left: 250px;
   top: 14vh;
-  width: calc(100% - 250px);
+  width: -webkit-fill-available;
   padding: 0.5rem 1rem;
   background-color: white;
   z-index: 10;
+}
+
+.sidebar-collapsed .subnav-container {
+  left: 64px;
+}
+
+.sidebar-expanded .subnav-container {
+  left: 250px;
 }
 
 .subnav-right-section {
@@ -240,8 +247,14 @@
 
 .dynamic-table-wrapper {
   width: 100%;
-  max-width: 100%;
+ // max-width: 100%;
   box-sizing: border-box;
+  display: block;
+}
+
+.cfco-main-content {
+  flex: 1;
+  overflow-x: auto; /* <-- Add this if missing */
 }
 
 // ROLE-MAPPING
