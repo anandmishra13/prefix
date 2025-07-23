@@ -32,7 +32,7 @@ export default function HistoryLayout({
   useEffect(() => {
     dispatch(setSearchQuery(""));
     setSearchValue("");
-  }, []);
+  }, [pathname, dispatch]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
