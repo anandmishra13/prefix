@@ -90,7 +90,6 @@ export const productTypes = pgTable("product_types", {
   name: varchar("name", { length: 255 }).notNull(),
   fileNameUsed: varchar("file_name_used", { length: 255 }).notNull(),
   productTypeCode: varchar("product_type_code", { length: 255 }).notNull(),
-  activeLookupVersionId: uuid("active_lookup_version_id").notNull(),
   identifierCode: varchar("identifier_code", { length: 255 }),
   createdByUserId: uuid("created_by_user_id")
     .notNull()
@@ -183,8 +182,8 @@ export const orderHistories = pgTable(
     dataServerArea: varchar("data_server_area", { length: 255 }),
     alarmServerArea: varchar("alarm_server_area", { length: 255 }),
     processArea: varchar("process_area", { length: 255 }),
-    productId: varchar("productId", { length: 255 }),
-    serialNumber: varchar("serial_number", { length: 255 }),
+    originProduct: varchar("origin_product", { length: 255 }),
+    productCode: varchar("product_code", { length: 255 }),
     encodedChangedOrderData: jsonb("encoded_changed_order_data").notNull(),
     decodedChangedOrderData: jsonb("decoded_changed_order_data").notNull(),
     remarks: text("remarks"),

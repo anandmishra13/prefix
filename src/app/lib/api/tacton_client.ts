@@ -43,7 +43,8 @@ export async function tactonApiRequest(
     if (response.status !== 200) {
       const errorText = await response.text();
       throw new CustomAPIError({
-        clientMessage: "Something went wrong with Tacton!",
+        clientMessage:
+          "Something went wrong with Tacton! Please try after sometime, or contact administrator.",
         innerError: errorText,
         statusCode: 500,
       });
@@ -54,7 +55,7 @@ export async function tactonApiRequest(
     console.error("Tacton API Request Error:", error);
     throw new CustomAPIError({
       clientMessage:
-        "Something went wrong with Tacton! Please contact Administrator.",
+        "Something went wrong with Tacton! Please try after sometime, or contact administrator.",
       innerError: error,
       statusCode: 500,
     });

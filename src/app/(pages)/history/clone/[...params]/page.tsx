@@ -43,6 +43,7 @@ const HistoryClone = () => {
     clonedFromOrderHistoryId: string;
   }>();
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [snackbarDuration, setSnackbarDuration] = useState<number>(4000);
 
   const { showPrompt, handleConfirmDiscard, handleStay, triggerPrompt } =
     useUnsavedChangesPrompt({
@@ -90,6 +91,8 @@ const HistoryClone = () => {
         const fields = parseOrderHistoryFieldsFromConfig(
           json.dictionary,
           json.optionsMap,
+          json.orderHistory.encodedOrderData.list[0].attributes
+            .configurationString,
           json.orderHistory.encodedChangedOrderData.mappedSection,
           json.orderHistory.encodedChangedOrderData.unmappedSection,
         ).sort((a, b) => a.label.localeCompare(b.label));
@@ -141,22 +144,24 @@ const HistoryClone = () => {
     setShowSnackbar(true);
     setMessage("Successfully submitted");
     setSnackbarType("success");
+    setSnackbarDuration(4000);
     setTimeout(() => {
       router.push("/history");
     }, 2000);
   };
 
-  const handleError = (error: unknown) => {
+  const handleError = (error: Error) => {
     setLoading(false);
     setShowSnackbar(true);
-    setMessage("Submission failed!");
+    setMessage(error.message);
+    setSnackbarDuration(8000);
     setSnackbarType("error");
     console.error("Submission failed:", error);
   };
 
   const handleSubmit = async () => {
-    setLoading(true);
     setLoadingType("submit");
+    setLoading(true);
     const mapped: Record<string, string> = {};
     const unmapped: Record<string, string> = {};
 
@@ -198,12 +203,19 @@ const HistoryClone = () => {
         },
         body: JSON.stringify(payload),
       });
+      // Always parse the response
+      const responseData = await res.json().catch(async () => {
+        return { error: await res.text() };
+      });
+
       if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
+        throw new Error(
+          `${responseData.message || responseData.error || "Unknown error"}`,
+        );
       }
       handleSuccess();
     } catch (error) {
-      handleError(error);
+      handleError(error as Error);
     }
   };
 
@@ -334,6 +346,7 @@ const HistoryClone = () => {
         onClose={() => setShowSnackbar(false)}
         message={message}
         severity={snackbarType}
+        duration={snackbarDuration}
       />
       <ConfirmDialog
         open={showPrompt}

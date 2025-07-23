@@ -37,7 +37,6 @@ interface ListLookupEntriesResponse {
 export const executeDiffLookupEntries = async (
   req: DiffAndUploadLookupEntriesRequest,
 ): Promise<[object, number]> => {
-  //todo: optimize
   const newCFCOs = await applyReqValidationsAndExtractCFCOs(req);
 
   const latestLookupVersionId = await getLatestLookupVersion(req.productTypeId);
@@ -61,7 +60,6 @@ const applyReqValidationsAndExtractCFCOs = async (
   );
   await validateVersionNameUniqueness(versionName, req.productTypeId);
 
-  //todo: convert it to class to avoid copying data for every call
   const rawNewCFCOs = await validateAndGetDataFromCFCOExcelTab(req.file);
   const newCFCOs = validateCFCOsColumns(rawNewCFCOs);
   validateEmptyCFCOs(newCFCOs);

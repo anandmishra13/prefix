@@ -47,7 +47,7 @@ interface OrderHistoryItem {
   dataServerArea?: string;
   alarmServerArea?: string;
   processArea?: string;
-  productId?: string;
+  originProduct?: string;
   encodedChangedOrderData?: Record<string, unknown>;
   decodedChangedOrderData?: Record<string, unknown>;
   createdByUserId: string;
@@ -104,8 +104,8 @@ export const SubmitCloneOrder = async (
   );
 
   const templateParameters: SubmitToPipelineTemplateParamsExceptConfig = {
-    productId: orderHistory.productId as string,
-    serialNumber: orderHistory.serialNumber as string,
+    originProduct: orderHistory.originProduct as string,
+    productCode: orderHistory.productCode as string,
     productNo: req.systemFields.productNo,
     unitId: req.systemFields.unitId.toString(),
     dataServerArea: req.systemFields.dataServerArea,
@@ -297,8 +297,8 @@ const createOrderHistory = async ({
     clonedFromVersion: orderHistory.submissionVersion,
     productTypeId: orderHistory.productTypeId,
     lookupVersionId: orderHistory.lookupVersionId,
-    encodedOrderData: orderHistory.encodedChangedOrderData,
-    decodedOrderData: orderHistory.decodedChangedOrderData,
+    encodedOrderData: orderHistory.encodedOrderData,
+    decodedOrderData: orderHistory.decodedOrderData,
     paxTag: orderHistory.paxTag,
     pipelineStatus: pipelineStatus,
     pipelineStatusUrl: pipelineStatusUrl,
@@ -308,8 +308,8 @@ const createOrderHistory = async ({
     dataServerArea: req.systemFields.dataServerArea,
     alarmServerArea: req.systemFields.alarmServerArea,
     processArea: req.systemFields.processArea,
-    productId: orderHistory.productId,
-    serialNumber: orderHistory.serialNumber as string,
+    originProduct: orderHistory.originProduct,
+    productCode: orderHistory.productCode as string,
     encodedChangedOrderData: req.changedOrderData,
     decodedChangedOrderData: decodedChangedOrderData,
     createdByUserId: session.id,
