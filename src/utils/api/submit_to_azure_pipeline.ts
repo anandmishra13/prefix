@@ -49,7 +49,7 @@ export const submitToPipeline = async (
 
   if (!res.ok) {
     throw new CustomAPIError({
-      clientMessage: `Error submitting to pipeline! Please Contact Administrator.`,
+      clientMessage: `There was an error while submitting to pipeline! Please try after sometime, or contact administrator.`,
       innerError: `HTTP ${res.status} – ${await res.text()}`,
       statusCode: res.status,
     });
