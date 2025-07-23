@@ -141,6 +141,13 @@
       "when": 1753270243799,
       "tag": "0019_same_jasper_sitwell",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1753271929013,
+      "tag": "0020_nostalgic_mandroid",
+      "breakpoints": true
     }
   ]
 }
