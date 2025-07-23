@@ -104,9 +104,9 @@ const SystemFields: React.FC<Props> = ({
 
         return (
           <Box key={field.key} mb={2}>
-            <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
+            <Box sx={{ display: "flex", alignItems: "center" }}>
               <Typography
-                flexBasis="33.33%"
+                flex={1}
                 fontSize="0.8rem"
                 fontWeight={500}
                 color="#334053"
@@ -117,7 +117,7 @@ const SystemFields: React.FC<Props> = ({
                 )}
               </Typography>
 
-              <Box flexBasis="66.33%">
+              <Box flex={1}>
                 {mode === "view" ? (
                   <Typography fontSize="0.8rem">{field.value}</Typography>
                 ) : field.label === "Process Area" ? (
@@ -134,12 +134,12 @@ const SystemFields: React.FC<Props> = ({
                       setErrors((prev) => ({ ...prev, [field.key!]: error }));
                     }}
                     disabled={disabled}
+                    defaultOption={field.value ?? "USP"}
                     allOptions={[
                       { value: "USP", label: "USP" },
                       { value: "DSP", label: "DSP" },
                       { value: "PREP", label: "PREP" },
                     ]}
-                    defaultOption={"USP"}
                     width={"100%"}
                     editPage={true}
                     error={isTouched && Boolean(errorMsg)}
@@ -184,20 +184,15 @@ const SystemFields: React.FC<Props> = ({
         );
       })}
 
-      <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-        <Typography
-          flexBasis="33.33%"
-          fontSize="0.8rem"
-          fontWeight={500}
-          color="#334053"
-        >
+      <Box sx={{ display: "flex", alignItems: "center" }}>
+        <Typography flex={1} fontSize="0.8rem" fontWeight={500} color="#334053">
           PaxTags
           {mode === "edit" && (
             <span style={{ color: "red", marginLeft: 2 }}>*</span>
           )}
         </Typography>
 
-        <Box flexBasis="66.33%">
+        <Box flex={1}>
           {mode === "view" ? (
             <Typography fontSize="0.8rem">{paxTags}</Typography>
           ) : (

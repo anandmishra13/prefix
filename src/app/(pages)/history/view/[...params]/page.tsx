@@ -6,15 +6,13 @@ import ProductDetails from "@/components/orderDetails/ProductOrderDetails";
 import EditProductOrder from "@/components/orderDetails/EditProductOrder";
 import styles from "@/app/(pages)/history/history.module.scss";
 import SpinnerLoader from "@/components/SpinnerLoader";
-import { HistoryDetails, SystemFieldData } from "../../types/interface";
+import { HistoryDetails } from "../../types/interface";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
 import { useParams } from "next/navigation";
 
-import {
-  capitalizeFirstLetter,
-  formatDateTimeMMDDYYYY,
-} from "@/utils/formatters";
+import { formatDateTimeMMDDYYYY } from "@/utils/formatters";
 import { FieldItem } from "@/interfaces/editProduct";
+import { systemField } from "@/app/(pages)/productOrder/constants/systemFields";
 
 const HistoryDetailsPage = () => {
   const params = useParams();
@@ -23,7 +21,7 @@ const HistoryDetailsPage = () => {
   const [data, setData] = useState<HistoryDetails>();
   const hasFetched = useRef(false);
   const [orderFields, setOrderFields] = useState<FieldItem[]>();
-  const [systemField, setSystemField] = useState<FieldItem[]>();
+  const [systemFields, setSystemFields] = useState<FieldItem[]>(systemField);
   const [paxTag, setPaxTag] = useState<string>();
 
   useEffect(() => {
@@ -59,24 +57,13 @@ const HistoryDetailsPage = () => {
           }))
           .sort((a, b) => a.label.localeCompare(b.label));
 
-        const systemFieldData: SystemFieldData = {
-          productNo: orderHistory.productNo,
-          unitId: orderHistory.unitId,
-          dataServerArea: orderHistory.dataServerArea,
-          alarmServerArea: orderHistory.alarmServerArea,
-          processArea: orderHistory.processArea,
-        };
-
-        const systemFieldArray = Object.entries(systemFieldData).map(
-          ([key, value]) => ({
-            key,
-            label: capitalizeFirstLetter(key),
-            value,
-          }),
-        );
+        const updatedSystemFields = systemField.map((field) => ({
+          ...field,
+          value: field.key !== undefined ? json.orderHistory[field.key] : "",
+        }));
 
         setOrderFields(orderFields);
-        setSystemField(systemFieldArray);
+        setSystemFields(updatedSystemFields);
         setPaxTag(orderHistory.paxTag);
         setData(json);
         setLoading(false);
@@ -155,10 +142,10 @@ const HistoryDetailsPage = () => {
             : []
         }
         systemFields={
-          systemField
-            ? systemField.map(({ key, label, value }) => ({
-                key,
+          systemFields
+            ? systemFields.map(({ key, label, value }) => ({
                 label,
+                key,
                 value,
                 editable: false,
               }))

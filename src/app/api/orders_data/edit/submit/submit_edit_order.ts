@@ -48,7 +48,7 @@ interface ListOrdersDataResponse {
   list: Array<{
     attributes: {
       configurationString: string;
-      productId: string;
+      originProduct: string;
       productCode: string;
       [key: string]: unknown;
     };
@@ -56,8 +56,7 @@ interface ListOrdersDataResponse {
   }>;
   [key: string]: unknown;
 }
-//todo: check individual functions functionality on different scenarios
-//todo: optimize
+
 export const ExecuteSubmitEditOrder = async (
   req: SubmitEditOrderRequest,
   session: SessionSchemaDetails,
@@ -107,8 +106,9 @@ export const SubmitEditOrder = async (
     );
 
   const templateParameters: SubmitToPipelineTemplateParamsExceptConfig = {
-    productId: tactonOrderDetails.list[0].attributes.originProduct as string,
-    serialNumber: tactonOrderDetails.list[0].attributes.productCode,
+    originProduct: tactonOrderDetails.list[0].attributes
+      .originProduct as string,
+    productCode: tactonOrderDetails.list[0].attributes.productCode,
     productNo: req.systemFields.productNo,
     unitId: req.systemFields.unitId.toString(),
     dataServerArea: req.systemFields.dataServerArea,
@@ -403,8 +403,9 @@ const createOrderHistory = async ({
     dataServerArea: req.systemFields.dataServerArea,
     alarmServerArea: req.systemFields.alarmServerArea,
     processArea: req.systemFields.processArea,
-    productId: tactonOrderDetails.list[0].attributes.originProduct as string,
-    serialNumber: tactonOrderDetails.list[0].attributes.productCode as string,
+    originProduct: tactonOrderDetails.list[0].attributes
+      .originProduct as string,
+    productCode: tactonOrderDetails.list[0].attributes.productCode as string,
     encodedChangedOrderData: req.changedOrderData,
     decodedChangedOrderData: decodedChangedOrderData,
     createdByUserId: session.id,

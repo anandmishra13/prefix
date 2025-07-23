@@ -313,7 +313,7 @@
 
 .system-field-flex {
   display: flex;
-  flex-wrap: wrap;
+  /* flex-wrap: wrap; */
   flex-direction: column;
   gap: 16px;
 }

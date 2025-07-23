@@ -2,8 +2,8 @@ import { REQUEST_METHODS } from "@/constants/common/enums/request_methods";
 import { CustomAPIError } from "./custom_error";
 
 export interface SubmitToPipelineTemplateParamsExceptConfig {
-  productId: string;
-  serialNumber: string;
+  originProduct: string;
+  productCode: string;
   productNo: string;
   unitId: string;
   dataServerArea: string;
@@ -49,7 +49,7 @@ export const submitToPipeline = async (
 
   if (!res.ok) {
     throw new CustomAPIError({
-      clientMessage: `Error submitting to pipeline! Please Contact Administrator.`,
+      clientMessage: `There was an error while submitting to pipeline! Please try after sometime, or contact administrator.`,
       innerError: `HTTP ${res.status} – ${await res.text()}`,
       statusCode: res.status,
     });
@@ -59,7 +59,7 @@ export const submitToPipeline = async (
 
   return [
     pipelineRes?.state,
-    pipelineRes?.pipeline?.url,
+    pipelineRes?.url,
     JSON.stringify(pipelineRes),
   ] as const;
 };
