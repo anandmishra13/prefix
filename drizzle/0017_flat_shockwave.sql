@@ -1,1 +1,0 @@
-ALTER TABLE "product_types" DROP COLUMN "active_lookup_version_id";

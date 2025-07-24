@@ -1,1 +1,0 @@
-ALTER TABLE "order_histories" RENAME COLUMN "origin_product" TO "productId";
