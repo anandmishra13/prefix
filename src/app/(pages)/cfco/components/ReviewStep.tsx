@@ -90,7 +90,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
           Review Changes in Version:&nbsp;
           <b
             style={{
-              color: "#1E7CE7",
+              color: "#252525ff",
               textDecoration: "underline",
               cursor: "pointer",
               fontWeight: "400",
@@ -116,7 +116,13 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
             onChange={(value: string) => setChangeTypeQuery(value)}
           />
           <CustomSearchBar
-            sx={{ height: 32, minHeight: 32, width: 160, marginBottom: 10 }}
+            sx={{
+              height: 32,
+              minHeight: 32,
+              width: 160,
+              marginBottom: 10,
+              paddingInline: "0.7rem",
+            }}
             value={searchQuery}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
               setSearchQuery(e.target.value)
