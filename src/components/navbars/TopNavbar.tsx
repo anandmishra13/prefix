@@ -7,6 +7,8 @@ import Icon from "@/components/IconConfig";
 import styles from "@/components/navbars/navbars.module.scss";
 import UserAvatarDropdown from "./UserAvatarDropdown";
 import Chip from "@mui/material/Chip";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
 
 export default function TopNavbar() {
   return (
@@ -16,6 +18,27 @@ export default function TopNavbar() {
           <Box className={styles.topNavFlexBetween}>
             <Box sx={{ display: "flex", alignItems: "center" }}>
               <Icon name="logo" height={35} width={120} />
+
+              <Divider
+                orientation="vertical"
+                flexItem
+                sx={{
+                  marginX: 1.5,
+                  height: "30px",
+                  alignSelf: "center",
+                }}
+              />
+
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 600,
+                  fontSize: "16px",
+                  color: "inherit",
+                }}
+              >
+                Prefix
+              </Typography>
               <Chip
                 label={process.env.NEXT_PUBLIC_APP_VERSION}
                 sx={{
@@ -23,9 +46,9 @@ export default function TopNavbar() {
                   color: "#FFFFFF",
                   fontSize: "13px",
                   height: "22px",
-                  padding: "0 6px",
+                  padding: "0 0px",
                   borderRadius: "4px",
-                  marginLeft: 2,
+                  marginLeft: 1,
                 }}
                 size="small"
               />
