@@ -6,6 +6,7 @@ import Box from "@mui/material/Box";
 import Icon from "@/components/IconConfig";
 import styles from "@/components/navbars/navbars.module.scss";
 import UserAvatarDropdown from "./UserAvatarDropdown";
+import Chip from "@mui/material/Chip";
 
 export default function TopNavbar() {
   return (
@@ -15,6 +16,19 @@ export default function TopNavbar() {
           <Box className={styles.topNavFlexBetween}>
             <Box sx={{ display: "flex", alignItems: "center" }}>
               <Icon name="logo" height={35} width={120} />
+              <Chip
+                label={process.env.NEXT_PUBLIC_APP_VERSION}
+                sx={{
+                  backgroundColor: "rgb(0, 136, 111)",
+                  color: "#FFFFFF",
+                  fontSize: "13px",
+                  height: "22px",
+                  padding: "0 6px",
+                  borderRadius: "4px",
+                  marginLeft: 2,
+                }}
+                size="small"
+              />
             </Box>
 
             <Box className={styles.topNavFlexCenter}>
