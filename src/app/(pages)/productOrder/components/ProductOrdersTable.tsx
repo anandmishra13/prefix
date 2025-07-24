@@ -142,7 +142,7 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
   );
 
   const handleSortChange = (columnId: string) => {
-    if (sortBy === columnId) {
+    if (sortBy === columnId || searchQuery) {
       setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
       setSortBy(columnId);
@@ -220,7 +220,22 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
     [productTypeName, handleEdit],
   );
 
-  const memoizedData = useMemo(() => data, [data]);
+  const memoizedData = useMemo(() => {
+    if (!searchQuery) return data;
+
+    // Apply local sort by version (you can change to any column)
+    const sorted = [...data].sort((a, b) => {
+      const fieldA = a.version || "";
+      const fieldB = b.version || "";
+      if (sortOrder === "asc") {
+        return fieldA.localeCompare(fieldB, undefined, { numeric: true });
+      } else {
+        return fieldB.localeCompare(fieldA, undefined, { numeric: true });
+      }
+    });
+
+    return sorted;
+  }, [data, searchQuery, sortOrder]);
 
   return (
     <DynamicTable
