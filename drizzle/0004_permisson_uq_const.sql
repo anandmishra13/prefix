@@ -1,1 +1,0 @@
-CREATE UNIQUE INDEX "module_name_action_unique" ON "permissions" USING btree ("module_name","action");
