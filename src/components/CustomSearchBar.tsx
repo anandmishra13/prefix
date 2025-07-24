@@ -38,6 +38,7 @@ const StyledInput = styled(InputBase)(() => ({
     "&::-webkit-search-cancel-button": {
       marginLeft: "0.6rem",
       marginRight: "0.4rem",
+      cursor: "pointer",
     },
   },
 }));
