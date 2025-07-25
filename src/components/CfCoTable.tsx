@@ -92,92 +92,94 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
           },
         }}
       >
-        <Table
-          stickyHeader
-          sx={{ minWidth: 800, width: "100%", tableLayout: "fixed" }}
-        >
-          <TableHead>
-            <TableRow>
-              <TableCell
-                sx={{
-                  ...tableHeaderStyle,
-                  fontWeight: "bold",
-                  width: EXPAND_COLUMN_WIDTH,
-                  minWidth: EXPAND_COLUMN_WIDTH,
-                  maxWidth: EXPAND_COLUMN_WIDTH,
-                }}
-              >
-                <IconButton
-                  size="small"
-                  sx={{ color: "#0a0908" }}
-                  onClick={() => setAllExpanded((prev) => !prev)}
-                >
-                  {allExpanded ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
-                </IconButton>
-              </TableCell>
-              {headCells.map((headCell) => (
+        <div style={{ overflowX: "auto", width: "100%" }}>
+          <Table
+            stickyHeader
+            sx={{ minWidth: 1200, width: "max-content", tableLayout: "auto" }}
+          >
+            <TableHead>
+              <TableRow>
                 <TableCell
-                  key={headCell.id}
                   sx={{
                     ...tableHeaderStyle,
                     fontWeight: "bold",
-                    width: headCell.width,
-                    minWidth: headCell.width,
-                    maxWidth: headCell.width,
+                    width: EXPAND_COLUMN_WIDTH,
+                    minWidth: EXPAND_COLUMN_WIDTH,
+                    maxWidth: EXPAND_COLUMN_WIDTH,
                   }}
                 >
-                  <TableSortLabel
-                    active={orderBy === headCell.id}
-                    direction={orderBy === headCell.id ? order : "asc"}
-                    onClick={() => handleSort(headCell.id)}
+                  <IconButton
+                    size="small"
+                    sx={{ color: "#0a0908" }}
+                    onClick={() => setAllExpanded((prev) => !prev)}
                   >
-                    {headCell.label}
-                  </TableSortLabel>
+                    {allExpanded ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                  </IconButton>
                 </TableCell>
-              ))}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {loading ? (
-              [...Array(8)].map((_, index) => (
-                <TableRow key={`skeleton-${index}`}>
-                  <TableCell colSpan={headCells.length + 1}>
-                    <Skeleton
-                      variant="rectangular"
-                      height="1.5rem"
-                      sx={{ borderRadius: "0.5rem" }}
-                      animation="wave"
-                    />
+                {headCells.map((headCell) => (
+                  <TableCell
+                    key={headCell.id}
+                    sx={{
+                      ...tableHeaderStyle,
+                      fontWeight: "bold",
+                      width: headCell.width,
+                      minWidth: headCell.width,
+                      maxWidth: headCell.width,
+                    }}
+                  >
+                    <TableSortLabel
+                      active={orderBy === headCell.id}
+                      direction={orderBy === headCell.id ? order : "asc"}
+                      onClick={() => handleSort(headCell.id)}
+                    >
+                      {headCell.label}
+                    </TableSortLabel>
+                  </TableCell>
+                ))}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {loading ? (
+                [...Array(8)].map((_, index) => (
+                  <TableRow key={`skeleton-${index}`}>
+                    <TableCell colSpan={headCells.length + 1}>
+                      <Skeleton
+                        variant="rectangular"
+                        height="1.5rem"
+                        sx={{ borderRadius: "0.5rem" }}
+                        animation="wave"
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : error ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={headCells.length + 1}
+                    align="center"
+                    style={{ color: "red" }}
+                  >
+                    {error}
                   </TableCell>
                 </TableRow>
-              ))
-            ) : error ? (
-              <TableRow>
-                <TableCell
-                  colSpan={headCells.length + 1}
-                  align="center"
-                  style={{ color: "red" }}
-                >
-                  {error}
-                </TableCell>
-              </TableRow>
-            ) : sortedData.length === 0 && !loading ? (
-              <TableRow>
-                <TableCell colSpan={headCells.length + 1} align="center">
-                  No data found
-                </TableCell>
-              </TableRow>
-            ) : (
-              sortedData.map((row, index) => (
-                <CFRow
-                  key={`${row.id}-${index}`}
-                  row={row}
-                  forceOpen={allExpanded}
-                />
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : sortedData.length === 0 && !loading ? (
+                <TableRow>
+                  <TableCell colSpan={headCells.length + 1} align="center">
+                    No data found
+                  </TableCell>
+                </TableRow>
+              ) : (
+                sortedData.map((row, index) => (
+                  <CFRow
+                    key={`${row.id}-${index}`}
+                    row={row}
+                    forceOpen={allExpanded}
+                  />
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </TableContainer>
     </Paper>
   );
