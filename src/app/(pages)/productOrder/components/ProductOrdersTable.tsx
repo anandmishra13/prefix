@@ -142,7 +142,10 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
   );
 
   const handleSortChange = (columnId: string) => {
-    if (sortBy === columnId) {
+    if (sortBy === columnId && searchQuery === "") {
+      setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else if (searchQuery) {
+      setSortBy("version");
       setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
       setSortBy(columnId);
@@ -228,7 +231,7 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
       data={memoizedData}
       showEditAction={false}
       loading={loading && page === 1}
-      sortBy={sortBy}
+      sortBy={sortBy === "version" ? "itemNumber" : sortBy}
       sortOrder={sortOrder}
       onSortChange={handleSortChange}
       onLoadMore={handleLoadMore}
