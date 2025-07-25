@@ -21,7 +21,7 @@ export const tableCellStyle: SxProps<Theme> = {
   fontSize: "0.85rem",
   verticalAlign: "middle",
   whiteSpace: "nowrap",
-  overflow: "hidden",
+  // overflow: "hidden",
   textOverflow: "ellipsis",
   minHeight: 28,
   height: 28,
@@ -32,6 +32,7 @@ export const subTableCellStyle: SxProps<Theme> = {
   fontSize: "0.85rem",
   verticalAlign: "middle",
   width: 200,
+  // minWidth: 200,
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -45,7 +46,7 @@ export const actionCellStyle: SxProps<Theme> = {
   textAlign: "center",
   borderBottom: "1px solid #EAECF0",
   verticalAlign: "middle",
-  width: "100px",
+  minWidth: "100px",
   whiteSpace: "nowrap",
 };
 
@@ -58,10 +59,11 @@ export const tableRowHoverStyle: SxProps<Theme> = {
 
 export const paperStyle: SxProps<Theme> = {
   border: "1px solid #EAECF0",
-  overflow: "hidden",
+  //overflow: "hidden",
   backgroundColor: "#FFFFFF",
 };
 
 export const tableContainerStyle: SxProps<Theme> = {
   maxHeight: "calc(100vh - 10rem)",
+  overflowX: "auto",
 };
