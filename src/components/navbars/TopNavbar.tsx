@@ -1,3 +1,5 @@
+"use client";
+
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 // import Avatar from "@mui/material/Avatar";
@@ -9,14 +11,43 @@ import UserAvatarDropdown from "./UserAvatarDropdown";
 import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
+import { Drawer, IconButton } from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import { useEffect, useState } from "react";
+import SideNavbar from "./SideNavbar";
+import { usePathname } from "next/navigation";
 
 export default function TopNavbar() {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const toggleDrawer = (newOpen: boolean) => () => {
+    setOpen(newOpen);
+  };
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
   return (
     <div>
       <AppBar position="fixed" className={styles.topNavAppbar} elevation={0}>
-        <Toolbar>
+        <Toolbar
+          sx={{
+            "@media (max-width: 820px)": {
+              padding: 0,
+            },
+          }}
+        >
           <Box className={styles.topNavFlexBetween}>
             <Box sx={{ display: "flex", alignItems: "center" }}>
+              <IconButton
+                sx={{
+                  "@media (min-width: 820px)": {
+                    display: "none",
+                  },
+                }}
+                onClick={toggleDrawer(true)}
+              >
+                <MenuIcon />
+              </IconButton>
               <Icon name="logo" height={35} width={120} />
 
               <Divider
@@ -60,6 +91,9 @@ export default function TopNavbar() {
           </Box>
         </Toolbar>
       </AppBar>
+      <Drawer open={open} onClose={toggleDrawer(false)}>
+        <SideNavbar />
+      </Drawer>
     </div>
   );
 }
