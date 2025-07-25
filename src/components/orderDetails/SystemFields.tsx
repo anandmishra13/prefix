@@ -35,6 +35,12 @@ const SystemFields: React.FC<Props> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
+  const defaultFieldValues = ["01", "1", "L01", "A01", "USP"];
+  const updatedSystemFields = systemFields.map((field, index) => ({
+    ...field,
+    original: defaultFieldValues[index] ?? null, // Use null or fallback value if index exceeds length
+  }));
+
   const { permissionsLoaded, hasPermission } = usePermissions();
   const pathname = usePathname();
 
@@ -98,25 +104,46 @@ const SystemFields: React.FC<Props> = ({
 
   return (
     <Box className="system-field-flex">
-      {systemFields.map((field) => {
+      {updatedSystemFields.map((field) => {
         const errorMsg = errors[field.key!] || "";
         const isTouched = touched[field.key!];
 
         return (
           <Box key={field.key} mb={2}>
-            <Box sx={{ display: "flex", alignItems: "center" }}>
+            <Box
+              key={field.key}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                my: 1,
+              }}
+            >
               <Typography
-                flex={1}
+                flexBasis="33.33%"
+                variant="subtitle1"
                 fontSize="0.8rem"
-                fontWeight={500}
                 color="#334053"
+                fontWeight={500}
+                sx={{ flex: mode === "edit" ? "1" : "2" }}
               >
                 {field.label}
                 {mode === "edit" && (
                   <span style={{ color: "red", marginLeft: 2 }}>*</span>
                 )}
               </Typography>
-
+              {mode === "view" && (
+                <Typography
+                  flexBasis="30.33%"
+                  variant="subtitle2"
+                  fontSize="0.8rem"
+                  fontWeight={500}
+                  sx={{ flex: "1" }}
+                  color="text.secondary"
+                >
+                  {field.original || "-"}
+                </Typography>
+              )}
               <Box flex={1}>
                 {mode === "view" ? (
                   <Typography fontSize="0.8rem">{field.value}</Typography>
@@ -185,13 +212,31 @@ const SystemFields: React.FC<Props> = ({
       })}
 
       <Box sx={{ display: "flex", alignItems: "center" }}>
-        <Typography flex={1} fontSize="0.8rem" fontWeight={500} color="#334053">
-          PaxTags
+        <Typography
+          sx={{
+            flex: mode === "edit" ? 1 : 2,
+          }}
+          fontSize="0.8rem"
+          fontWeight={500}
+          color="#334053"
+        >
+          PAx Version
           {mode === "edit" && (
             <span style={{ color: "red", marginLeft: 2 }}>*</span>
           )}
         </Typography>
-
+        {mode === "view" && (
+          <Typography
+            flexBasis="30.33%"
+            variant="subtitle2"
+            fontSize="0.8rem"
+            fontWeight={500}
+            sx={{ flex: "1" }}
+            color="text.secondary"
+          >
+            {tagsDefaultValue || "-"}
+          </Typography>
+        )}
         <Box flex={1}>
           {mode === "view" ? (
             <Typography fontSize="0.8rem">{paxTags}</Typography>
