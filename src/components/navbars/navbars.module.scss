@@ -27,17 +27,17 @@
 }
 
 .drawer {
-  width: 250px;
+  transition: width 0.3s;
+  width: auto;
   flex-shrink: 0;
 
   :global(.MuiDrawer-paper) {
-    width: 260px;
+    transition: width 0.3s;
     box-sizing: border-box;
     padding: 24px 8px;
     background-color: #fff;
   }
 }
-
 .navList {
   display: flex;
   flex-direction: column;

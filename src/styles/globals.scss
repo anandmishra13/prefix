@@ -23,6 +23,7 @@
 .dynamic-table-wrapper {
   width: 100%;
   overflow-x: auto;
+  display: block;
 }
 
 //MAIN LAYOUT
@@ -37,6 +38,12 @@
   height: calc(100vh - 3rem);
   overflow: auto;
   margin-top: 2rem;
+}
+.css-je1hdh {
+  @media (max-width: 820px) {
+    padding: 0 !important;
+    margin-top: 1rem;
+  }
 }
 
 .main-content-deep-nesting {
@@ -137,6 +144,9 @@
   gap: 16px;
   height: 100vh;
   overflow: hidden;
+  @media (max-width: 820px) {
+    display: contents;
+  }
 }
 
 .cfco-subnav-right {
@@ -223,12 +233,21 @@
   justify-content: space-between;
   align-items: center;
   position: fixed;
-  left: 250px;
+  /* left: 250px; */
   top: 14vh;
-  width: calc(100% - 250px);
+  width: -webkit-fill-available;
   padding: 0.5rem 1rem;
   background-color: white;
   z-index: 10;
+  left: 250px;
+  @media (max-width: 820px) {
+    left: 0;
+  }
+  /* @media (max-width: 1065px) {
+      flex-direction: column;
+      gap: 5px;
+      align-items: flex-start;
+  } */
 }
 
 .subnav-right-section {

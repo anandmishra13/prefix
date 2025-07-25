@@ -38,7 +38,7 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
   const [snackbarDuration, setSnackbarDuration] = useState<number>(4000);
   const [snackbarType, setSnackbarType] = useState<AlertType>("success");
   const showNotification = (type: AlertType, error: Error) => {
-    setSnackbarDuration(2000);
+    setSnackbarDuration(8000);
     setSnackbarType(type);
     setMessage(error.message);
     setShowSnackbar(true);
@@ -177,8 +177,8 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
       {
         id: "itemNumber",
         label: "Order ID (Version)",
-        maxWidth: 110,
-        width: 110,
+        maxWidth: 150,
+        width: 150,
         sortable: true,
         sortByName: "itemNumber",
         render: (_: unknown, row: ProductOrderData) => (
@@ -210,8 +210,8 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
       {
         id: "productFamilyFromOriginProduct",
         label: "Product Type",
-        maxWidth: 80,
-        width: 80,
+        maxWidth: 100,
+        width: 100,
         render: () => (
           <EllipsedCell title={productTypeName}>{productTypeName}</EllipsedCell>
         ),

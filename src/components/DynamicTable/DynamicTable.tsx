@@ -137,14 +137,15 @@ const DynamicTable = <T extends RowData>({
         <TableContainer
           ref={tableContainerRef}
           sx={{
-            maxHeight: "80vh", // Enables vertical scroll
-            overflow: "auto",
+            maxHeight: "80vh",
+            width: "calc(100vw - 18rem)",
+            overflowX: "auto",
+            "@media (max-width: 820px)": {
+              width: "calc(100vw - 1rem)",
+            },
           }}
         >
-          <Table
-            stickyHeader
-            sx={{ minWidth: 800, width: "100%", tableLayout: "fixed" }}
-          >
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 {columns.map((col) => {
@@ -155,8 +156,8 @@ const DynamicTable = <T extends RowData>({
                       sx={{
                         ...tableHeaderStyle,
                         whiteSpace: "normal",
-                        wordBreak: "break-word",
-                        overflowWrap: "break-word",
+                        // wordBreak: "break-word",
+                        // overflowWrap: "break-word",
                         fontWeight: "bold",
                         ...(col.maxWidth
                           ? { maxWidth: col.maxWidth, width: col.maxWidth }
