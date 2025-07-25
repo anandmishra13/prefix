@@ -84,9 +84,12 @@ const CFCOExpandableTable: React.FC<CFCOExpandableTableProps> = ({
       <TableContainer
         sx={{
           ...tableContainerStyle,
-          width: "100%",
           overflowX: "auto",
           maxHeight: "calc(100vh - 9rem)",
+          width: "calc(100vw - 18rem)",
+          "@media (max-width: 820px)": {
+            width: "calc(100vw - 1rem)",
+          },
         }}
       >
         <Table
