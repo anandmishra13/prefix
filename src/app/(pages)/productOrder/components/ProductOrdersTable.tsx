@@ -9,9 +9,10 @@ import DynamicTable from "@/components/DynamicTable/DynamicTable";
 import ProductOrderActionButtons from "./ProductOrderActionButtons";
 
 import { formatDateMMDDYYYY } from "@/utils/formatters";
-import { ProductOrderData, ReqBody } from "../interface";
+import { AlertType, ProductOrderData, ReqBody } from "../interface";
 import { selectSearchQuery } from "@/app/store/searchSlice";
 import EllipsedCell from "@/components/EllipsedCell";
+import CustomSnackbar from "@/components/CustomSnackbar";
 
 export interface ProductOrderTableProps {
   search: string;
@@ -32,6 +33,16 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [pageRender, setPageRender] = useState<boolean>(false);
+  const [showSnackbar, setShowSnackbar] = useState(false);
+  const [message, setMessage] = useState("");
+  const [snackbarDuration, setSnackbarDuration] = useState<number>(4000);
+  const [snackbarType, setSnackbarType] = useState<AlertType>("success");
+  const showNotification = (type: AlertType, error: Error) => {
+    setSnackbarDuration(2000);
+    setSnackbarType(type);
+    setMessage(error.message);
+    setShowSnackbar(true);
+  };
 
   const fetchData = useCallback(
     async (pageToFetch: number, reset = false) => {
@@ -83,7 +94,14 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
           `/api/orders_data/list?data=${encodedData}`,
         );
 
-        if (!response.ok) throw new Error("Failed to fetch product orders");
+        // Always parse the response
+        if (!response.ok) {
+          const resData = await response.json();
+          console.error(resData);
+          throw new Error(
+            `${resData.message || resData.error || "Unknown error"}`,
+          );
+        }
 
         const json = await response.json();
         const list = json?.list || [];
@@ -108,7 +126,8 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
         setHasMore(transformedData.length > 0);
         setPageRender(true);
       } catch (error) {
-        console.error("Error fetching product orders:", error);
+        console.error(error);
+        showNotification("error", error as Error);
         setHasMore(false);
       } finally {
         setLoading(false);
@@ -226,17 +245,26 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
   const memoizedData = useMemo(() => data, [data]);
 
   return (
-    <DynamicTable
-      columns={columns}
-      data={memoizedData}
-      showEditAction={false}
-      loading={loading && page === 1}
-      sortBy={sortBy === "version" ? "itemNumber" : sortBy}
-      sortOrder={sortOrder}
-      onSortChange={handleSortChange}
-      onLoadMore={handleLoadMore}
-      hasMore={hasMore}
-      loadingMore={loadingMore}
-    />
+    <>
+      <DynamicTable
+        columns={columns}
+        data={memoizedData}
+        showEditAction={false}
+        loading={loading && page === 1}
+        sortBy={sortBy === "version" ? "itemNumber" : sortBy}
+        sortOrder={sortOrder}
+        onSortChange={handleSortChange}
+        onLoadMore={handleLoadMore}
+        hasMore={hasMore}
+        loadingMore={loadingMore}
+      />
+      <CustomSnackbar
+        open={showSnackbar}
+        onClose={() => setShowSnackbar(false)}
+        message={message}
+        severity={snackbarType}
+        duration={snackbarDuration}
+      />
+    </>
   );
 }
