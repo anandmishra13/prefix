@@ -38,7 +38,7 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
   const [snackbarDuration, setSnackbarDuration] = useState<number>(4000);
   const [snackbarType, setSnackbarType] = useState<AlertType>("success");
   const showNotification = (type: AlertType, error: Error) => {
-    setSnackbarDuration(2000);
+    setSnackbarDuration(8000);
     setSnackbarType(type);
     setMessage(error.message);
     setShowSnackbar(true);

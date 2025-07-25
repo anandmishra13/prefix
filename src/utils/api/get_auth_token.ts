@@ -30,7 +30,7 @@ export const getTactonAccessToken = async () => {
   } catch (error) {
     throw new CustomAPIError({
       clientMessage:
-        "Failed to get data from Tacton! Please contact Administrator.",
+        "Failed to get data from Tacton! Please try after sometime, or contact Administrator.",
       innerError: `Error while fetching Tacton access token: ${error instanceof Error ? error.message : error}`,
       statusCode: 500,
     });
