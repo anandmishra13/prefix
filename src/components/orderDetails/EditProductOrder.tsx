@@ -27,6 +27,7 @@ const EditProductOrder: React.FC<Props> = ({
         const res = await fetch("/api/pax_tags/list");
         if (!res.ok) throw new Error("Faild to fetch the data");
         const json = await res.json();
+        console.log("Fetched PAX Tags:", json.value);
         const mappedValue: Option[] = json.value.map((tag: PaxTags) => {
           return {
             value: tag.name,
@@ -34,24 +35,25 @@ const EditProductOrder: React.FC<Props> = ({
           };
         });
         setPaxtagsValue(mappedValue);
+        const defaultValue = json.value.find(
+          (obj: { name: string; isLatest: boolean }) => obj.isLatest === true,
+        );
+
+        setTagsDefaultValue(defaultValue.name);
+
         if (paxTags !== undefined) {
-          setTagsDefaultValue(paxTags);
           onPaxChange(paxTags);
         } else {
-          const defaultValue = json.value.find(
-            (obj: { name: string; isLatest: boolean }) => obj.isLatest === true,
-          );
           onPaxChange(defaultValue.name);
-          setTagsDefaultValue(defaultValue.name);
         }
       } catch (error) {
         console.error(error);
       }
     };
-    if (mode === "edit") {
-      fetchPaxTags();
-    }
-  }, []);
+    // if (mode === "edit") {
+    fetchPaxTags();
+    // }
+  }, [mode]);
 
   return (
     <Box sx={{ backgroundColor: "white", borderRadius: 2, padding: 2 }}>
@@ -296,6 +298,47 @@ const EditProductOrder: React.FC<Props> = ({
       </Box>
 
       <Divider sx={{ mb: 2, mt: mode === "view" ? "10px" : "" }} />
+      <Box
+        display="flex"
+        sx={{
+          backgroundColor: "#eef1f3",
+          padding: "5px 4px",
+          flex: "2",
+          gap: 2,
+          mb: 2,
+          borderRadius: 1,
+        }}
+      >
+        <Typography
+          sx={{ flex: "2" }}
+          variant="subtitle2"
+          fontWeight={600}
+          fontSize="0.8rem"
+          color="text.secondary"
+        >
+          Field
+        </Typography>
+        {mode === "view" && (
+          <Typography
+            sx={{ flex: "1" }}
+            variant="subtitle2"
+            fontWeight={600}
+            fontSize="0.8rem"
+            color="text.secondary"
+          >
+            Original Value{" "}
+          </Typography>
+        )}
+        <Typography
+          sx={{ flex: "1" }}
+          variant="subtitle2"
+          fontWeight={600}
+          fontSize="0.8rem"
+          color="text.secondary"
+        >
+          Submitted Value
+        </Typography>
+      </Box>
       <SystemFields
         systemFields={systemFields}
         onChange={onChange}
