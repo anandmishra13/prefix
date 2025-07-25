@@ -52,10 +52,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                       {/* Sidebar */}
                       <Box
                         sx={{
-                          width: 'auto',
+                          width: "auto",
                           flexShrink: 0,
                           borderRight: "1px solid #ddd",
                           overflowY: "auto",
+                          "@media (max-width: 820px)": {
+                            display: "none",
+                          },
                         }}
                       >
                         <SideNavbar />

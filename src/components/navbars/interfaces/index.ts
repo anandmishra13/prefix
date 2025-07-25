@@ -4,5 +4,5 @@ export interface NavItemProps {
   icon: React.ReactNode;
   disabled?: boolean;
   openInNewTab?: boolean;
-  collapsed? : boolean;
+  collapsed?: boolean;
 }
