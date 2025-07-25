@@ -1,6 +1,6 @@
 {
   "name": "pre-fix",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
@@ -14,7 +14,11 @@
     "migrate:generate_from_schema": "drizzle-kit generate --config ./drizzle.config.ts",
     "migrate:generate": "npx drizzle-kit generate --schema=./src/db/schema.ts --out=./drizzle --dialect=postgresql --custom",
     "migrate:push": "npx tsx src/db/migrate.ts",
-    "format-code": "prettier --write ."
+    "format-code": "prettier --write .",
+    "version:patch": "npm version patch",
+    "version:minor": "npm version minor",
+    "version:major": "npm version major",
+    "version:prerelease": "npm version prerelease"
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [
