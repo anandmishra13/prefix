@@ -13,6 +13,8 @@ import GlobalLoader from "@/components/GlobalLoader";
 import ProductTypeProvider from "@/components/ProductTypeProvider";
 import { PermissionsProvider } from "./PermissionsProvider";
 
+const drawerWidth = 250;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
@@ -52,7 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                       {/* Sidebar */}
                       <Box
                         sx={{
-                          width: "auto",
+                          width: drawerWidth,
                           flexShrink: 0,
                           borderRight: "1px solid #ddd",
                           overflowY: "auto",

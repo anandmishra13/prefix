@@ -32,7 +32,6 @@ export const subTableCellStyle: SxProps<Theme> = {
   fontSize: "0.85rem",
   verticalAlign: "middle",
   width: 200,
-  // minWidth: 200,
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -59,7 +58,7 @@ export const tableRowHoverStyle: SxProps<Theme> = {
 
 export const paperStyle: SxProps<Theme> = {
   border: "1px solid #EAECF0",
-  //overflow: "hidden",
+  // overflow: "hidden",
   backgroundColor: "#FFFFFF",
 };
 

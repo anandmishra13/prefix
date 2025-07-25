@@ -1,6 +1,6 @@
 "use client";
 
-import React, { JSX, useRef, useEffect } from "react";
+import React, { JSX, useRef, useEffect, useCallback } from "react";
 import {
   Box,
   IconButton,
@@ -104,62 +104,44 @@ const DynamicTable = <T extends RowData>({
   hasMore = false,
   loadingMore = false,
 }: DynamicTablePropsWithInfinite<T>) => {
-  //const observer = useRef<IntersectionObserver | null>(null);
+  const observer = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useRef<HTMLTableRowElement | null>(null);
   const tableContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // const handleObserver = useCallback(
-  //   (entries: IntersectionObserverEntry[]) => {
-  //     const target = entries[0];
-  //     if (target.isIntersecting && hasMore && !loadingMore && onLoadMore) {
-  //       onLoadMore();
-  //     }
-  //   },
-  //   [hasMore, loadingMore, onLoadMore],
-  // );
-
-  // useEffect(() => {
-  //   if (loadMoreRef.current && onLoadMore) {
-  //     if (observer.current) observer.current.disconnect();
-  //     observer.current = new IntersectionObserver(handleObserver, {
-  //       root: tableContainerRef.current,
-  //       threshold: 1.0,
-  //       rootMargin: "10px",
-  //     });
-  //     observer.current.observe(loadMoreRef.current);
-  //   }
-  //   return () => observer.current?.disconnect();
-  // }, [data, handleObserver, onLoadMore]);
-  useEffect(() => {
-    const container = tableContainerRef.current;
-    if (!container || !onLoadMore) return;
-
-    const handleScroll = () => {
-      const nearBottom =
-        container.scrollTop + container.clientHeight >=
-        container.scrollHeight - 100;
-
-      if (nearBottom && hasMore && !loadingMore) {
+  const handleObserver = useCallback(
+    (entries: IntersectionObserverEntry[]) => {
+      const target = entries[0];
+      if (target.isIntersecting && hasMore && !loadingMore && onLoadMore) {
         onLoadMore();
       }
-    };
+    },
+    [hasMore, loadingMore, onLoadMore],
+  );
 
-    container.addEventListener("scroll", handleScroll);
-
-    return () => container.removeEventListener("scroll", handleScroll);
-  }, [hasMore, loadingMore, onLoadMore]);
+  useEffect(() => {
+    if (loadMoreRef.current && onLoadMore) {
+      if (observer.current) observer.current.disconnect();
+      observer.current = new IntersectionObserver(handleObserver, {
+        root: tableContainerRef.current,
+        threshold: 1.0,
+        rootMargin: "10px",
+      });
+      observer.current.observe(loadMoreRef.current);
+    }
+    return () => observer.current?.disconnect();
+  }, [data, handleObserver, onLoadMore]);
 
   return (
-    <Box className="dynamic-table-wrapper">
+    <Box className="dynamic-table-wrapper" sx={{ width: "100%" }}>
       <Paper elevation={0} sx={paperStyle}>
         <TableContainer
           ref={tableContainerRef}
           sx={{
             maxHeight: "80vh",
-            width: "calc(100vw - 19rem)",
+            width: "calc(100vw - 18rem)",
             overflowX: "auto",
             "@media (max-width: 820px)": {
-              width: "calc(100vw - 3rem)",
+              width: "calc(100vw - 1rem)",
             },
           }}
         >
@@ -280,10 +262,8 @@ const DynamicTable = <T extends RowData>({
                   <TableRow ref={loadMoreRef}>
                     <TableCell
                       colSpan={columns.length + (showEditAction ? 1 : 0)}
-                      sx={{ height: 40, p: 0 }}
-                    >
-                      <div style={{ height: 1 }} />
-                    </TableCell>
+                      sx={{ height: 40 }}
+                    />
                   </TableRow>
                 )}
               </TableBody>

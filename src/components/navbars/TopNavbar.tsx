@@ -8,27 +8,24 @@ import Box from "@mui/material/Box";
 import Icon from "@/components/IconConfig";
 import styles from "@/components/navbars/navbars.module.scss";
 import UserAvatarDropdown from "./UserAvatarDropdown";
+import Chip from "@mui/material/Chip";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
 import { Drawer, IconButton } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import { useEffect, useState } from "react";
 import SideNavbar from "./SideNavbar";
 import { usePathname } from "next/navigation";
-import Chip from "@mui/material/Chip";
-import Typography from "@mui/material/Typography";
-import Divider from "@mui/material/Divider";
 
 export default function TopNavbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-
   const toggleDrawer = (newOpen: boolean) => () => {
     setOpen(newOpen);
   };
-
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
-
   return (
     <div>
       <AppBar position="fixed" className={styles.topNavAppbar} elevation={0}>
