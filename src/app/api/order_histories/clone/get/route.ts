@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
         };
       }
       return {
-        clientMessage: "Error fetching Order Data!",
+        clientMessage: "Error fetching Order Data! Please try after sometime.",
         innerError: error,
         statusCode: 500,
         traceback: error instanceof Error ? error.stack : null,

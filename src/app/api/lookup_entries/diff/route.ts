@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
         };
       }
       return {
-        clientMessage: "Error fetching Diff!",
+        clientMessage: "Error fetching Diff! Please try after sometime.",
         innerError: error,
         statusCode: 500,
         traceback: error instanceof Error ? error.stack : null,

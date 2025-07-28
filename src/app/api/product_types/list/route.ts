@@ -39,7 +39,8 @@ export async function GET(request: NextRequest) {
         };
       }
       return {
-        clientMessage: "Error fetching product types!",
+        clientMessage:
+          "Error fetching product types! Please try after sometime.",
         innerError: error,
         statusCode: 400,
         traceback: error instanceof Error ? error.stack : null,

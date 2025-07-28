@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
         };
       }
       return {
-        clientMessage: "Error fetching CF-CO's!",
+        clientMessage: "Error fetching CF-CO's! Please try after sometime.",
         innerError: error,
         statusCode: 500,
         traceback: error instanceof Error ? error.stack : null,

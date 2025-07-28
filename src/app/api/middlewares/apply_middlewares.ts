@@ -9,10 +9,15 @@ export const applyCustomMiddlewares = async (request: NextRequest) => {
   const { pathname } = new URL(request.url);
   const {
     name,
+    email,
     sub: azureUserId,
     roles: azureAdRoles,
   } = await validateToken(request);
-  const session = await findOrInitUser(azureUserId as string, name as string);
+  const session = await findOrInitUser(
+    azureUserId as string,
+    name as string,
+    email as string,
+  );
   await verifyPermissions(pathname, azureAdRoles as Array<string>);
   const featPermissions = await getFeaturePermissions(
     pathname,

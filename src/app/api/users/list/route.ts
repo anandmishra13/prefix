@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
         };
       }
       return {
-        clientMessage: "Error fetching Users data!",
+        clientMessage: "Error fetching Users data! Please try after sometime.",
         innerError: error,
         statusCode: 400,
         traceback: error instanceof Error ? error.stack : null,
