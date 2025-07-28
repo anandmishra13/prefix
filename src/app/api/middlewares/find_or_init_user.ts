@@ -6,6 +6,7 @@ import { CustomAPIError } from "@/utils/api/custom_error";
 export const findOrInitUser = async (
   azureUserId: string,
   name: string,
+  email: string,
 ): Promise<object> => {
   const res = await db.transaction(async (tx) => {
     try {
@@ -13,6 +14,7 @@ export const findOrInitUser = async (
         id: users.id,
         azureUserId: users.azureUserId,
         name: users.name,
+        email: users.email,
         isActive: users.isActive,
       };
       let res = await tx
@@ -24,21 +26,30 @@ export const findOrInitUser = async (
       if (res.length === 0) {
         res = await tx
           .insert(users)
-          .values({ name: name, azureUserId: azureUserId, isActive: true })
+          .values({
+            name: name,
+            email: email,
+            azureUserId: azureUserId,
+            isActive: true,
+          })
           .returning(reqFields);
       } else if (res[0].isActive !== true) {
-        const extras = res[0].name === name ? {} : { name: name };
         res = await tx
           .update(users)
-          .set({ isActive: true, updatedAt: new Date(), ...extras })
+          .set({
+            isActive: true,
+            updatedAt: new Date(),
+            name: name,
+            email: email,
+          })
           .where(eq(users.id, res[0].id))
           .returning(reqFields);
       }
 
-      if (name !== res[0].name) {
+      if (name !== res[0].name || email !== res[0].email) {
         res = await tx
           .update(users)
-          .set({ name: name, updatedAt: new Date() })
+          .set({ name: name, email: email, updatedAt: new Date() })
           .where(eq(users.id, res[0].id))
           .returning(reqFields);
       }
