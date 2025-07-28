@@ -7,6 +7,7 @@ import { ZodError } from "zod";
 
 export async function GET(request: NextRequest) {
   try {
+    throw new Error("Random");
     await applyCustomMiddlewares(request);
 
     const { searchParams } = new URL(request.url);
@@ -39,7 +40,8 @@ export async function GET(request: NextRequest) {
         };
       }
       return {
-        clientMessage: "Error fetching CF-CO Versions!",
+        clientMessage:
+          "Error fetching CF-CO Versions! Please try after sometime.",
         innerError: error,
         statusCode: 500,
         traceback: error instanceof Error ? error.stack : null,

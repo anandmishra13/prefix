@@ -37,7 +37,8 @@ export async function GET(request: NextRequest) {
         };
       }
       return {
-        clientMessage: "Error fetching user permissions!",
+        clientMessage:
+          "Error fetching user permissions! Please try after sometime.",
         innerError: error,
         statusCode: 400,
         traceback: error instanceof Error ? error.stack : null,

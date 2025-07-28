@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(res, { status: statusCode });
   } catch (error) {
-    const message = "Error fetching Order Data!";
+    const message = "Error fetching Order Data! Please try after sometime.";
 
     console.error(message, error);
 
