@@ -35,7 +35,8 @@ export async function POST(request: NextRequest) {
         };
       }
       return {
-        clientMessage: "Error updating role mappings!",
+        clientMessage:
+          "Error updating role mappings! Please try after sometime.",
         innerError: error,
         statusCode: 400,
         traceback: error instanceof Error ? error.stack : null,

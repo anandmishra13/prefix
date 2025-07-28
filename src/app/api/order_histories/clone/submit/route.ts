@@ -35,7 +35,8 @@ export async function POST(request: NextRequest) {
         };
       }
       return {
-        clientMessage: "Submission failed!",
+        clientMessage:
+          "Submission failed! Please try after sometime or contact administrator.",
         innerError: error,
         statusCode: 500,
         traceback: error instanceof Error ? error.stack : null,

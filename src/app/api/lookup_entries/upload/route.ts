@@ -43,7 +43,8 @@ export async function POST(request: NextRequest) {
         };
       }
       return {
-        clientMessage: "Error uploading the CFCO's!",
+        clientMessage:
+          "Error uploading the CFCO's! Please try after sometime, or contact administrator.",
         innerError: error,
         statusCode: 500,
         traceback: error instanceof Error ? error.stack : null,
