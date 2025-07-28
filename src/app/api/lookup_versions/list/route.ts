@@ -7,7 +7,6 @@ import { ZodError } from "zod";
 
 export async function GET(request: NextRequest) {
   try {
-    throw new Error("Random");
     await applyCustomMiddlewares(request);
 
     const { searchParams } = new URL(request.url);
