@@ -26,7 +26,20 @@ const SubNav: React.FC<SubNavProps> = ({ rightSection }) => (
     ) : (
       <>
         <DynamicBreadcrumbs />
-        <Box className="subnav-right-section">{rightSection}</Box>
+        <Box
+          className="subnav-right-section"
+          sx={{
+            width: {
+              "@media (max-width: 820px)": "100%",
+              "@media (min-width: 821px)": "auto",
+            },
+            mt: {
+              "@media (max-width: 820px)": 1,
+            },
+          }}
+        >
+          {rightSection}
+        </Box>
       </>
     )}
   </Box>

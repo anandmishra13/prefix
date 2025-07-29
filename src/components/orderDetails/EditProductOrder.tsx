@@ -6,6 +6,7 @@ import SystemFields from "./SystemFields";
 import { Props } from "@/interfaces/editProduct";
 import { useEffect, useState } from "react";
 import { PaxTags, Option } from "@/interfaces/productType";
+import { usePathname } from "next/navigation";
 
 const EditProductOrder: React.FC<Props> = ({
   orderFields,
@@ -20,14 +21,17 @@ const EditProductOrder: React.FC<Props> = ({
   const [paxTagsValue, setPaxtagsValue] = useState<Option[]>([]);
   const [checked, setChecked] = useState<boolean>(false);
   const [tagsDefaultValue, setTagsDefaultValue] = useState<string>();
+  const pathname = usePathname();
 
   useEffect(() => {
     const fetchPaxTags = async () => {
       try {
         const res = await fetch("/api/pax_tags/list");
+
         if (!res.ok) throw new Error("Faild to fetch the data");
+
         const json = await res.json();
-        console.log("Fetched PAX Tags:", json.value);
+
         const mappedValue: Option[] = json.value.map((tag: PaxTags) => {
           return {
             value: tag.name,
@@ -35,11 +39,15 @@ const EditProductOrder: React.FC<Props> = ({
           };
         });
         setPaxtagsValue(mappedValue);
+
         const defaultValue = json.value.find(
           (obj: { name: string; isLatest: boolean }) => obj.isLatest === true,
         );
-
-        setTagsDefaultValue(defaultValue.name);
+        if (pathname.includes("clone")) {
+          setTagsDefaultValue(paxTags);
+        } else {
+          setTagsDefaultValue(defaultValue.name);
+        }
 
         if (paxTags !== undefined) {
           onPaxChange(paxTags);
@@ -50,9 +58,7 @@ const EditProductOrder: React.FC<Props> = ({
         console.error(error);
       }
     };
-    // if (mode === "edit") {
     fetchPaxTags();
-    // }
   }, [mode]);
 
   return (

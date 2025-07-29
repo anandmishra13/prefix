@@ -5,7 +5,6 @@ import CustomDropdown from "@/components/customDropdown";
 import CustomSearchBar from "@/components/CustomSearchBar";
 import Icon from "@/components/IconConfig";
 import UploadMasterDataModal from "./components/UploadMasterDataModal";
-import { Box, Button } from "@mui/material";
 import React, { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import {
@@ -15,11 +14,15 @@ import {
 import { usePathname } from "next/navigation";
 import { withPermission } from "@/lib/withPermission";
 import { Permission } from "@/constants/app/permissions";
+import FilterListIcon from "@mui/icons-material/FilterList";
+import { Box, Button, Menu, IconButton } from "@mui/material";
 
 function CfcoLayout({ children }: { children: React.ReactNode }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [productTypeId, setProductTypeId] = useState<string>("");
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
 
   useEffect(() => {}, [productTypeId]);
 
@@ -40,30 +43,101 @@ function CfcoLayout({ children }: { children: React.ReactNode }) {
     dispatch(setCFCOSearchQuery(trimmed));
   };
 
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
   return (
     <Box className="cfco-layout-container">
       <SubNav
         rightSection={
           <Box className="cfco-subnav-right">
-            <Button
-              variant="contained"
-              startIcon={<Icon name="add" size={15} />}
-              onClick={() => setModalOpen(true)}
-              className="cfco-upload-btn"
+            {/* Desktop View - Hidden on mobile */}
+            <Box
+              sx={{
+                alignItems: "center",
+                gap: 1,
+                width: "100%",
+                justifyContent: "flex-end",
+                "@media (max-width: 1070px)": {
+                  display: "none",
+                },
+                "@media (min-width: 1071px)": {
+                  display: "flex",
+                },
+              }}
             >
-              Upload New Version
-            </Button>
+              <Button
+                variant="contained"
+                startIcon={<Icon name="add" size={15} />}
+                onClick={() => setModalOpen(true)}
+                className="cfco-upload-btn"
+              >
+                Upload New Version
+              </Button>
+              <CustomSearchBar
+                keyword=""
+                value={searchValue}
+                onSearch={onSearch}
+                onChange={handleChange}
+                sx={{ width: "20%", paddingInline: "0.7rem" }}
+              />
+              <CustomDropdown width={100} onChange={setProductTypeId} />
+              <CustomDropdown width={150} fetchVersions={true} />
+            </Box>
 
-            <CustomSearchBar
-              keyword=""
-              value={searchValue}
-              onSearch={onSearch}
-              onChange={(e) => handleChange(e)}
-              sx={{ width: "20%", paddingInline: "0.7rem" }}
-            />
+            {/* Mobile View - Hidden on desktop */}
+            <Box
+              sx={{
+                "@media (max-width: 1070px)": {
+                  display: "block",
+                },
+                "@media (min-width: 1071px)": {
+                  display: "none",
+                },
+              }}
+            >
+              <IconButton onClick={handleMenuClick}>
+                <FilterListIcon />
+              </IconButton>
 
-            <CustomDropdown width={100} onChange={setProductTypeId} />
-            <CustomDropdown width={150} fetchVersions={true} />
+              <Menu anchorEl={anchorEl} open={open} onClose={handleMenuClose}>
+                <Box
+                  sx={{
+                    padding: "14px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "20px",
+                  }}
+                >
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    startIcon={<Icon name="add" size={15} />}
+                    onClick={() => {
+                      setModalOpen(true);
+                      handleMenuClose();
+                    }}
+                    className="cfco-upload-btn"
+                  >
+                    Upload New Version
+                  </Button>
+                  <CustomSearchBar
+                    keyword=""
+                    value={searchValue}
+                    onSearch={onSearch}
+                    onChange={handleChange}
+                    sx={{ width: "100%" }}
+                  />
+                  <CustomDropdown onChange={setProductTypeId} />
+                  <CustomDropdown width="100%" fetchVersions={true} />
+                </Box>
+              </Menu>
+            </Box>
           </Box>
         }
       />
