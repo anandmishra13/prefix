@@ -109,14 +109,13 @@ const SystemFields: React.FC<Props> = ({
         const isTouched = touched[field.key!];
 
         return (
-          <Box key={field.key} mb={2}>
+          <Box key={field.key} mb={mode === "view" ? 0 : 2}>
             <Box
               key={field.key}
               sx={{
                 display: "flex",
                 alignItems: "center",
                 gap: 2,
-                my: 1,
               }}
             >
               <Typography
@@ -211,7 +210,7 @@ const SystemFields: React.FC<Props> = ({
         );
       })}
 
-      <Box sx={{ display: "flex", alignItems: "center" }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
         <Typography
           sx={{
             flex: mode === "edit" ? 1 : 2,
