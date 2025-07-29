@@ -22,7 +22,9 @@ export const fetchProductTypes = async (
   const res = await fetch(`/api/product_types/list?data=${encoded}`);
 
   if (!res.ok) {
-    throw new Error("Failed to fetch product types");
+    const resData = await res.json();
+    console.error(resData);
+    throw new Error(`${resData.message || resData.error || "Unknown error"}`);
   }
 
   const responseData = await res.json();

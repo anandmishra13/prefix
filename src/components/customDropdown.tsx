@@ -22,6 +22,7 @@ import {
 import { CustomDropdownIcon } from "./customDropdownIcon";
 import { fetchLookupVersions, fetchProductTypes } from "@/services/common";
 import Cookies from "js-cookie";
+import { showError } from "@/utils/common/snackbarUtils";
 
 interface Option {
   value: string;
@@ -89,6 +90,8 @@ const CustomDropdown: React.FC<
         Cookies.set("productType", JSON.stringify(selected), { expires: 365 });
       } catch (error) {
         console.error("Error fetching product types:", error);
+        const errmsg = error as Error;
+        showError(errmsg.message);
       }
     };
     if (safeAllOptions.length <= 0) {
