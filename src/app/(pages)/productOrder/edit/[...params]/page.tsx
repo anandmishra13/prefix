@@ -166,7 +166,7 @@ const EditProductOrderPage = () => {
     setShowSnackbar(true);
     setMessage(error.message);
     setSnackbarType("error");
-    setSnackbarDuration(8000);
+    setSnackbarDuration(180000);
     console.error("❌ Submission failed:", error);
   };
 
