@@ -159,7 +159,7 @@ const EditProductOrder: React.FC<Props> = ({
                     <Box sx={{ flex: "1" }}>
                       {field.options ? (
                         <CustomDropdown
-                          width={"100%"}
+                          width={"20vw"}
                           defaultOption={field.value}
                           allOptions={field.options}
                           disabled={field.disabled}
