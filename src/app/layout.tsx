@@ -12,6 +12,7 @@ import { GlobalLoaderProvider } from "./context/GlobalLoaderContext";
 import GlobalLoader from "@/components/GlobalLoader";
 import ProductTypeProvider from "@/components/ProductTypeProvider";
 import { PermissionsProvider } from "./PermissionsProvider";
+import GlobalSnackbar from "@/components/GlobalSnackbar";
 
 const drawerWidth = 250;
 
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                           }}
                         >
                           <GlobalLoader />
+                          <GlobalSnackbar />
                           {children}
                         </Box>
                       </Box>

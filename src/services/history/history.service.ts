@@ -7,6 +7,7 @@ import {
 } from "@/app/(pages)/history/types/interface";
 import { STATUS_LABEL } from "@/app/(pages)/history/types/enum";
 import { submissionHistory } from "@/app/(pages)/productOrder/interface";
+import { showError } from "@/utils/common/snackbarUtils";
 
 interface FetchHistoryParams {
   page: number;
@@ -67,7 +68,11 @@ export const fetchHistoryData = async ({
   const encodedData = encodeURIComponent(JSON.stringify(reqBody));
   const response = await fetch(`/api/order_histories/list?data=${encodedData}`);
 
-  if (!response.ok) throw new Error("Failed to fetch product orders");
+  if (!response.ok) {
+    const resData = await response.json();
+    showError(`${resData.message || resData.error || "Unknown error"}`);
+    throw new Error(`${resData.message || resData.error || "Unknown error"}`);
+  }
 
   const json = await response.json();
   const list = json?.list || [];
@@ -119,7 +124,12 @@ export const fetchsubmissionVersion = async (
   const encodedData = encodeURIComponent(JSON.stringify(reqBody));
   const response = await fetch(`/api/order_histories/list?data=${encodedData}`);
 
-  if (!response.ok) throw new Error("Failed to fetch product orders");
+  if (!response.ok) {
+    const resData = await response.json();
+    console.error(resData);
+    showError(`${resData.message || resData.error || "Unknown error"}`);
+    throw new Error(`${resData.message || resData.error || "Unknown error"}`);
+  }
 
   const json = await response.json();
   const list = json?.list || [];
