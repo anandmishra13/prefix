@@ -20,11 +20,23 @@ import { usePathname } from "next/navigation";
 export default function TopNavbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const toggleDrawer = (newOpen: boolean) => () => {
-    setOpen(newOpen);
+  const toggleDrawer = () => () => {
+    setOpen(!open);
   };
   useEffect(() => {
-    setOpen(false);
+    const mediaQuery = window.matchMedia("(min-width: 820px)");
+
+    const handleWidthChange = (e: MediaQueryListEvent | MediaQueryList) => {
+      if (e.matches) {
+        setOpen(false);
+      }
+    };
+
+    if (mediaQuery.matches) setOpen(false);
+
+    mediaQuery.addEventListener("change", handleWidthChange);
+
+    return () => mediaQuery.removeEventListener("change", handleWidthChange);
   }, [pathname]);
   return (
     <div>
@@ -44,7 +56,7 @@ export default function TopNavbar() {
                     display: "none",
                   },
                 }}
-                onClick={toggleDrawer(true)}
+                onClick={toggleDrawer()}
               >
                 <MenuIcon />
               </IconButton>
@@ -91,7 +103,7 @@ export default function TopNavbar() {
           </Box>
         </Toolbar>
       </AppBar>
-      <Drawer open={open} onClose={toggleDrawer(false)}>
+      <Drawer open={open} onClose={toggleDrawer()}>
         <SideNavbar />
       </Drawer>
     </div>
