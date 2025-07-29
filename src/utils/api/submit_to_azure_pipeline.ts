@@ -16,8 +16,7 @@ export const submitToPipeline = async (
   templateParameters: SubmitToPipelineTemplateParamsExceptConfig,
   decodedChangedOrderData: object,
 ) => {
-  const configString = JSON.stringify(decodedChangedOrderData);
-  const escapedConfigString = JSON.stringify(configString);
+  const wrappedJsonString = `${JSON.stringify(decodedChangedOrderData).slice(1, -1)}`;
 
   const payload = {
     resources: {
@@ -28,7 +27,7 @@ export const submitToPipeline = async (
       },
     },
     templateParameters: {
-      config: escapedConfigString,
+      config: wrappedJsonString,
       ...templateParameters,
     },
   };
