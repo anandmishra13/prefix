@@ -1,5 +1,6 @@
 import { ApiProductType, Option } from "@/interfaces/productType";
 import { ApiVersion } from "@/interfaces";
+import { showError } from "@/utils/common/snackbarUtils";
 
 export const fetchProductTypes = async (
   originProduct?: string,
@@ -52,6 +53,10 @@ export const fetchLookupVersions = async (productTypeId: string) => {
   const res = await fetch(`/api/lookup_versions/list?data=${encodedData}`);
   const data = await res.json();
 
-  if (!res.ok) throw new Error("Failed to fetch versions");
+  if (!res.ok) {
+    const resData = await res.json();
+    showError(`${resData.message || resData.error || "Unknown error"}`);
+    throw new Error(`${resData.message || resData.error || "Unknown error"}`);
+  }
   return data.list as ApiVersion[];
 };
