@@ -7,6 +7,8 @@ interface ProductTypeState {
   isVersionUpdated: boolean;
   VersionId: string;
   triggeredBy: "productType" | "version";
+  productTypeData: Option[]; // Use the correct type here (e.g., ProductType[])
+  versionData: Option[];
 }
 
 const initialState: ProductTypeState = {
@@ -16,7 +18,16 @@ const initialState: ProductTypeState = {
   VersionId: "",
   isVersionUpdated: false,
   triggeredBy: "productType",
+  productTypeData: [],
+  versionData: [],
 };
+
+interface Option {
+  value: string;
+  label: string;
+  productTypeCode?: string;
+  subValue?: string;
+}
 
 const productTypeSlice = createSlice({
   name: "productType",
@@ -50,6 +61,12 @@ const productTypeSlice = createSlice({
     ) => {
       state.triggeredBy = action.payload;
     },
+    setProductTypeData: (state, action: PayloadAction<Option[]>) => {
+      state.productTypeData = action.payload;
+    },
+    setVersionData: (state, action: PayloadAction<Option[]>) => {
+      state.versionData = action.payload;
+    },
   },
 });
 
@@ -61,5 +78,7 @@ export const {
   setIsVersionUpdated,
   setVersionId,
   setTriggeredBy,
+  setProductTypeData,
+  setVersionData,
 } = productTypeSlice.actions;
 export default productTypeSlice.reducer;
