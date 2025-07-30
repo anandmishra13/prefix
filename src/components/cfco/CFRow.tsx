@@ -150,19 +150,6 @@ export default function CFRow({ row, forceOpen }: CFRowProps) {
             >
               <span>{co.comment}</span>
             </TableCell>
-
-            <TableCell
-              sx={{
-                ...tableCellStyle,
-                width: 240,
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                maxWidth: 260,
-              }}
-            >
-              <span>{co.comment}</span>
-            </TableCell>
           </TableRow>
         ))}
     </>
