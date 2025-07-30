@@ -8,6 +8,9 @@ import {
   OutlinedInput,
   SelectChangeEvent,
   FormHelperText,
+  CircularProgress,
+  Typography,
+  Box,
 } from "@mui/material";
 import { CustomDropdownProps } from "@/interfaces/dropDown";
 import { useAppDispatch, useAppSelector } from "@/app/hooks/reduxHooks";
@@ -18,10 +21,13 @@ import {
   setIsVersionUpdated,
   setVersionId,
   setTriggeredBy,
+  setProductTypeData,
+  setVersionData,
 } from "@/features/productType/productTypeSlice";
 import { CustomDropdownIcon } from "./customDropdownIcon";
 import { fetchLookupVersions, fetchProductTypes } from "@/services/common";
 import Cookies from "js-cookie";
+import { showError } from "@/utils/common/snackbarUtils";
 
 interface Option {
   value: string;
@@ -60,6 +66,10 @@ const CustomDropdown: React.FC<
   const isVersionUpdated = useAppSelector(
     (state) => state.productType.isVersionUpdated,
   );
+  const productTypeData = useAppSelector(
+    (state) => state.productType.productTypeData,
+  );
+  const versionData = useAppSelector((state) => state.productType.versionData);
 
   const safeDefaultOption = defaultOption || "";
   const safeAllOptions = allOptions || [];
@@ -67,38 +77,86 @@ const CustomDropdown: React.FC<
   const [options, setOptions] = useState<Option[]>(
     safeAllOptions.length > 0 ? [...safeAllOptions] : [],
   );
+  const [isTypeChanged, setIsTypeChanged] = useState<boolean>(false);
 
   useEffect(() => {
-    if (fetchVersions || safeAllOptions.length) return;
+    if (fetchVersions || safeAllOptions.length > 0) return;
 
     const cookie = Cookies.get("productType");
     const storedProductType = cookie ? JSON.parse(cookie) : null;
 
     const fetchTypes = async () => {
       try {
-        if (safeAllOptions.length > 0) return;
+        // Prefer redux data if available
+        if (productTypeData.length > 0) {
+          setOptions(productTypeData);
+
+          // Use value from cookie if possible, else first in redux array
+          const selected = storedProductType || productTypeData[0];
+          if (selected) {
+            setValue(selected.value);
+            onChange?.(selected.value);
+            dispatch(setProductTypeCode(selected.productTypeCode || ""));
+            dispatch(setProductTypeName(selected.label));
+            dispatch(setProductTypeId(selected.value));
+            Cookies.set("productType", JSON.stringify(selected), {
+              expires: 365,
+            });
+          }
+          return;
+        }
+
+        // Else, fetch from API
         const types = await fetchProductTypes(originProduct);
         setOptions(types);
+        dispatch(setProductTypeData(types)); // Use correct case for your action
 
         const selected = storedProductType || types[0];
-        setValue(selected.value);
-        onChange?.(selected.value);
-        dispatch(setProductTypeCode(selected.productTypeCode || ""));
-        dispatch(setProductTypeName(selected.label));
-        dispatch(setProductTypeId(selected.value));
-        Cookies.set("productType", JSON.stringify(selected), { expires: 365 });
+        if (selected) {
+          setValue(selected.value);
+          onChange?.(selected.value);
+          dispatch(setProductTypeCode(selected.productTypeCode || ""));
+          dispatch(setProductTypeName(selected.label));
+          dispatch(setProductTypeId(selected.value));
+          Cookies.set("productType", JSON.stringify(selected), {
+            expires: 365,
+          });
+        }
       } catch (error) {
         console.error("Error fetching product types:", error);
+        const errmsg = error as Error;
+        showError(errmsg.message);
       }
     };
-    if (safeAllOptions.length <= 0) {
-      fetchTypes();
-    }
-  }, [fetchVersions, originProduct, dispatch, onChange, safeAllOptions.length]);
+
+    fetchTypes();
+  }, [
+    fetchVersions,
+    originProduct,
+    dispatch,
+    onChange,
+    safeAllOptions.length,
+    productTypeData, // this should be in deps to react to redux changes
+  ]);
 
   const fetchVersionsByType = useCallback(async () => {
+    // Don't run if preconditions are not met
     if (!fetchVersions || !productTypeId || safeAllOptions.length > 0) return;
 
+    // Use versionData from redux if already loaded and not forced to update
+    if (versionData.length > 0 && !isVersionUpdated && !isTypeChanged) {
+      setOptions(versionData);
+
+      // pick first item for default selection, or keep previous logic
+      const selected = versionData[0];
+      if (selected) {
+        setValue(selected.value);
+        onChange?.(selected.value);
+      }
+      return; // Don't fetch from API
+    }
+
+    // Else, fetch from API because it's either not loaded or needs update
     try {
       const versions = await fetchLookupVersions(productTypeId);
       const cookie = Cookies.get("productType");
@@ -117,14 +175,13 @@ const CustomDropdown: React.FC<
       }));
 
       setOptions(mapped);
-
-      if (mapped.length > 0) {
-        setValue(mapped[0].value);
-        onChange?.(mapped[0].value);
-      }
+      dispatch(setVersionData(mapped));
+      dispatch(setIsVersionUpdated(false)); // reset the update flag
+      setIsTypeChanged(false);
 
       if (mapped.length > 0) {
         const first = mapped[0];
+        // Use selected from cookie only if not in fetchVersions mode:
         const selectedValue =
           !fetchVersions && storedProductType?.value
             ? storedProductType.value
@@ -142,8 +199,6 @@ const CustomDropdown: React.FC<
           dispatch(setProductTypeId(selectedValue));
         }
       }
-
-      dispatch(setIsVersionUpdated(false)); // reset after successful fetch
     } catch (error) {
       console.error("Error fetching lookup versions:", error);
     }
@@ -157,6 +212,7 @@ const CustomDropdown: React.FC<
 
   useEffect(() => {
     fetchVersionsByType();
+    setIsTypeChanged(true);
   }, [fetchVersions, productTypeId, onChange, fetchVersionsByType]);
 
   useEffect(() => {
@@ -239,33 +295,60 @@ const CustomDropdown: React.FC<
           },
         }}
       >
-        {options.map(({ value, label, subValue }) => (
-          <MenuItem
-            key={value}
-            value={value}
-            style={{
-              maxWidth: editPage ? 420 : 320,
-              overflow: "visible",
-              whiteSpace: "normal",
-              textOverflow: "initial",
-              wordBreak: "break-word",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-            }}
-            title={label}
-          >
-            <span style={{ fontWeight: fetchVersions ? 500 : 600 }}>
-              {label}
-            </span>
-            {fetchVersions && subValue && (
-              <span
-                style={{ fontSize: "12px", color: "#6B7280" }}
-                dangerouslySetInnerHTML={{ __html: subValue }}
+        {options.length === 0 ? (
+          <MenuItem>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "100%",
+                py: 2,
+              }}
+            >
+              <CircularProgress
+                sx={{
+                  color: "#00b894",
+                  mr: 1,
+                }}
+                size={20}
               />
-            )}
+              <Typography variant="body2" color="text.secondary">
+                Loading...
+              </Typography>
+            </Box>
           </MenuItem>
-        ))}
+        ) : (
+          options.map(({ value, label, subValue }) => {
+            return (
+              <MenuItem
+                key={value}
+                value={value}
+                style={{
+                  maxWidth: editPage ? 420 : 320,
+                  overflow: "visible",
+                  whiteSpace: "normal",
+                  textOverflow: "initial",
+                  wordBreak: "break-word",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                }}
+                title={label}
+              >
+                <span style={{ fontWeight: fetchVersions ? 500 : 600 }}>
+                  {label}
+                </span>
+                {fetchVersions && subValue && (
+                  <span
+                    style={{ fontSize: "12px", color: "#6B7280" }}
+                    dangerouslySetInnerHTML={{ __html: subValue }}
+                  />
+                )}
+              </MenuItem>
+            );
+          })
+        )}
       </Select>
       {helperText && <FormHelperText>{helperText}</FormHelperText>}
     </FormControl>
