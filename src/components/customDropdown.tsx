@@ -8,6 +8,9 @@ import {
   OutlinedInput,
   SelectChangeEvent,
   FormHelperText,
+  CircularProgress,
+  Typography,
+  Box,
 } from "@mui/material";
 import { CustomDropdownProps } from "@/interfaces/dropDown";
 import { useAppDispatch, useAppSelector } from "@/app/hooks/reduxHooks";
@@ -242,33 +245,60 @@ const CustomDropdown: React.FC<
           },
         }}
       >
-        {options.map(({ value, label, subValue }) => (
-          <MenuItem
-            key={value}
-            value={value}
-            style={{
-              maxWidth: editPage ? 420 : 320,
-              overflow: "visible",
-              whiteSpace: "normal",
-              textOverflow: "initial",
-              wordBreak: "break-word",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-            }}
-            title={label}
-          >
-            <span style={{ fontWeight: fetchVersions ? 500 : 600 }}>
-              {label}
-            </span>
-            {fetchVersions && subValue && (
-              <span
-                style={{ fontSize: "12px", color: "#6B7280" }}
-                dangerouslySetInnerHTML={{ __html: subValue }}
+        {options.length === 0 ? (
+          <MenuItem>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "100%",
+                py: 2,
+              }}
+            >
+              <CircularProgress
+                sx={{
+                  color: "#00b894",
+                  mr: 1,
+                }}
+                size={20}
               />
-            )}
+              <Typography variant="body2" color="text.secondary">
+                Loading...
+              </Typography>
+            </Box>
           </MenuItem>
-        ))}
+        ) : (
+          options.map(({ value, label, subValue }) => {
+            return (
+              <MenuItem
+                key={value}
+                value={value}
+                style={{
+                  maxWidth: editPage ? 420 : 320,
+                  overflow: "visible",
+                  whiteSpace: "normal",
+                  textOverflow: "initial",
+                  wordBreak: "break-word",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                }}
+                title={label}
+              >
+                <span style={{ fontWeight: fetchVersions ? 500 : 600 }}>
+                  {label}
+                </span>
+                {fetchVersions && subValue && (
+                  <span
+                    style={{ fontSize: "12px", color: "#6B7280" }}
+                    dangerouslySetInnerHTML={{ __html: subValue }}
+                  />
+                )}
+              </MenuItem>
+            );
+          })
+        )}
       </Select>
       {helperText && <FormHelperText>{helperText}</FormHelperText>}
     </FormControl>
