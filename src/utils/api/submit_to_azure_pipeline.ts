@@ -58,7 +58,7 @@ export const submitToPipeline = async (
 
   return [
     pipelineRes?.state,
-    pipelineRes?.url,
+    pipelineRes?._links?.web?.href,
     JSON.stringify(pipelineRes),
   ] as const;
 };
