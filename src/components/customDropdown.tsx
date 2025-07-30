@@ -142,7 +142,6 @@ const CustomDropdown: React.FC<
   const fetchVersionsByType = useCallback(async () => {
     // Don't run if preconditions are not met
     if (!fetchVersions || !productTypeId || safeAllOptions.length > 0) return;
-
     // Use versionData from redux if already loaded and not forced to update
     if (versionData.length > 0 && !isVersionUpdated && !isTypeChanged) {
       setOptions(versionData);
@@ -161,23 +160,25 @@ const CustomDropdown: React.FC<
       const versions = await fetchLookupVersions(productTypeId);
       const cookie = Cookies.get("productType");
       const storedProductType = cookie ? JSON.parse(cookie) : null;
-
-      const mapped: Option[] = versions.map((ver) => ({
-        value: ver.id,
-        label: ver.versionName,
-        subValue: `Created by ${ver.userDetails?.name || "N/A"} <br/> Updated on ${new Date(
-          ver.createdAt,
-        ).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-        })}`,
-      }));
+      const mapped: Option[] =
+        versions && versions.length > 0
+          ? versions.map((ver) => ({
+              value: ver.id,
+              label: ver.versionName,
+              subValue: `Created by ${ver.userDetails?.name || "N/A"} <br/> Updated on ${new Date(
+                ver.createdAt,
+              ).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+              })}`,
+            }))
+          : [];
 
       setOptions(mapped);
       dispatch(setVersionData(mapped));
       dispatch(setIsVersionUpdated(false)); // reset the update flag
-      setIsTypeChanged(false);
+      setIsTypeChanged(true);
 
       if (mapped.length > 0) {
         const first = mapped[0];
@@ -250,10 +251,18 @@ const CustomDropdown: React.FC<
     >
       <Select
         value={value}
-        onChange={handleChange}
+        disabled={disabled || options.length === 0}
+        onChange={options.length === 0 ? () => {} : handleChange}
         onBlur={onBlur}
-        disabled={disabled}
         renderValue={(selected) => {
+          if (options.length === 0) {
+            // When no option is available, display message
+            return (
+              <span className="ellipsis-label" style={{ color: "#999" }}>
+                No options available
+              </span>
+            );
+          }
           const selectedOption = options.find((opt) => opt.value === selected);
           return (
             <span className="ellipsis-label" title={selectedOption?.label}>
