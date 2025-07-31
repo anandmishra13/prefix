@@ -254,19 +254,16 @@ const CustomDropdown: React.FC<
         disabled={disabled || options.length === 0}
         onChange={options.length === 0 ? () => {} : handleChange}
         onBlur={onBlur}
+        displayEmpty
         renderValue={(selected) => {
-          if (options.length === 0) {
-            // When no option is available, display message
-            return (
-              <span className="ellipsis-label" style={{ color: "#999" }}>
-                No options available
-              </span>
-            );
-          }
           const selectedOption = options.find((opt) => opt.value === selected);
-          return (
-            <span className="ellipsis-label" title={selectedOption?.label}>
-              {selectedOption?.label || ""}
+          return selectedOption ? (
+            <span className="ellipsis-label" title={selectedOption.label}>
+              {selectedOption.label}
+            </span>
+          ) : (
+            <span className="ellipsis-label" style={{ color: "#999" }}>
+              No options available
             </span>
           );
         }}

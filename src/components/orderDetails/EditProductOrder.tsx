@@ -96,12 +96,11 @@ const EditProductOrder: React.FC<Props> = ({
                     backgroundColor: "#eef1f3",
                     padding: "5px 4px",
                     flex: "2",
-                    gap: 2,
                     borderRadius: 1,
                   }}
                 >
                   <Typography
-                    sx={{ flex: "2" }}
+                    sx={{ flex: "1.8" }}
                     variant="subtitle2"
                     fontWeight={600}
                     fontSize="0.8rem"
@@ -141,7 +140,6 @@ const EditProductOrder: React.FC<Props> = ({
                     }}
                   >
                     <Typography
-                      flexBasis="33.33%"
                       variant="subtitle1"
                       fontSize="0.8rem"
                       color="#334053"
@@ -152,7 +150,6 @@ const EditProductOrder: React.FC<Props> = ({
                     </Typography>
 
                     <Typography
-                      flexBasis="30.33%"
                       variant="subtitle2"
                       fontSize="0.8rem"
                       fontWeight={500}
@@ -162,7 +159,13 @@ const EditProductOrder: React.FC<Props> = ({
                       {field.original || "-"}
                     </Typography>
 
-                    <Box sx={{ flex: "1" }}>
+                    <Box
+                      sx={{
+                        flex: "1",
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                    >
                       {field.options ? (
                         <CustomDropdown
                           width={"20vw"}
