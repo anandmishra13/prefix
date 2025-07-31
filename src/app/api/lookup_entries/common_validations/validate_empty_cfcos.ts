@@ -3,8 +3,8 @@ import { CFCODataArraySchemaType } from "../common_models/cfco_file_entries_sche
 export const validateEmptyCFCOs = (newCFCOs: CFCODataArraySchemaType) => {
   if (newCFCOs.length == 0)
     throw new CustomAPIError({
-      clientMessage: "CFCO's Cant be empty!",
-      innerError: "CFCO's Cant be empty!",
+      clientMessage: "CFCO's cant be empty!",
+      innerError: "CFCO's cant be empty!",
       statusCode: 400,
     });
 };

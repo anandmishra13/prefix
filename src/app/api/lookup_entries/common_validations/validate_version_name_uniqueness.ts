@@ -42,8 +42,8 @@ export const validateVersionNameUniqueness = async (
 
   if (res.list.length > 0) {
     throw new CustomAPIError({
-      clientMessage: `CFCO's Already exists with version ${versionName}`,
-      innerError: `CFCO's Already exists with version ${versionName} with product type id ${productTypeId}`,
+      clientMessage: `CFCO's already exists with version ${versionName}`,
+      innerError: `CFCO's already exists with version ${versionName} with product type id ${productTypeId}`,
       statusCode: 400,
     });
   }
