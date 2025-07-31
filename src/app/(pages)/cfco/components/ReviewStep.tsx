@@ -91,9 +91,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({
           <b
             style={{
               color: "#252525ff",
-              textDecoration: "underline",
-              cursor: "pointer",
-              fontWeight: "400",
+              fontWeight: "600",
               fontSize: "13px",
             }}
             onClick={() => fileURL && window.open(fileURL, "_blank")}
