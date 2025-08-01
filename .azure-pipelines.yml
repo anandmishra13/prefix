@@ -1,6 +1,7 @@
 trigger:
   - test
   - uat
+  - prod
 
 pool:
   vmImage: ubuntu-latest
@@ -45,3 +46,24 @@ jobs:
           tags: |
             $(Build.BuildId)
             latest
+
+  - job: BuildAndPushProd
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/prod')
+    variables:
+      - group: web-configurator-prod-vg
+      - name: imageName
+        value: $(ACR_REGISTRY)/webconfiguratorprod:$(Build.BuildId)
+      - name: imageNameLatest
+        value: $(ACR_REGISTRY)/webconfiguratorprod:latest
+    steps:
+      - task: Docker@2
+        displayName: Build & Push to ACR (Prod)
+        inputs:
+          command: buildAndPush
+          containerRegistry: "web-configurator-acr-prod-svc"
+          repository: "webconfiguratorprod/webconfiguratorprod"
+          dockerfile: "Dockerfile"
+          tags: |
+            $(Build.BuildId)
+            latest
+          addPipelineData: false
