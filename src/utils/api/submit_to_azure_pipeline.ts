@@ -1,5 +1,5 @@
 import { REQUEST_METHODS } from "@/constants/common/enums/request_methods";
-import { CustomAPIError } from "./custom_error";
+import { azureApiRequest } from "@/app/lib/api/azure_client";
 
 export interface SubmitToPipelineTemplateParamsExceptConfig {
   originProduct: string;
@@ -32,27 +32,17 @@ export const submitToPipeline = async (
     },
   };
 
-  const apiUrl = process.env.AZURE_PIPELINE_URL!;
-  const username = process.env.AZURE_PAT_USERNAME!;
-  const password = process.env.AZURE_PAT!;
-  const credentials = btoa(`${username}:${password}`);
-
-  const res = await fetch(apiUrl, {
-    method: REQUEST_METHODS.POST,
-    headers: {
-      Authorization: `Basic ${credentials}`,
-      "Content-Type": "application/json",
+  const res = await azureApiRequest(
+    REQUEST_METHODS.POST,
+    process.env.AZURE_PIPELINE_URL!,
+    {
+      body: JSON.stringify(payload),
+      headers: {
+        "Content-Type": "application/json",
+      },
     },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    throw new CustomAPIError({
-      clientMessage: `There was an error while submitting to pipeline! Please try after sometime, or contact administrator.`,
-      innerError: `HTTP ${res.status} – ${await res.text()}`,
-      statusCode: res.status,
-    });
-  }
+    "There was an error while submitting to pipeline! Please try after sometime, or contact administrator.",
+  );
 
   const pipelineRes = await res.json();
 

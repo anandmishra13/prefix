@@ -1,4 +1,4 @@
-import { getTactonAccessToken } from "@/utils/api/get_auth_token";
+import { getTactonAccessToken } from "@/utils/api/get_tacton_auth_token";
 import { deleteItemFromCache } from "./in_mem_cache";
 import { TACTON_TOKEN } from "@/constants/api/constants/tacton_access_token";
 import { CustomAPIError } from "@/utils/api/custom_error";
