@@ -1,28 +1,23 @@
 // import { cookies } from 'next/headers';
+import apiReq from "@/utils/axiosInstance";
 
 // uplode master data file api
 export async function DiffMasterDataApi(formData: FormData) {
   try {
-    const res = await fetch("/api/lookup_entries/diff", {
-      method: "POST",
-      body: formData,
-    });
-    const result = await res.json();
+    const res = await apiReq.post("/api/lookup_entries/diff", formData);
+    const result = await res.data;
     return result;
   } catch (error) {
-    return { error: `Unexpected error during upload: ${error}` };
+    return { error: `${error}` };
   }
 }
 
 export async function UploadMasterDataApi(formData: FormData) {
   try {
-    const res = await fetch("/api/lookup_entries/upload", {
-      method: "POST",
-      body: formData,
-    });
-    const result = await res.json();
+    const res = await apiReq.post("/api/lookup_entries/upload", formData);
+    const result = await res.data;
     return result;
   } catch (error) {
-    return { error: `Unexpected error during upload: ${error}` };
+    return { error: `${error}` };
   }
 }

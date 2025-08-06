@@ -17,7 +17,7 @@ const CustomSnackbar: React.FC<CustomSnackbarProps> = ({
   onClose,
   message,
   severity = "success",
-  duration = 4000,
+  duration = 600000,
 }) => {
   return (
     <Snackbar

@@ -9,7 +9,6 @@ import { FieldItem, ProductDetailData } from "@/interfaces/editProduct";
 import { useParams, useRouter } from "next/navigation";
 import SpinnerLoader from "@/components/SpinnerLoader";
 import { formatDateTimeMMDDYYYY } from "@/utils/formatters";
-// import { parseOrderFieldsFromConfig } from "@/utils/common/parseOrderFields";
 import {
   ProductDetail,
   systemField,
@@ -22,6 +21,7 @@ import { AlertType } from "@/app/(pages)/productOrder/interface";
 import { withPermission } from "@/lib/withPermission";
 import { Permission } from "@/constants/app/permissions";
 import { useUnsavedChangesPrompt } from "@/components/useUnsavedChangedPrompt";
+import axios from "@/utils/axiosInstance";
 
 const HistoryClone = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
@@ -51,7 +51,7 @@ const HistoryClone = () => {
       onDiscard: () => setIsFormChanged(false),
     });
 
-  const showNotification = (type: AlertType, msg: string) => {
+  const handleSnackbar = (type: AlertType, msg: string) => {
     setSnackbarType(type);
     setMessage(msg);
     setShowSnackbar(true);
@@ -71,46 +71,46 @@ const HistoryClone = () => {
           includeEncodedData: true,
         };
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
-        const response = await fetch(
+        const response = await axios.get(
           `/api/order_histories/clone/get?data=${encodedData}`,
         );
-        if (!response.ok) {
-          throw new Error("Failed to fetch product orders");
-        }
 
-        const json = await response.json();
         setProductDetails({
-          productType: json.metadata.productTypeDetails.name,
-          orderId: json.metadata.orderDetails.itemNumber,
-          cfcoVersion: json.metadata.lookupVersionDetails.versionName,
-          submittedAt: json.metadata.orderDetails.submittedAt,
-          submissionHistory: json.metadata.orderDetails.submissionVersion,
-          version: json.metadata.orderDetails.version,
+          productType: response.data.metadata.productTypeDetails.name,
+          orderId: response.data.metadata.orderDetails.itemNumber,
+          cfcoVersion: response.data.metadata.lookupVersionDetails.versionName,
+          submittedAt: response.data.metadata.orderDetails.submittedAt,
+          submissionHistory:
+            response.data.metadata.orderDetails.submissionVersion,
+          version: response.data.metadata.orderDetails.version,
         });
 
         const fields = parseOrderHistoryFieldsFromConfig(
-          json.dictionary,
-          json.optionsMap,
-          json.orderHistory.encodedOrderData.list[0].attributes
+          response.data.dictionary,
+          response.data.optionsMap,
+          response.data.orderHistory.encodedOrderData.list[0].attributes
             .configurationString,
-          json.orderHistory.encodedChangedOrderData.mappedSection,
-          json.orderHistory.encodedChangedOrderData.unmappedSection,
+          response.data.orderHistory.encodedChangedOrderData.mappedSection,
+          response.data.orderHistory.encodedChangedOrderData.unmappedSection,
         ).sort((a, b) => a.label.localeCompare(b.label));
 
         const updatedSystemFields = systemField.map((field) => ({
           ...field,
-          value: field.key !== undefined ? json.orderHistory[field.key] : "",
+          value:
+            field.key !== undefined
+              ? response.data.orderHistory[field.key]
+              : "",
         }));
 
         setOrderFields(fields);
         setSystemFields(updatedSystemFields);
-        setPaxTag(json.orderHistory.paxTag);
+        setPaxTag(response.data.orderHistory.paxTag);
         setItemData({
           clonedFromOrderHistoryId: paramsData[0],
         });
       } catch (error) {
         console.error(error);
-        showNotification("error", "Failed to fetch the data");
+        handleSnackbar("error", "Something went wrong");
         setTimeout(() => {
           router.push("/history");
         }, 3000);
@@ -150,12 +150,8 @@ const HistoryClone = () => {
     }, 2000);
   };
 
-  const handleError = (error: Error) => {
+  const handleError = (error: string) => {
     setLoading(false);
-    setShowSnackbar(true);
-    setMessage(error.message);
-    setSnackbarDuration(8000);
-    setSnackbarType("error");
     console.error("Submission failed:", error);
   };
 
@@ -196,26 +192,13 @@ const HistoryClone = () => {
       },
     };
     try {
-      const res = await fetch("/api/order_histories/clone/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-      // Always parse the response
-      const responseData = await res.json().catch(async () => {
-        return { error: await res.text() };
-      });
-
-      if (!res.ok) {
-        throw new Error(
-          `${responseData.message || responseData.error || "Unknown error"}`,
-        );
-      }
+      await axios.post(
+        "/api/order_histories/clone/submit",
+        JSON.stringify(payload),
+      );
       handleSuccess();
     } catch (error) {
-      handleError(error as Error);
+      handleError(error as string);
     }
   };
 

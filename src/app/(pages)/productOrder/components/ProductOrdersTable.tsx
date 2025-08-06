@@ -9,10 +9,10 @@ import DynamicTable from "@/components/DynamicTable/DynamicTable";
 import ProductOrderActionButtons from "./ProductOrderActionButtons";
 
 import { formatDateMMDDYYYY } from "@/utils/formatters";
-import { AlertType, ProductOrderData, ReqBody } from "../interface";
+import { ProductOrderData, ReqBody } from "../interface";
 import { selectSearchQuery } from "@/app/store/searchSlice";
 import EllipsedCell from "@/components/EllipsedCell";
-import CustomSnackbar from "@/components/CustomSnackbar";
+import apiReq from "@/utils/axiosInstance";
 
 export interface ProductOrderTableProps {
   search: string;
@@ -33,16 +33,6 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [pageRender, setPageRender] = useState<boolean>(false);
-  const [showSnackbar, setShowSnackbar] = useState(false);
-  const [message, setMessage] = useState("");
-  const [snackbarDuration, setSnackbarDuration] = useState<number>(4000);
-  const [snackbarType, setSnackbarType] = useState<AlertType>("success");
-  const showNotification = (type: AlertType, error: Error) => {
-    setSnackbarDuration(8000);
-    setSnackbarType(type);
-    setMessage(error.message);
-    setShowSnackbar(true);
-  };
 
   const fetchData = useCallback(
     async (pageToFetch: number, reset = false) => {
@@ -90,21 +80,11 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
         }
 
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
-        const response = await fetch(
+        const response = await apiReq.get(
           `/api/orders_data/list?data=${encodedData}`,
         );
 
-        // Always parse the response
-        if (!response.ok) {
-          const resData = await response.json();
-          console.error(resData);
-          throw new Error(
-            `${resData.message || resData.error || "Unknown error"}`,
-          );
-        }
-
-        const json = await response.json();
-        const list = json?.list || [];
+        const list = response.data?.list || [];
         // @ts-expect-error: API response is not guaranteed to match
         const transformedData: ProductOrderData[] = list.map((item) => ({
           id: item.id,
@@ -127,7 +107,6 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
         setPageRender(true);
       } catch (error) {
         console.error(error);
-        showNotification("error", error as Error);
         setHasMore(false);
       } finally {
         setLoading(false);
@@ -257,13 +236,6 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
         onLoadMore={handleLoadMore}
         hasMore={hasMore}
         loadingMore={loadingMore}
-      />
-      <CustomSnackbar
-        open={showSnackbar}
-        onClose={() => setShowSnackbar(false)}
-        message={message}
-        severity={snackbarType}
-        duration={snackbarDuration}
       />
     </>
   );
