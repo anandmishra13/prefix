@@ -21,7 +21,7 @@ axiosInstance.interceptors.response.use(
     }
 
     const errorMessage = resData?.message || "Something went wrong!";
-    // showError(errorMessage)
+    showError(errorMessage);
     console.error("API Error:", errorMessage);
     return Promise.reject(new Error(errorMessage));
   },
