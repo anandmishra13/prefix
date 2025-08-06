@@ -7,7 +7,8 @@ import {
 } from "@/app/(pages)/history/types/interface";
 import { STATUS_LABEL } from "@/app/(pages)/history/types/enum";
 import { submissionHistory } from "@/app/(pages)/productOrder/interface";
-import { showError } from "@/utils/common/snackbarUtils";
+// import { showError } from "@/utils/common/snackbarUtils";
+import apiReq from "@/utils/axiosInstance";
 
 interface FetchHistoryParams {
   page: number;
@@ -66,15 +67,11 @@ export const fetchHistoryData = async ({
   }
 
   const encodedData = encodeURIComponent(JSON.stringify(reqBody));
-  const response = await fetch(`/api/order_histories/list?data=${encodedData}`);
+  const response = await apiReq.get(
+    `/api/order_histories/list?data=${encodedData}`,
+  );
 
-  if (!response.ok) {
-    const resData = await response.json();
-    showError(`${resData.message || resData.error || "Unknown error"}`);
-    throw new Error(`${resData.message || resData.error || "Unknown error"}`);
-  }
-
-  const json = await response.json();
+  const json = await response.data;
   const list = json?.list || [];
 
   const transformedData: HistoryData[] = list.map((item: HistoryData) => ({
@@ -122,16 +119,18 @@ export const fetchsubmissionVersion = async (
   };
 
   const encodedData = encodeURIComponent(JSON.stringify(reqBody));
-  const response = await fetch(`/api/order_histories/list?data=${encodedData}`);
+  const response = await apiReq.get(
+    `/api/order_histories/list?data=${encodedData}`,
+  );
 
-  if (!response.ok) {
-    const resData = await response.json();
-    console.error(resData);
-    showError(`${resData.message || resData.error || "Unknown error"}`);
-    throw new Error(`${resData.message || resData.error || "Unknown error"}`);
-  }
+  // if (!response.ok) {
+  //   const resData = await response.json();
+  //   console.error(resData);
+  //   showError(`${resData.message || resData.error || "Unknown error"}`);
+  //   throw new Error(`${resData.message || resData.error || "Unknown error"}`);
+  // }
 
-  const json = await response.json();
+  const json = await response.data;
   const list = json?.list || [];
 
   return list;

@@ -12,6 +12,7 @@ import HistoryActionButtons from "./HistoryActionButtons";
 import { Chip } from "@mui/material";
 import { useRouter } from "next/navigation";
 import EllipsedCell from "@/components/EllipsedCell";
+import apiReq from "@/utils/axiosInstance";
 
 interface HistoryApiResponseItem {
   itemNumber: string;
@@ -77,12 +78,11 @@ export default function HistoryTable({ search }: HistoryTableProps) {
           },
         };
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
-        const response = await fetch(
+        const response = await apiReq.get(
           `/api/order_histories/list?data=${encodedData}`,
         );
-        if (!response.ok) throw new Error("Failed to fetch history");
-        const json = await response.json();
-        const list: HistoryApiResponseItem[] = json?.list || [];
+        const data = await response.data;
+        const list: HistoryApiResponseItem[] = data?.list || [];
         const transformedData: HistoryData[] = list.map((item) => ({
           itemNumber: item.itemNumber,
           createdAt: item.createdAt || "--",
@@ -103,11 +103,11 @@ export default function HistoryTable({ search }: HistoryTableProps) {
 
         if (reset) {
           setData(transformedData);
-          setHasMore(json.totalCount > transformedData.length);
+          setHasMore(data.totalCount > transformedData.length);
         } else {
           setData((prev) => {
             const updated = [...prev, ...transformedData];
-            setHasMore(json.totalCount > updated.length);
+            setHasMore(data.totalCount > updated.length);
             return updated;
           });
         }

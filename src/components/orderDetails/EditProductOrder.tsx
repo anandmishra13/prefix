@@ -7,6 +7,7 @@ import { Props } from "@/interfaces/editProduct";
 import { useEffect, useState } from "react";
 import { PaxTags, Option } from "@/interfaces/productType";
 import { usePathname } from "next/navigation";
+import apiReq from "@/utils/axiosInstance";
 
 const EditProductOrder: React.FC<Props> = ({
   orderFields,
@@ -26,11 +27,9 @@ const EditProductOrder: React.FC<Props> = ({
   useEffect(() => {
     const fetchPaxTags = async () => {
       try {
-        const res = await fetch("/api/pax_tags/list");
+        const res = await apiReq.get("/api/pax_tags/list");
 
-        if (!res.ok) throw new Error("Faild to fetch the data");
-
-        const json = await res.json();
+        const json = await res.data;
 
         const mappedValue: Option[] = json.value.map((tag: PaxTags) => {
           return {

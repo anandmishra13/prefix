@@ -1,4 +1,5 @@
 import { ApiProductType, Option } from "@/interfaces/productType";
+import apiReq from "@/utils/axiosInstance";
 
 export const fetchProductTypes = async (
   originProduct?: string,
@@ -18,11 +19,9 @@ export const fetchProductTypes = async (
   };
 
   const encoded = encodeURIComponent(JSON.stringify(requestBody));
-  const res = await fetch(`/api/product_types/list?data=${encoded}`);
+  const res = await apiReq.get(`/api/product_types/list?data=${encoded}`);
 
-  if (!res.ok) throw new Error("Failed to fetch product types");
-
-  const responseData = await res.json();
+  const responseData = await res.data;
   const productTypes: ApiProductType[] = responseData?.list || [];
 
   return productTypes.map((type) => ({

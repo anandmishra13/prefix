@@ -124,7 +124,6 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
       const response = await DiffMasterDataApi(formData);
 
       if (response?.error) {
-        showToast(response.message || response.error, "error");
         handleRemoveFile();
         return;
       }
@@ -133,7 +132,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
       setSheetData(data);
       setStep("review");
     } catch (err) {
-      showToast(`Unhandled error: ${err}`, "error");
+      console.log("error", err);
     } finally {
       setIsLoading(false);
     }
@@ -158,7 +157,7 @@ const UploadMasterDataModal: React.FC<ModalProps> = ({ open, onClose }) => {
       showToast(response.message, "success");
       dispatch(setIsVersionUpdated(true));
     } catch (err) {
-      showToast(`Unhandled error: ${err}`, "error");
+      console.log("error", err);
     } finally {
       setIsLoading(false);
       onClose();

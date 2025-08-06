@@ -1,6 +1,7 @@
 import { ApiProductType, Option } from "@/interfaces/productType";
 import { ApiVersion } from "@/interfaces";
-import { showError } from "@/utils/common/snackbarUtils";
+// import { showError } from "@/utils/common/snackbarUtils";
+import apiReq from "@/utils/axiosInstance";
 
 export const fetchProductTypes = async (
   originProduct?: string,
@@ -20,15 +21,9 @@ export const fetchProductTypes = async (
   };
 
   const encoded = encodeURIComponent(JSON.stringify(requestBody));
-  const res = await fetch(`/api/product_types/list?data=${encoded}`);
+  const res = await apiReq.get(`/api/product_types/list?data=${encoded}`);
 
-  if (!res.ok) {
-    const resData = await res.json();
-    console.error(resData);
-    throw new Error(`${resData.message || resData.error || "Unknown error"}`);
-  }
-
-  const responseData = await res.json();
+  const responseData = await res.data;
   const productTypes: ApiProductType[] = responseData?.list || [];
 
   return productTypes.map((type) => ({
@@ -50,13 +45,13 @@ export const fetchLookupVersions = async (productTypeId: string) => {
   };
 
   const encodedData = encodeURIComponent(JSON.stringify(requestBody));
-  const res = await fetch(`/api/lookup_versions/list?data=${encodedData}`);
-  const data = await res.json();
+  const res = await apiReq.get(`/api/lookup_versions/list?data=${encodedData}`);
+  const data = await res.data;
 
-  if (!res.ok) {
-    const resData = await res.json();
-    showError(`${resData.message || resData.error || "Unknown error"}`);
-    throw new Error(`${resData.message || resData.error || "Unknown error"}`);
-  }
+  // if (!res.ok) {
+  //   const resData = await res.json();
+  //   showError(`${resData.message || resData.error || "Unknown error"}`);
+  //   throw new Error(`${resData.message || resData.error || "Unknown error"}`);
+  // }
   return data.list as ApiVersion[];
 };

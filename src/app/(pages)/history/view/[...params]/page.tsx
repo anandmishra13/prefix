@@ -9,10 +9,10 @@ import SpinnerLoader from "@/components/SpinnerLoader";
 import { HistoryDetails } from "../../types/interface";
 import { useAppSelector } from "@/app/hooks/reduxHooks";
 import { useParams } from "next/navigation";
-
 import { formatDateTimeMMDDYYYY } from "@/utils/formatters";
 import { FieldItem } from "@/interfaces/editProduct";
 import { systemField } from "@/app/(pages)/productOrder/constants/systemFields";
+import apiReq from "@/utils/axiosInstance";
 
 const HistoryDetailsPage = () => {
   const params = useParams();
@@ -38,13 +38,11 @@ const HistoryDetailsPage = () => {
           includeDecodedData: true,
         };
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
-        const response = await fetch(
+        const response = await apiReq.get(
           `/api/order_histories/view?data=${encodedData}`,
         );
 
-        if (!response.ok) throw new Error("Failed to fetch product orders");
-
-        const json = await response.json();
+        const json = await response.data;
         const orderHistory = json.orderHistory;
         const decodedOrderData = orderHistory.decodedOrderData;
         const decodedChangedOrderData = orderHistory.decodedChangedOrderData;

@@ -23,6 +23,8 @@ export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
+    updateAge: 10 * 60,
+    maxAge: 60 * 60,
   },
   callbacks: {
     async jwt({ token, account, profile }) {

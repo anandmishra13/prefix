@@ -17,6 +17,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { withPermission } from "@/lib/withPermission";
 import { Permission } from "@/constants/app/permissions";
 import { useUnsavedChangesPrompt } from "@/components/useUnsavedChangedPrompt";
+import apiReq from "@/utils/axiosInstance";
 
 const EditProductOrderPage = () => {
   const [orderFields, setOrderFields] = useState<FieldItem[]>([]);
@@ -46,12 +47,6 @@ const EditProductOrderPage = () => {
 
   const [snackbarType, setSnackbarType] = useState<AlertType>("success");
 
-  const showNotification = (type: AlertType, msg: string) => {
-    setSnackbarType(type);
-    setMessage(msg);
-    setShowSnackbar(true);
-  };
-
   useEffect(() => {
     const paramsData = params?.params || [];
 
@@ -72,32 +67,28 @@ const EditProductOrderPage = () => {
           version: paramsData[2],
         };
         const encodedData = encodeURIComponent(JSON.stringify(reqBody));
-        const response = await fetch(
+        const response = await apiReq.get(
           `/api/orders_data/edit/get?data=${encodedData}`,
         );
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch product orders");
-        }
-
-        const json = await response.json();
+        const data = await response.data;
         setProductDetails({
-          productType: json.metadata.productTypeDetails.name,
-          orderId: json.metadata.orderDetails.itemNumber,
-          cfcoVersion: json.metadata.lookupVersionDetails.versionName,
-          finalizedAt: json.metadata.orderDetails.finalizedDate,
-          submissionHistory: json.metadata.orderDetails.submissionVersion,
-          version: json.metadata.orderDetails.version,
+          productType: data.metadata.productTypeDetails.name,
+          orderId: data.metadata.orderDetails.itemNumber,
+          cfcoVersion: data.metadata.lookupVersionDetails.versionName,
+          finalizedAt: data.metadata.orderDetails.finalizedDate,
+          submissionHistory: data.metadata.orderDetails.submissionVersion,
+          version: data.metadata.orderDetails.version,
         });
 
         const orderFields = parseOrderFieldsFromConfig(
-          json.dictionary,
-          json.optionsMap,
-          json.originalData.attributes.configurationString,
+          data.dictionary,
+          data.optionsMap,
+          data.originalData.attributes.configurationString,
         ).sort((a, b) => a.label!.localeCompare(b.label!));
         setOrderFields(orderFields);
         setSystemFields(systemField);
-        const metaData = json.metadata;
+        const metaData = data.metadata;
         setItemData({
           itemNumber: metaData.orderDetails.itemNumber,
           itemNumberVersion: metaData.orderDetails.version,
@@ -106,7 +97,6 @@ const EditProductOrderPage = () => {
         });
       } catch (error) {
         console.error(error);
-        showNotification("error", "Failed to fetch the data");
         setTimeout(() => {
           router.push("/productOrder");
         }, 3000);
@@ -208,25 +198,7 @@ const EditProductOrderPage = () => {
       },
     };
     try {
-      const res = await fetch("/api/orders_data/edit/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      // Always parse the response
-      const responseData = await res.json().catch(async () => {
-        return { error: await res.text() };
-      });
-
-      if (!res.ok) {
-        throw new Error(
-          `${responseData.message || responseData.error || "Unknown error"}`,
-        );
-      }
-
+      await apiReq.post("/api/orders_data/edit/submit", payload);
       handleSuccess();
     } catch (error) {
       handleError(error as Error);

@@ -19,6 +19,7 @@ const drawerWidth = 250;
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
+      <title>Prefix | Cytiva</title>
       <body
         style={{
           margin: 0,

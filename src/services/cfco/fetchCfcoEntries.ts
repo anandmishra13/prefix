@@ -1,3 +1,5 @@
+import apiReq from "@/utils/axiosInstance";
+
 export async function fetchCfcoEntries(
   productTypeId?: string,
   lookupVersionId?: string,
@@ -42,12 +44,8 @@ export async function fetchCfcoEntries(
   const encodedData = encodeURIComponent(JSON.stringify(requestData));
   const url = `${API_URL}?data=${encodedData}`;
   try {
-    const res = await fetch(url);
-    if (!res.ok) {
-      const errorText = await res.text();
-      throw new Error(`Failed to fetch CF-CO data: ${res.status} ${errorText}`);
-    }
-    const json = await res.json();
+    const res = await apiReq.get(url);
+    const json = await res.data;
     return json.list || [];
   } catch (err) {
     throw err;
