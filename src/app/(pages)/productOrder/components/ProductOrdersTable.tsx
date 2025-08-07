@@ -155,7 +155,7 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
     () => [
       {
         id: "itemNumber",
-        label: "Order ID (Version)",
+        label: "Item Number (Version)",
         maxWidth: 150,
         width: 150,
         sortable: true,
@@ -168,7 +168,7 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
       },
       {
         id: "productType",
-        label: "Product Name",
+        label: "Product Type",
         maxWidth: 180,
         width: 180,
         render: (_: unknown, row: ProductOrderData) => (
@@ -188,7 +188,7 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
       },
       {
         id: "productFamilyFromOriginProduct",
-        label: "Product Type",
+        label: "Origin Product",
         maxWidth: 100,
         width: 100,
         render: () => (
