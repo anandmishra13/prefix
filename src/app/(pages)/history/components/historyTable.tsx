@@ -171,7 +171,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
     () => [
       {
         id: "orderIdVersion",
-        label: "Order ID (Version)",
+        label: "Item Number (Version)",
         maxWidth: 130,
         width: 130,
         sortable: false,
@@ -183,7 +183,7 @@ export default function HistoryTable({ search }: HistoryTableProps) {
       },
       {
         id: "name",
-        label: "Product Name",
+        label: "Product Type",
         sortable: false,
         maxWidth: 150,
         width: 150,
