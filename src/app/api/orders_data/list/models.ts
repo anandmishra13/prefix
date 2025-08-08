@@ -18,7 +18,7 @@ const FiltersSchema = z.object({
 
 export const ProcessedFilterSchema = FiltersSchema.transform(
   ({ productTypeCode, ...rest }) => ({
-    productFamilyFromOriginProduct: productTypeCode,
+    originProduct: productTypeCode,
     ...rest,
   }),
 );
