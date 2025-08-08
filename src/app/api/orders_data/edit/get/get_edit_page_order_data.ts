@@ -1,4 +1,3 @@
-import { PROMISE_STATUS } from "@/constants/common/enums/promise_statuses";
 import { GetEditPageOrderDataRequest } from "./models";
 import {
   lookupEntriesColNames,
@@ -35,6 +34,8 @@ interface ListProductTypesResponse {
 
 interface ListLookupVersionsResponse {
   list: Array<{
+    id: string;
+    versionName: string;
     productTypeDetails: object;
     [key: string]: unknown;
   }>;
@@ -52,6 +53,7 @@ interface ListLookupEntriesResponse {
 interface TactonItem {
   attributes: {
     configurationString: string;
+    fbomRevision: string;
     [key: string]: unknown;
   };
   [key: string]: unknown;
@@ -64,7 +66,11 @@ interface ListOrdersDataResponse {
 }
 
 interface MetadataStructure {
-  lookupVersionDetails: object;
+  lookupVersionDetails: {
+    id: string;
+    versionName: string;
+    [key: string]: unknown;
+  };
   productTypeDetails: object;
   orderDetails: object;
 }
@@ -74,24 +80,28 @@ export const ExecuteGetEditPageOrderData = async (
 ): Promise<[object, number]> => {
   req.productTypeCode = await getProductTypeCode(req.productTypeId);
 
-  const metadataPromise = getAvailableMetadata(req);
-  const tactonPromise = getDataFromTacton(req);
+  const tactonData = await getDataFromTacton(req);
 
-  const mappingsPromise = tactonPromise.then(async (tactonData) => {
-    const mapping = await getRespectiveCFCOs(req.productTypeId, tactonData);
-    return [tactonData, mapping] as const;
-  });
+  const tactonCfcoVersion = tactonData?.attributes?.fbomRevision;
 
-  const [mappingRes, metadataRes] = await Promise.allSettled([
-    mappingsPromise,
-    metadataPromise,
-  ]);
+  if (!tactonCfcoVersion)
+    throw new CustomAPIError({
+      clientMessage:
+        "CFCO version not found in Tacton data! Please contact administrator.",
+      innerError: "CFCO version not found in Tacton data!",
+      statusCode: 404,
+    });
 
-  if (mappingRes.status === PROMISE_STATUS.REJECTED) throw mappingRes.reason;
-  if (metadataRes.status === PROMISE_STATUS.REJECTED) throw metadataRes.reason;
+  const metadata = await getAvailableMetadata(req, tactonCfcoVersion);
 
-  const [tactonData, mappings] = mappingRes.value;
-  const metadata = metadataRes.value;
+  const tactonCfcoVersionId = metadata.lookupVersionDetails.id;
+
+  const mappings = await getRespectiveCFCOs(
+    req.productTypeId,
+    tactonData,
+    tactonCfcoVersionId,
+  );
+
   const [dictionary, optionsMap] = getCFCOMappings(mappings);
 
   return [
@@ -138,11 +148,13 @@ const getProductTypeCode = async (productTypeId: string) => {
 
 const getAvailableMetadata = async (
   req: GetEditPageOrderDataRequest,
+  tactonCfcoVersion: string,
 ): Promise<MetadataStructure> => {
   const payload = {
     filters: {
       productTypeId: req.productTypeId,
       productTypeIsActive: true,
+      versionName: tactonCfcoVersion,
     },
     includeFields: {
       lookupVersions: [
@@ -157,8 +169,6 @@ const getAvailableMetadata = async (
       ],
     },
     includeUserDetails: false,
-    sortBy: lookupVersionsColNames.createdAt,
-    orderBy: ORDER_BY.DESC,
     pageLimit: 1,
     page: 1,
   };
@@ -169,9 +179,9 @@ const getAvailableMetadata = async (
 
   if (data.totalCount === 0 || data.list.length === 0)
     throw new CustomAPIError({
-      clientMessage: "Master Data version is invalid!",
+      clientMessage: `CFCO version ${tactonCfcoVersion} is not present in the system! Please contact administrator.`,
       statusCode: 404,
-      innerError: "Lookup Version not found!",
+      innerError: `CFCO version ${tactonCfcoVersion} is not present in the system!`,
     });
 
   const { productTypeDetails, ...rest } = data.list[0];
@@ -190,6 +200,7 @@ const getDataFromTacton = async (req: GetEditPageOrderDataRequest) => {
     IBA.NAME,
     IBA.PRODUCT_FAMILY_FROM_ORIGIN_PRODUCT,
     IBA.ORIGIN_PRODUCT,
+    IBA.FBOM_REVISION,
     IBA.CONFIGURATION_STRING,
     IBA.FINALIZED_DATE,
   ];
@@ -223,11 +234,13 @@ const getDataFromTacton = async (req: GetEditPageOrderDataRequest) => {
 const getRespectiveCFCOs = async (
   productTypeId: string,
   tactonData: TactonItem,
+  tactonCfcoVersionId: string,
 ) => {
   const payload = {
     filters: {
       type: LOOKUP_ENTRY_TYPES.CF,
       productTypeId: productTypeId,
+      lookupVersionId: tactonCfcoVersionId,
       identifiers: Object.keys(
         JSON.parse(tactonData.attributes.configurationString),
       ),
@@ -246,7 +259,7 @@ const getRespectiveCFCOs = async (
         lookupVersionsColNames.versionName,
       ],
     },
-    getLatestVersionData: true,
+    getLatestVersionData: false,
     includeLookupVersionInfo: true,
     showMapping: true,
     maxPageLimit: true,
