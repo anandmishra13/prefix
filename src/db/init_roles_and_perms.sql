@@ -2,8 +2,8 @@ INSERT INTO "public"."users" ("id", "name", "azure_user_id", "is_active") VALUES
 ('3c25296f-6708-44ef-a8de-84cbd021a479', 'System Bot', 'NA', 't');
 
 INSERT INTO "public"."product_types" ("id", "name", "product_type_code", "created_by_user_id", "is_active", "file_name_used", "identifier_code") VALUES
-('4af28a55-b142-4348-bc7c-e1ee39578a3e', 'XPlatform', 'x_platform', '3c25296f-6708-44ef-a8de-84cbd021a479', 't', 'XPlatform', 'XPL'),
-('5aa4730b-e751-40f0-90b1-ab9211d4fb03', 'Akta Pilot 600', 'akta_pilot600', '3c25296f-6708-44ef-a8de-84cbd021a479', 't', 'AKTA_pilot_600', 'APL');
+('4af28a55-b142-4348-bc7c-e1ee39578a3e', 'XPlatform', 'mfc2348fa78c42a2a8997f92e610e126', '3c25296f-6708-44ef-a8de-84cbd021a479', 't', 'XPlatform', 'XPL'),
+('5aa4730b-e751-40f0-90b1-ab9211d4fb03', 'Akta Pilot 600', 'mbed17a7cdaf4a838a635ad602365a41', '3c25296f-6708-44ef-a8de-84cbd021a479', 't', 'AKTA_pilot_600', 'APL');
 
 INSERT INTO "public"."role_mappings" ("id", "azure_ad_role", "app_role", "created_by") VALUES
 ('0d5627dc-fd0a-4b83-b7b2-eada13d6d92c', 'App.Superadmin', 'superadmin', '3c25296f-6708-44ef-a8de-84cbd021a479'),
