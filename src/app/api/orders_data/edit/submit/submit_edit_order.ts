@@ -109,7 +109,7 @@ export const SubmitEditOrder = async (
   const templateParameters: SubmitToPipelineTemplateParamsExceptConfig = {
     originProduct: tactonOrderDetails.list[0].attributes
       .originProduct as string,
-    productCode: tactonOrderDetails.list[0].attributes.productCode,
+    itemNumber: tactonOrderDetails.list[0].attributes.itemNumber as string,
     productNo: req.systemFields.productNo,
     unitId: req.systemFields.unitId.toString(),
     dataServerArea: req.systemFields.dataServerArea,
@@ -405,7 +405,6 @@ const createOrderHistory = async ({
     processArea: req.systemFields.processArea,
     originProduct: tactonOrderDetails.list[0].attributes
       .originProduct as string,
-    productCode: tactonOrderDetails.list[0].attributes.productCode as string,
     encodedChangedOrderData: req.changedOrderData,
     decodedChangedOrderData: decodedChangedOrderData,
     createdByUserId: session.id,

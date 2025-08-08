@@ -106,7 +106,7 @@ export const SubmitCloneOrder = async (
 
   const templateParameters: SubmitToPipelineTemplateParamsExceptConfig = {
     originProduct: orderHistory.originProduct as string,
-    productCode: orderHistory.productCode as string,
+    itemNumber: orderHistory.itemNumber as string,
     productNo: req.systemFields.productNo,
     unitId: req.systemFields.unitId.toString(),
     dataServerArea: req.systemFields.dataServerArea,
@@ -309,7 +309,6 @@ const createOrderHistory = async ({
     alarmServerArea: req.systemFields.alarmServerArea,
     processArea: req.systemFields.processArea,
     originProduct: orderHistory.originProduct,
-    productCode: orderHistory.productCode as string,
     encodedChangedOrderData: req.changedOrderData,
     decodedChangedOrderData: decodedChangedOrderData,
     createdByUserId: session.id,

@@ -3,7 +3,7 @@ import { azureApiRequest } from "@/app/lib/api/azure_client";
 
 export interface SubmitToPipelineTemplateParamsExceptConfig {
   originProduct: string;
-  productCode: string;
+  itemNumber: string;
   productNo: string;
   unitId: string;
   dataServerArea: string;

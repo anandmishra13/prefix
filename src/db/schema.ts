@@ -184,7 +184,6 @@ export const orderHistories = pgTable(
     alarmServerArea: varchar("alarm_server_area", { length: 255 }),
     processArea: varchar("process_area", { length: 255 }),
     originProduct: varchar("origin_product", { length: 255 }),
-    productCode: varchar("product_code", { length: 255 }),
     encodedChangedOrderData: jsonb("encoded_changed_order_data").notNull(),
     decodedChangedOrderData: jsonb("decoded_changed_order_data").notNull(),
     remarks: text("remarks"),
