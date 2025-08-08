@@ -37,6 +37,7 @@ interface OrderHistoryItem {
   };
   productTypeDetails: Record<string, string>;
   lookupVersionDetails: Record<string, string>;
+  userDetails: Record<string, string>;
   createdAt: string;
 }
 
@@ -218,5 +219,6 @@ const getOrderMetadata = (orderHistory: OrderHistoryItem) => {
         orderHistory.encodedOrderData?.attributes?.finalizedDate || "NA",
       submittedAt: orderHistory.createdAt,
     },
+    userDetails: orderHistory.userDetails,
   };
 };
