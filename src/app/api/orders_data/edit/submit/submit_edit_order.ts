@@ -27,6 +27,7 @@ import { MODULE } from "@/constants/api/enums/module_names";
 import { ACTION } from "@/constants/api/enums/actions";
 import { getNewSubmissionNumber } from "@/utils/api/get_latest_submission_num";
 import { ExecuteListPaxTags } from "@/app/api/pax_tags/list/list_pax_tags";
+import { PipelineStatusesLabels } from "@/constants/api/enums/pipeline_statuses_labels";
 
 interface ListLookupVersionsResponse {
   list: Array<{
@@ -116,12 +117,11 @@ export const SubmitEditOrder = async (
     processArea: req.systemFields.processArea,
   };
 
-  const [pipelineStatus, pipelineStatusUrl, pipelineRespString] =
-    await submitToPipeline(
-      req.systemFields.paxTag,
-      templateParameters,
-      decodedChangedOrderData,
-    );
+  const [pipelineStatusUrl, pipelineRespString] = await submitToPipeline(
+    req.systemFields.paxTag,
+    templateParameters,
+    decodedChangedOrderData,
+  );
 
   const orderHistoryId = await createOrderHistory({
     req: req,
@@ -131,7 +131,7 @@ export const SubmitEditOrder = async (
     decodedChangedOrderData: decodedChangedOrderData,
     decodedTactonOrderData: decodedTactonOrderData,
     tactonOrderDetails: tactonOrderDetails,
-    pipelineStatus: pipelineStatus,
+    pipelineStatus: PipelineStatusesLabels.COMPLETED,
     pipelineStatusUrl: pipelineStatusUrl,
     pipelineRespString: pipelineRespString,
   });

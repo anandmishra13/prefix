@@ -21,6 +21,7 @@ import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_looku
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
 import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
 import { getNewSubmissionNumber } from "@/utils/api/get_latest_submission_num";
+import { PipelineStatusesLabels } from "@/constants/api/enums/pipeline_statuses_labels";
 
 interface ListLookupEntriesResponse {
   list: Array<MappingItem>;
@@ -113,12 +114,11 @@ export const SubmitCloneOrder = async (
     processArea: req.systemFields.processArea,
   };
 
-  const [pipelineStatus, pipelineStatusUrl, pipelineRespString] =
-    await submitToPipeline(
-      orderHistory.paxTag,
-      templateParameters,
-      decodedChangedOrderData,
-    );
+  const [pipelineStatusUrl, pipelineRespString] = await submitToPipeline(
+    orderHistory.paxTag,
+    templateParameters,
+    decodedChangedOrderData,
+  );
 
   const orderHistoryId = await createOrderHistory({
     req: req,
@@ -127,7 +127,7 @@ export const SubmitCloneOrder = async (
     submissionVersion: newSubmissionVersion,
     decodedChangedOrderData: decodedChangedOrderData,
     orderHistory: orderHistory,
-    pipelineStatus: pipelineStatus,
+    pipelineStatus: PipelineStatusesLabels.COMPLETED,
     pipelineStatusUrl: pipelineStatusUrl,
     pipelineRespString: pipelineRespString,
   });
