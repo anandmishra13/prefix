@@ -80,6 +80,7 @@ const HistoryClone = () => {
           orderId: response.data.metadata.orderDetails.itemNumber,
           cfcoVersion: response.data.metadata.lookupVersionDetails.versionName,
           submittedAt: response.data.metadata.orderDetails.submittedAt,
+          submittedBy: response.data.orderHistory.userDetails.name,
           submissionHistory:
             response.data.metadata.orderDetails.submissionVersion,
           version: response.data.metadata.orderDetails.version,
@@ -248,6 +249,12 @@ const HistoryClone = () => {
                   key: "cfcoVersion",
                   label: "CF-CO Version",
                   submitted: productDetails.cfcoVersion,
+                  visibleIn: "both",
+                },
+                {
+                  key: "submittedBy",
+                  label: "Submitted By",
+                  submitted: productDetails.submittedBy,
                   visibleIn: "both",
                 },
                 {

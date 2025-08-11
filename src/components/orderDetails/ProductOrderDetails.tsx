@@ -52,20 +52,17 @@ const ProductDetails: React.FC<Props> = ({
 
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
+          display: "grid",
           gap: 2,
           px: 2,
+          gridTemplateColumns: {
+            xs: "repeat(2, 1fr)", // 2 columns on small screens
+            md: "repeat(4, 1fr)", // 4 columns on desktop
+          },
         }}
       >
         {filteredFields.map((field) => (
-          <Box
-            key={field.key}
-            sx={{
-              minWidth: mode === "view" ? "22vw" : "", // optional minimum width
-            }}
-          >
+          <Box key={field.key}>
             <Typography
               variant="subtitle2"
               fontSize="0.9rem"
@@ -73,6 +70,7 @@ const ProductDetails: React.FC<Props> = ({
             >
               {field.label}
             </Typography>
+
             <Box sx={{ display: "flex", alignItems: "center" }}>
               <Typography
                 fontSize="0.9rem"
@@ -90,12 +88,7 @@ const ProductDetails: React.FC<Props> = ({
                 <>
                   {field.submitted === "00 Times Submitted" ? (
                     <Tooltip title="No submitted history present">
-                      <Box
-                        sx={{
-                          color: "#ccc",
-                          cursor: "not-allowed",
-                        }}
-                      >
+                      <Box sx={{ color: "#ccc", cursor: "not-allowed" }}>
                         <IconButton disabled aria-label="No Submission History">
                           <Icon name="view" size={15} />
                         </IconButton>
@@ -121,6 +114,7 @@ const ProductDetails: React.FC<Props> = ({
                 </>
               )}
             </Box>
+
             {field.original && field.original !== field.submitted && (
               <Typography
                 variant="caption"

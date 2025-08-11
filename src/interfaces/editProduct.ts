@@ -37,4 +37,5 @@ export interface ProductDetailData {
   finalizedAt?: string;
   submissionHistory: string;
   submittedAt?: string;
+  submittedBy?: string;
 }
