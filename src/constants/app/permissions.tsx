@@ -3,6 +3,7 @@ export enum Permission {
   ProductOrderRead = "app.productorder:read",
   ProductOrderCreate = "app.productorder:insert",
   ProductOrderEditSystemFields = "app.productorder_paxversion:insert",
+  ProductorderEdit = "app.productorder:edit",
 
   // History
   HistoryView = "app.history:read",

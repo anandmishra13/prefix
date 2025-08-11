@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import { PaxTags, Option } from "@/interfaces/productType";
 import { usePathname } from "next/navigation";
 import apiReq from "@/utils/axiosInstance";
+import { Permission } from "@/constants/app/permissions";
+import { usePermissions } from "@/app/PermissionsProvider";
 
 const EditProductOrder: React.FC<Props> = ({
   orderFields,
@@ -24,6 +26,13 @@ const EditProductOrder: React.FC<Props> = ({
   const [tagsDefaultValue, setTagsDefaultValue] = useState<string>();
   const pathname = usePathname();
 
+  const { permissionsLoaded, hasPermission } = usePermissions();
+
+  const canEdit =
+    permissionsLoaded &&
+    hasPermission(
+      ...(Permission.ProductorderEdit.split(":") as [string, string]),
+    );
   useEffect(() => {
     const fetchPaxTags = async () => {
       try {
@@ -170,7 +179,9 @@ const EditProductOrder: React.FC<Props> = ({
                           width={"20vw"}
                           defaultOption={field.value}
                           allOptions={field.options}
-                          disabled={field.disabled}
+                          disabled={
+                            !canEdit ? true : field.disabled ? true : false
+                          }
                           editPage={true}
                           onChange={(newValue: string) =>
                             handleOrderFieldChange(field.key!, newValue)
@@ -271,7 +282,7 @@ const EditProductOrder: React.FC<Props> = ({
                     width={"100%"}
                     defaultOption={field.value}
                     allOptions={field.options}
-                    disabled={field.disabled}
+                    disabled={true}
                     editPage={true}
                     onChange={(newValue: string) =>
                       handleOrderFieldChange(field.key!, newValue)
@@ -301,6 +312,7 @@ const EditProductOrder: React.FC<Props> = ({
           <Checkbox
             checked={checked}
             onChange={(e) => setChecked(e.target.checked)}
+            disabled={!canEdit}
           />
         )}
       </Box>
