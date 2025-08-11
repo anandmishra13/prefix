@@ -99,7 +99,7 @@ const HistoryDetailsPage = () => {
           },
           {
             key: "orderId",
-            label: "Order ID (Version)",
+            label: "Item Number (Version)",
             submitted: `${data?.metadata.orderDetails.itemNumber} (${data?.metadata.orderDetails.version})`,
             visibleIn: "both",
           },
