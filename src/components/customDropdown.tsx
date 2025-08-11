@@ -263,7 +263,7 @@ const CustomDropdown: React.FC<
     >
       <Select
         value={value}
-        disabled={disabled || options.length === 0}
+        disabled={disabled ? true : options.length === 0 ? true : false}
         onChange={options.length === 0 ? () => {} : handleChange}
         onBlur={onBlur}
         displayEmpty
