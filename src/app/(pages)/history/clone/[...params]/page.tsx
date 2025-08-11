@@ -112,9 +112,7 @@ const HistoryClone = () => {
       } catch (error) {
         console.error(error);
         handleSnackbar("error", "Something went wrong");
-        setTimeout(() => {
-          router.push("/history");
-        }, 3000);
+        router.push("/history");
       } finally {
         setLoading(false);
       }

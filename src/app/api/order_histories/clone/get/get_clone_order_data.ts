@@ -37,6 +37,7 @@ interface OrderHistoryItem {
   };
   productTypeDetails: Record<string, string>;
   lookupVersionDetails: Record<string, string>;
+  userDetails: Record<string, string>;
   createdAt: string;
 }
 
@@ -196,6 +197,13 @@ const getRespectiveCFCOs = async (
     ListLookupEntriesRequestSchema.parse(payload),
   )) as [ListLookupEntriesResponse, number];
 
+  if (res.list.length === 0)
+    throw new CustomAPIError({
+      clientMessage: `CFCO version ${orderHistory.lookupVersionDetails.versionName} does not exist in the system! Please contact administrator.`,
+      innerError: `CFCO version ${orderHistory.lookupVersionDetails.versionName} does not exist in the system!`,
+      statusCode: 404,
+    });
+
   return res.list;
 };
 
@@ -211,5 +219,6 @@ const getOrderMetadata = (orderHistory: OrderHistoryItem) => {
         orderHistory.encodedOrderData?.attributes?.finalizedDate || "NA",
       submittedAt: orderHistory.createdAt,
     },
+    userDetails: orderHistory.userDetails,
   };
 };

@@ -21,6 +21,8 @@ import { ExecuteListLookEntries } from "@/app/api/lookup_entries/list/list_looku
 import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/models";
 import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
 import { getNewSubmissionNumber } from "@/utils/api/get_latest_submission_num";
+import { PipelineStatusesLabels } from "@/constants/api/enums/pipeline_statuses_labels";
+import { authorizeEditChange } from "@/utils/api/authorize_edit_change";
 
 interface ListLookupEntriesResponse {
   list: Array<MappingItem>;
@@ -36,7 +38,10 @@ interface OrderHistoryItem {
   clonedFromVersion?: string;
   productTypeId: string;
   lookupVersionId: string;
-  encodedOrderData: Record<string, unknown>;
+  encodedOrderData: {
+    mappedSection: Record<string, unknown>;
+    unmappedSection: Record<string, unknown>;
+  };
   decodedOrderData: Record<string, unknown>;
   paxTag: string;
   pipelineStatus?: string;
@@ -92,6 +97,18 @@ export const SubmitCloneOrder = async (
     req.changedOrderData,
   );
 
+  await authorizeEditChange(
+    {
+      systemFields: { ...req.systemFields, paxTag: orderHistory.paxTag },
+      changedOrderData: req.changedOrderData,
+    },
+    {
+      ...(orderHistory.encodedChangedOrderData?.mappedSection ?? {}),
+      ...(orderHistory.encodedChangedOrderData?.unmappedSection ?? {}),
+    } as Record<string, string | null | undefined>,
+    session.featPermissions,
+  );
+
   const newSubmissionVersion = await getNewSubmissionNumber(
     orderHistory.itemNumber,
     orderHistory.itemNumberVersion,
@@ -105,7 +122,7 @@ export const SubmitCloneOrder = async (
 
   const templateParameters: SubmitToPipelineTemplateParamsExceptConfig = {
     originProduct: orderHistory.originProduct as string,
-    productCode: orderHistory.productCode as string,
+    itemNumber: orderHistory.itemNumber as string,
     productNo: req.systemFields.productNo,
     unitId: req.systemFields.unitId.toString(),
     dataServerArea: req.systemFields.dataServerArea,
@@ -113,12 +130,11 @@ export const SubmitCloneOrder = async (
     processArea: req.systemFields.processArea,
   };
 
-  const [pipelineStatus, pipelineStatusUrl, pipelineRespString] =
-    await submitToPipeline(
-      orderHistory.paxTag,
-      templateParameters,
-      decodedChangedOrderData,
-    );
+  const [pipelineStatusUrl, pipelineRespString] = await submitToPipeline(
+    orderHistory.paxTag,
+    templateParameters,
+    decodedChangedOrderData,
+  );
 
   const orderHistoryId = await createOrderHistory({
     req: req,
@@ -127,7 +143,7 @@ export const SubmitCloneOrder = async (
     submissionVersion: newSubmissionVersion,
     decodedChangedOrderData: decodedChangedOrderData,
     orderHistory: orderHistory,
-    pipelineStatus: pipelineStatus,
+    pipelineStatus: PipelineStatusesLabels.COMPLETED,
     pipelineStatusUrl: pipelineStatusUrl,
     pipelineRespString: pipelineRespString,
   });
@@ -309,7 +325,6 @@ const createOrderHistory = async ({
     alarmServerArea: req.systemFields.alarmServerArea,
     processArea: req.systemFields.processArea,
     originProduct: orderHistory.originProduct,
-    productCode: orderHistory.productCode as string,
     encodedChangedOrderData: req.changedOrderData,
     decodedChangedOrderData: decodedChangedOrderData,
     createdByUserId: session.id,

@@ -23,10 +23,9 @@ import {
   submitToPipeline,
   SubmitToPipelineTemplateParamsExceptConfig,
 } from "@/utils/api/submit_to_azure_pipeline";
-import { MODULE } from "@/constants/api/enums/module_names";
-import { ACTION } from "@/constants/api/enums/actions";
 import { getNewSubmissionNumber } from "@/utils/api/get_latest_submission_num";
-import { ExecuteListPaxTags } from "@/app/api/pax_tags/list/list_pax_tags";
+import { PipelineStatusesLabels } from "@/constants/api/enums/pipeline_statuses_labels";
+import { authorizeEditChange } from "@/utils/api/authorize_edit_change";
 
 interface ListLookupVersionsResponse {
   list: Array<{
@@ -82,8 +81,6 @@ export const SubmitEditOrder = async (
   session: SessionSchemaDetails,
   tx: TxType,
 ): Promise<[object, number]> => {
-  await authorizePaxTagChange(req.systemFields.paxTag, session.featPermissions);
-
   req.productTypeCode = await validateProductTypeAndLookupVersionCombo(
     req.productTypeId,
     req.lookupVersionId,
@@ -91,6 +88,15 @@ export const SubmitEditOrder = async (
 
   const [tactonOrderDetails, configurationString] =
     await verifyCFsAndGetTactonData(req);
+
+  await authorizeEditChange(
+    {
+      systemFields: req.systemFields,
+      changedOrderData: req.changedOrderData,
+    },
+    JSON.parse(configurationString),
+    session.featPermissions,
+  );
 
   const submissionVersion = await getNewSubmissionNumber(
     req.itemNumber,
@@ -108,7 +114,7 @@ export const SubmitEditOrder = async (
   const templateParameters: SubmitToPipelineTemplateParamsExceptConfig = {
     originProduct: tactonOrderDetails.list[0].attributes
       .originProduct as string,
-    productCode: tactonOrderDetails.list[0].attributes.productCode,
+    itemNumber: tactonOrderDetails.list[0].attributes.itemNumber as string,
     productNo: req.systemFields.productNo,
     unitId: req.systemFields.unitId.toString(),
     dataServerArea: req.systemFields.dataServerArea,
@@ -116,12 +122,11 @@ export const SubmitEditOrder = async (
     processArea: req.systemFields.processArea,
   };
 
-  const [pipelineStatus, pipelineStatusUrl, pipelineRespString] =
-    await submitToPipeline(
-      req.systemFields.paxTag,
-      templateParameters,
-      decodedChangedOrderData,
-    );
+  const [pipelineStatusUrl, pipelineRespString] = await submitToPipeline(
+    req.systemFields.paxTag,
+    templateParameters,
+    decodedChangedOrderData,
+  );
 
   const orderHistoryId = await createOrderHistory({
     req: req,
@@ -131,7 +136,7 @@ export const SubmitEditOrder = async (
     decodedChangedOrderData: decodedChangedOrderData,
     decodedTactonOrderData: decodedTactonOrderData,
     tactonOrderDetails: tactonOrderDetails,
-    pipelineStatus: pipelineStatus,
+    pipelineStatus: PipelineStatusesLabels.COMPLETED,
     pipelineStatusUrl: pipelineStatusUrl,
     pipelineRespString: pipelineRespString,
   });
@@ -140,40 +145,6 @@ export const SubmitEditOrder = async (
     { message: "Successfully submitted", orderHistoryId: orderHistoryId },
     200,
   ];
-};
-
-const authorizePaxTagChange = async (
-  paxTag: string,
-  featPermissions: SessionSchemaDetails["featPermissions"],
-) => {
-  if (paxTag === (await getDefaultPAxTag())) return;
-
-  for (const perm of featPermissions) {
-    if (
-      perm.moduleName === MODULE.API_EDIT_PAGE_PAX_TAG &&
-      perm.action === ACTION.INSERT
-    )
-      return;
-  }
-
-  throw new CustomAPIError({
-    clientMessage: "Pax Tag not authorized to change!",
-    innerError: "Pax Tag not authorized to change!",
-    statusCode: 403,
-  });
-};
-
-const getDefaultPAxTag = async (): Promise<string> => {
-  const [paxTags] = (await ExecuteListPaxTags()) as [
-    { value: Array<{ name: string; isLatest?: boolean }> },
-    number,
-  ];
-
-  for (const tag of paxTags.value) {
-    if (tag?.isLatest === true) return tag.name;
-  }
-
-  return "NA";
 };
 
 const validateProductTypeAndLookupVersionCombo = async (
@@ -405,7 +376,6 @@ const createOrderHistory = async ({
     processArea: req.systemFields.processArea,
     originProduct: tactonOrderDetails.list[0].attributes
       .originProduct as string,
-    productCode: tactonOrderDetails.list[0].attributes.productCode as string,
     encodedChangedOrderData: req.changedOrderData,
     decodedChangedOrderData: decodedChangedOrderData,
     createdByUserId: session.id,

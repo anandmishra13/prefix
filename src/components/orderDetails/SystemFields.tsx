@@ -8,6 +8,7 @@ import { usePermissions } from "@/app/PermissionsProvider";
 import { Permission } from "@/constants/app/permissions";
 import CustomDropdown from "../customDropdown";
 import { usePathname } from "next/navigation";
+import { DEFAULT_SYSTEM_FIELDS_VALUES } from "@/constants/common/constants/default_system_fields";
 
 interface Props {
   systemFields: FieldItem[];
@@ -35,10 +36,9 @@ const SystemFields: React.FC<Props> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-  const defaultFieldValues = ["01", "1", "L01", "A01", "USP"];
   const updatedSystemFields = systemFields.map((field, index) => ({
     ...field,
-    original: defaultFieldValues[index] ?? null, // Use null or fallback value if index exceeds length
+    original: DEFAULT_SYSTEM_FIELDS_VALUES[index] ?? null, // Use null or fallback value if index exceeds length
   }));
 
   const { permissionsLoaded, hasPermission } = usePermissions();
@@ -270,6 +270,7 @@ const SystemFields: React.FC<Props> = ({
                         editPage={true}
                         error={isTouched && Boolean(errorMsg)}
                         helperText={isTouched ? errorMsg : undefined}
+                        pax={true}
                       />
                     </Tooltip>
                   </>

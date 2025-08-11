@@ -36,7 +36,6 @@ CREATE TABLE "order_histories" (
 	"pipeline_status" varchar(255),
 	"pipeline_status_url" varchar(1000),
 	"origin_product" varchar(255),
-	"product_code" varchar(255),
 	"product_no" varchar(255),
 	"unit_id" varchar(255),
 	"data_server_area" varchar(255),

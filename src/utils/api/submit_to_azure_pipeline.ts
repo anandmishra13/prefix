@@ -3,7 +3,7 @@ import { azureApiRequest } from "@/app/lib/api/azure_client";
 
 export interface SubmitToPipelineTemplateParamsExceptConfig {
   originProduct: string;
-  productCode: string;
+  itemNumber: string;
   productNo: string;
   unitId: string;
   dataServerArea: string;
@@ -46,9 +46,5 @@ export const submitToPipeline = async (
 
   const pipelineRes = await res.json();
 
-  return [
-    pipelineRes?.state,
-    pipelineRes?._links?.web?.href,
-    JSON.stringify(pipelineRes),
-  ] as const;
+  return [pipelineRes?._links?.web?.href, JSON.stringify(pipelineRes)] as const;
 };

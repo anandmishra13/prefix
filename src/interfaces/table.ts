@@ -32,6 +32,7 @@ export interface ProductOrder extends RowData {
   finalizedDate: string;
   submissionVersion: string;
   productFamilyFromOriginProduct: string;
+  originProduct: string;
 }
 
 export interface ApiOrder {
@@ -43,6 +44,7 @@ export interface ApiOrder {
     finalizedDate?: string;
     submissionVersion?: string;
     productFamilyFromOriginProduct?: string;
+    originProduct?: string;
   };
 }
 

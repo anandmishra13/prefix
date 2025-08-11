@@ -97,9 +97,7 @@ const EditProductOrderPage = () => {
         });
       } catch (error) {
         console.error(error);
-        setTimeout(() => {
-          router.push("/productOrder");
-        }, 3000);
+        router.push("/productOrder");
       } finally {
         setLoading(false);
       }

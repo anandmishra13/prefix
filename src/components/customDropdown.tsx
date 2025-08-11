@@ -44,6 +44,7 @@ const CustomDropdown: React.FC<
     onBlur?: () => void;
     helperText?: string;
     error?: boolean;
+    pax?: boolean;
   }
 > = ({
   style,
@@ -58,6 +59,7 @@ const CustomDropdown: React.FC<
   onBlur,
   helperText,
   error,
+  pax,
 }) => {
   const dispatch = useAppDispatch();
   const productTypeId = useAppSelector(
@@ -242,6 +244,16 @@ const CustomDropdown: React.FC<
     }
   };
 
+  // clean tag name
+  const cleanTagName = (name: string): string => {
+    const prefix = "refs/tags/";
+
+    if (name.startsWith(prefix)) {
+      name = name.slice(prefix.length);
+    }
+    return name;
+  };
+
   return (
     <FormControl
       size="small"
@@ -343,7 +355,7 @@ const CustomDropdown: React.FC<
                 title={label}
               >
                 <span style={{ fontWeight: fetchVersions ? 500 : 600 }}>
-                  {label}
+                  {pax ? cleanTagName(label) : label}
                 </span>
                 {fetchVersions && subValue && (
                   <span
