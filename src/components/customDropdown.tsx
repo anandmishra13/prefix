@@ -271,7 +271,7 @@ const CustomDropdown: React.FC<
           const selectedOption = options.find((opt) => opt.value === selected);
           return selectedOption ? (
             <span className="ellipsis-label" title={selectedOption.label}>
-              {selectedOption.label}
+              {pax ? cleanTagName(selectedOption.label) : selectedOption.label}
             </span>
           ) : (
             <span className="ellipsis-label" style={{ color: "#999" }}>
@@ -352,7 +352,7 @@ const CustomDropdown: React.FC<
                   flexDirection: "column",
                   alignItems: "flex-start",
                 }}
-                title={label}
+                title={pax ? cleanTagName(label) : label}
               >
                 <span style={{ fontWeight: fetchVersions ? 500 : 600 }}>
                   {pax ? cleanTagName(label) : label}
