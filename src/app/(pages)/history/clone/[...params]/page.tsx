@@ -233,13 +233,13 @@ const HistoryClone = () => {
               productDetails={[
                 {
                   key: "productType",
-                  label: "Product Type",
+                  label: "Origin Product",
                   submitted: productDetails.productType,
                   visibleIn: "both",
                 },
                 {
                   key: "orderId",
-                  label: "Order ID (Version)",
+                  label: "Item Number (Version)",
                   submitted: `${productDetails.orderId} (${productDetails.version})`,
                   visibleIn: "both",
                 },

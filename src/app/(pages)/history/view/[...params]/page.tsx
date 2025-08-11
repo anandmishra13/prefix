@@ -93,13 +93,13 @@ const HistoryDetailsPage = () => {
         productDetails={[
           {
             key: "productType",
-            label: "Product Type",
+            label: "Origin Product",
             submitted: data?.metadata.productTypeDetails.name,
             visibleIn: "both",
           },
           {
             key: "orderId",
-            label: "Order ID (Version)",
+            label: "Item Number (Version)",
             submitted: `${data?.metadata.orderDetails.itemNumber} (${data?.metadata.orderDetails.version})`,
             visibleIn: "both",
           },
