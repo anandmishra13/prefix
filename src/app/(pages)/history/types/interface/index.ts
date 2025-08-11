@@ -92,42 +92,42 @@ export interface HistoryDetails {
       finalizedDate: string;
       submittedAt: string;
     };
-    orderHistory: {
+  };
+  orderHistory: {
+    id: string;
+    submissionVersion: string;
+    itemNumber: string;
+    itemNumberVersion: string;
+    orderName: string;
+    clonedFromVersion: string | null;
+    productTypeId: string;
+    lookupVersionId: string;
+    paxMajor: string;
+    paxMinor: string;
+    pipelineStatus: string;
+    pipelineStatusUrl: string;
+    productNo: number;
+    unitId: number;
+    dataServerArea: string;
+    alarmServerArea: string;
+    processArea: string;
+    decodedOrderData: Record<string, string>;
+    decodedChangedOrderData: Record<string, string>;
+    remarks: string | null;
+    createdByUserId: string;
+    createdAt: string;
+    productTypeDetails: {
       id: string;
-      submissionVersion: string;
-      itemNumber: string;
-      itemNumberVersion: string;
-      orderName: string;
-      clonedFromVersion: string | null;
-      productTypeId: string;
-      lookupVersionId: string;
-      paxMajor: string;
-      paxMinor: string;
-      pipelineStatus: string;
-      pipelineStatusUrl: string;
-      productNo: number;
-      unitId: number;
-      dataServerArea: string;
-      alarmServerArea: string;
-      processArea: string;
-      decodedOrderData: Record<string, string>;
-      decodedChangedOrderData: Record<string, string>;
-      remarks: string | null;
-      createdByUserId: string;
-      createdAt: string;
-      productTypeDetails: {
-        id: string;
-        name: string;
-        productTypeCode: string;
-      };
-      userDetails: {
-        id: string;
-        name: string;
-      };
-      lookupVersionDetails: {
-        id: string;
-        versionName: string;
-      };
+      name: string;
+      productTypeCode: string;
+    };
+    userDetails: {
+      id: string;
+      name: string;
+    };
+    lookupVersionDetails: {
+      id: string;
+      versionName: string;
     };
   };
 }

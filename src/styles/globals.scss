@@ -294,7 +294,7 @@
 .inputCustomStyle {
   .MuiInputBase-input {
     font-size: 12px;
-    background-color: #f9fafb;
+    background-color: #ffffff;
     color: #667085;
     font-weight: bold;
   }
@@ -345,4 +345,16 @@
   text-overflow: ellipsis;
   max-width: 100%;
   vertical-align: middle;
+}
+
+.css-si86to-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.Mui-disabled {
+  background-color: #f9fafb;
+}
+
+.css-1pzfmz2-MuiInputBase-input-MuiOutlinedInput-input {
+  background-color: #ffffff;
+}
+
+.css-1pzfmz2-MuiInputBase-input-MuiOutlinedInput-input.Mui-disabled {
+  background-color: #f9fafb;
 }

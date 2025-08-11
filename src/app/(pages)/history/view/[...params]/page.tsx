@@ -110,6 +110,12 @@ const HistoryDetailsPage = () => {
             visibleIn: "both",
           },
           {
+            key: "submittedBy",
+            label: "Submitted By",
+            submitted: data?.orderHistory.userDetails.name,
+            visibleIn: "both",
+          },
+          {
             key: "submittedAt",
             label: "Submitted At",
             submitted: formatDateTimeMMDDYYYY(
