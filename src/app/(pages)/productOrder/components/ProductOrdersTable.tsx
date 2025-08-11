@@ -95,6 +95,7 @@ export default function ProductOrdersTable({ search }: ProductOrderTableProps) {
           submissionVersion: item.attributes?.submissionVersion || "00",
           productFamilyFromOriginProduct:
             item.attributes?.productFamilyFromOriginProduct || "",
+          originProduct: item.attributes?.originProduct || "",
         }));
 
         if (reset) {

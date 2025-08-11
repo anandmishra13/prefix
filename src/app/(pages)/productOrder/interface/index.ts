@@ -12,6 +12,7 @@ export interface ProductOrderData extends RowData {
   finalizedDate: string;
   submissionVersion: string;
   productFamilyFromOriginProduct: string;
+  originProduct: string;
 }
 
 export interface ReqBody {
