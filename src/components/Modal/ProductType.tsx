@@ -79,12 +79,12 @@ const ProductTypePopup: React.FC<ProductTypePopupProps> = ({
           paddingBottom: 0,
         }}
       >
-        Select Product Type
+        Select Origin Product
       </DialogTitle>
 
       <DialogContent>
         <Typography variant="body1" sx={{ mb: 2, fontSize: 14 }}>
-          Please choose your product type:
+          Please choose your origin product :
         </Typography>
 
         <FormControl fullWidth disabled={loading} size="small">
@@ -109,7 +109,7 @@ const ProductTypePopup: React.FC<ProductTypePopupProps> = ({
               onChange={(e) => setSelectedType(e.target.value)}
             >
               <MenuItem value="">
-                <em>Select Product Type</em>
+                <em>Select Origin Product</em>
               </MenuItem>
               {productTypeOptions.map((option) => (
                 <MenuItem key={option.value} value={option.value}>

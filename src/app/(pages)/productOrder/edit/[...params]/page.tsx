@@ -225,7 +225,7 @@ const EditProductOrderPage = () => {
             productDetails={[
               {
                 key: "productType",
-                label: "Product Type",
+                label: "Origin Product",
                 submitted: productDetails.productType,
                 visibleIn: "both",
               },

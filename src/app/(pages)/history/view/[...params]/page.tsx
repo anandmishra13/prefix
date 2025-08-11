@@ -93,7 +93,7 @@ const HistoryDetailsPage = () => {
         productDetails={[
           {
             key: "productType",
-            label: "Product Type",
+            label: "Origin Product",
             submitted: data?.metadata.productTypeDetails.name,
             visibleIn: "both",
           },
