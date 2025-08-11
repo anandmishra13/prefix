@@ -22,6 +22,7 @@ import { ListLookupEntriesRequestSchema } from "@/app/api/lookup_entries/list/mo
 import { getCFCOMappings, MappingItem } from "@/utils/common/get_cfco_mappings";
 import { getNewSubmissionNumber } from "@/utils/api/get_latest_submission_num";
 import { PipelineStatusesLabels } from "@/constants/api/enums/pipeline_statuses_labels";
+import { authorizeEditChange } from "@/utils/api/authorize_edit_change";
 
 interface ListLookupEntriesResponse {
   list: Array<MappingItem>;
@@ -37,7 +38,10 @@ interface OrderHistoryItem {
   clonedFromVersion?: string;
   productTypeId: string;
   lookupVersionId: string;
-  encodedOrderData: Record<string, unknown>;
+  encodedOrderData: {
+    mappedSection: Record<string, unknown>;
+    unmappedSection: Record<string, unknown>;
+  };
   decodedOrderData: Record<string, unknown>;
   paxTag: string;
   pipelineStatus?: string;
@@ -91,6 +95,18 @@ export const SubmitCloneOrder = async (
   verifyChangedCFKeys(
     orderHistory.encodedChangedOrderData,
     req.changedOrderData,
+  );
+
+  await authorizeEditChange(
+    {
+      systemFields: { ...req.systemFields, paxTag: orderHistory.paxTag },
+      changedOrderData: req.changedOrderData,
+    },
+    {
+      ...(orderHistory.encodedChangedOrderData?.mappedSection ?? {}),
+      ...(orderHistory.encodedChangedOrderData?.unmappedSection ?? {}),
+    } as Record<string, string | null | undefined>,
+    session.featPermissions,
   );
 
   const newSubmissionVersion = await getNewSubmissionNumber(

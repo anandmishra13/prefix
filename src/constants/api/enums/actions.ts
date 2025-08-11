@@ -3,5 +3,6 @@ export enum ACTION {
   SELF_READ = "self_read",
   UPDATE = "update",
   INSERT = "insert",
+  EDIT = "edit",
   DELETE = "delete",
 }
