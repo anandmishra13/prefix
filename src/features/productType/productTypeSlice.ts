@@ -9,6 +9,7 @@ interface ProductTypeState {
   triggeredBy: "productType" | "version";
   productTypeData: Option[]; // Use the correct type here (e.g., ProductType[])
   versionData: Option[];
+  originName: string;
 }
 
 const initialState: ProductTypeState = {
@@ -20,6 +21,7 @@ const initialState: ProductTypeState = {
   triggeredBy: "productType",
   productTypeData: [],
   versionData: [],
+  originName: "",
 };
 
 interface Option {
@@ -67,6 +69,9 @@ const productTypeSlice = createSlice({
     setVersionData: (state, action: PayloadAction<Option[]>) => {
       state.versionData = action.payload;
     },
+    setOriginName: (state, action: PayloadAction<string>) => {
+      state.originName = action.payload;
+    },
   },
 });
 
@@ -80,5 +85,6 @@ export const {
   setTriggeredBy,
   setProductTypeData,
   setVersionData,
+  setOriginName,
 } = productTypeSlice.actions;
 export default productTypeSlice.reducer;

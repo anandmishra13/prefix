@@ -23,6 +23,7 @@ import {
   setTriggeredBy,
   setProductTypeData,
   setVersionData,
+  setOriginName,
 } from "@/features/productType/productTypeSlice";
 import { CustomDropdownIcon } from "./customDropdownIcon";
 import { fetchLookupVersions, fetchProductTypes } from "@/services/common";
@@ -72,6 +73,7 @@ const CustomDropdown: React.FC<
     (state) => state.productType.productTypeData,
   );
   const versionData = useAppSelector((state) => state.productType.versionData);
+  const originName = useAppSelector((state) => state.productType.originName);
 
   const safeDefaultOption = defaultOption || "";
   const safeAllOptions = allOptions || [];
@@ -145,6 +147,8 @@ const CustomDropdown: React.FC<
     // Don't run if preconditions are not met
     if (!fetchVersions || !productTypeId || safeAllOptions.length > 0) return;
     // Use versionData from redux if already loaded and not forced to update
+    console.log({ versionData, isVersionUpdated });
+
     if (versionData.length > 0 && !isVersionUpdated && !isTypeChanged) {
       setOptions(versionData);
 
@@ -181,6 +185,7 @@ const CustomDropdown: React.FC<
       dispatch(setVersionData(mapped));
       dispatch(setIsVersionUpdated(false)); // reset the update flag
       setIsTypeChanged(true);
+      dispatch(setOriginName(productTypeId));
 
       if (mapped.length > 0) {
         const first = mapped[0];
@@ -222,7 +227,10 @@ const CustomDropdown: React.FC<
     if (isVersionUpdated) {
       fetchVersionsByType(); // resets the flag
     }
-  }, [isVersionUpdated, fetchVersionsByType]);
+    if (productTypeId !== originName) {
+      dispatch(setVersionData([]));
+    }
+  }, [isVersionUpdated, fetchVersionsByType, dispatch]);
 
   const handleChange = (event: SelectChangeEvent<string>) => {
     const selected = options.find((opt) => opt.value === event.target.value);
