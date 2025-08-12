@@ -136,7 +136,7 @@ export const SubmitEditOrder = async (
     decodedChangedOrderData: decodedChangedOrderData,
     decodedTactonOrderData: decodedTactonOrderData,
     tactonOrderDetails: tactonOrderDetails,
-    pipelineStatus: PipelineStatusesLabels.COMPLETED,
+    pipelineStatus: PipelineStatusesLabels.SUBMITTED,
     pipelineStatusUrl: pipelineStatusUrl,
     pipelineRespString: pipelineRespString,
   });

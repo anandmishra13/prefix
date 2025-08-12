@@ -143,7 +143,7 @@ export const SubmitCloneOrder = async (
     submissionVersion: newSubmissionVersion,
     decodedChangedOrderData: decodedChangedOrderData,
     orderHistory: orderHistory,
-    pipelineStatus: PipelineStatusesLabels.COMPLETED,
+    pipelineStatus: PipelineStatusesLabels.SUBMITTED,
     pipelineStatusUrl: pipelineStatusUrl,
     pipelineRespString: pipelineRespString,
   });
