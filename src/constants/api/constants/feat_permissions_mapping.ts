@@ -10,7 +10,7 @@ export const FEAT_PERMISSION_MAPPING = {
       { moduleName: MODULE.API_ORDERS_DATA, action: ACTION.EDIT },
     ],
   },
-  "/api/order_histories/edit/submit": {
+  "/api/order_histories/clone/submit": {
     edit_pax_tag: [
       { moduleName: MODULE.API_CLONE_PAGE_PAX_TAG, action: ACTION.INSERT },
     ],

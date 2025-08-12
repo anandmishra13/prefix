@@ -12,8 +12,8 @@ export const verifyPermissions = async (
 
   if (!reqPermissions)
     throw new CustomAPIError({
-      clientMessage: "Route permissions not found!",
-      innerError: "Route permissions not found!",
+      clientMessage: "Route is missing in api_permissions_mapping!",
+      innerError: "Route is missing in api_permissions_mapping!",
       statusCode: 404,
     });
 
