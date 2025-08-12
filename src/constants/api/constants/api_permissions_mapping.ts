@@ -41,8 +41,14 @@ export const PERMISSION_MAPPING = {
   "/api/orders_data/list": [
     { moduleName: MODULE.API_ORDERS_DATA, action: ACTION.READ },
   ],
+  "/api/product_types/create": [
+    { moduleName: MODULE.API_PRODUCT_TYPES, action: ACTION.INSERT },
+  ],
   "/api/product_types/list": [
     { moduleName: MODULE.API_PRODUCT_TYPES, action: ACTION.READ },
+  ],
+  "/api/product_types/update": [
+    { moduleName: MODULE.API_PRODUCT_TYPES, action: ACTION.UPDATE },
   ],
   "/api/users/permissions/list": [],
   "/api/pax_tags/list": [],

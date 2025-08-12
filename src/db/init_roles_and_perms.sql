@@ -25,6 +25,8 @@ INSERT INTO "public"."permissions" ("id", "name", "module_name", "action", "desc
 ('47ba0f9e-5e40-472a-b7cd-4e34873849c8', 'Api: Insert lookup version', 'api.lookup_versions', 'insert', NULL),
 ('5f5c193d-faff-4b79-a4bd-9b5f9f4f6326', 'App: Read history', 'app.history', 'read', NULL),
 ('649f81dc-cd09-4199-86a8-e4a6dc6ea30c', 'Api: Read product types', 'api.product_types', 'read', NULL),
+('c54ace75-5ceb-48bb-b9ba-1e911489f347', 'Api: Create product order', 'api.product_types', 'update', NULL),
+('c9b5b93b-a896-4227-8496-b4bda65b4cf8', 'Api: Create product order', 'api.product_types', 'delete', NULL),
 ('73439bc4-30f3-4170-9058-d83a92ecae97', 'Api: Insert role mappings', 'api.role_mappings', 'insert', NULL),
 ('9022cdc3-70d2-40f6-9b19-900ed52c3dae', 'Api: Read users', 'api.users', 'read', NULL),
 ('9bddc921-32dd-4b6f-8fe1-484a705321dd', 'App: cfco upload', 'app.cfco_upload', 'insert', NULL),
@@ -114,4 +116,8 @@ INSERT INTO "public"."role_permissions" ("role_mapping_id", "permission_id", "gr
 ('0d5627dc-fd0a-4b83-b7b2-eada13d6d92c', '0ae44e62-b50b-4377-92ae-9de5bd0336a1', '3c25296f-6708-44ef-a8de-84cbd021a479'),
 ('8be40428-69b8-44c0-b164-3ea3bab9fdc8', '0ae44e62-b50b-4377-92ae-9de5bd0336a1', '3c25296f-6708-44ef-a8de-84cbd021a479'),
 ('0d5627dc-fd0a-4b83-b7b2-eada13d6d92c', '46b64b42-1403-4903-93f7-ced50f710e21', '3c25296f-6708-44ef-a8de-84cbd021a479'),
-('8be40428-69b8-44c0-b164-3ea3bab9fdc8', '46b64b42-1403-4903-93f7-ced50f710e21', '3c25296f-6708-44ef-a8de-84cbd021a479');
+('8be40428-69b8-44c0-b164-3ea3bab9fdc8', '46b64b42-1403-4903-93f7-ced50f710e21', '3c25296f-6708-44ef-a8de-84cbd021a479'),
+('0d5627dc-fd0a-4b83-b7b2-eada13d6d92c', 'c54ace75-5ceb-48bb-b9ba-1e911489f347', '3c25296f-6708-44ef-a8de-84cbd021a479'),
+('29af6f05-fc52-46ba-83dc-e53b04f44dc1', 'c54ace75-5ceb-48bb-b9ba-1e911489f347', '3c25296f-6708-44ef-a8de-84cbd021a479'),
+('0d5627dc-fd0a-4b83-b7b2-eada13d6d92c', 'c9b5b93b-a896-4227-8496-b4bda65b4cf8', '3c25296f-6708-44ef-a8de-84cbd021a479'),
+('29af6f05-fc52-46ba-83dc-e53b04f44dc1', 'c9b5b93b-a896-4227-8496-b4bda65b4cf8', '3c25296f-6708-44ef-a8de-84cbd021a479');
