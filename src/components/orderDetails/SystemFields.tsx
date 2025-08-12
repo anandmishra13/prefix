@@ -102,6 +102,15 @@ const SystemFields: React.FC<Props> = ({
     }
   }, [systemFields, onValidityChange, paxTags, paxTagsValue]);
 
+  const cleanTagName = (name: string): string => {
+    const prefix = "refs/tags/";
+
+    if (name.startsWith(prefix)) {
+      name = name.slice(prefix.length);
+    }
+    return name;
+  };
+
   return (
     <Box className="system-field-flex">
       {updatedSystemFields.map((field) => {
@@ -233,12 +242,14 @@ const SystemFields: React.FC<Props> = ({
             sx={{ flex: "1" }}
             color="text.secondary"
           >
-            {tagsDefaultValue || "-"}
+            {tagsDefaultValue ? cleanTagName(tagsDefaultValue as string) : "-"}
           </Typography>
         )}
         <Box flex={1}>
           {mode === "view" ? (
-            <Typography fontSize="0.8rem">{paxTags}</Typography>
+            <Typography fontSize="0.8rem">
+              {cleanTagName(paxTags as string)}
+            </Typography>
           ) : (
             (() => {
               const errorMsg = errors["paxTags"] || "";
