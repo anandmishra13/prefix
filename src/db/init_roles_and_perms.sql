@@ -121,3 +121,7 @@ INSERT INTO "public"."role_permissions" ("role_mapping_id", "permission_id", "gr
 ('29af6f05-fc52-46ba-83dc-e53b04f44dc1', 'c54ace75-5ceb-48bb-b9ba-1e911489f347', '3c25296f-6708-44ef-a8de-84cbd021a479'),
 ('0d5627dc-fd0a-4b83-b7b2-eada13d6d92c', 'c9b5b93b-a896-4227-8496-b4bda65b4cf8', '3c25296f-6708-44ef-a8de-84cbd021a479'),
 ('29af6f05-fc52-46ba-83dc-e53b04f44dc1', 'c9b5b93b-a896-4227-8496-b4bda65b4cf8', '3c25296f-6708-44ef-a8de-84cbd021a479');
+
+INSERT INTO "public"."audits" ("id", "object_id", "object", "action", "data", "user_id") VALUES
+('49aafa16-13e1-4499-ab02-189073d7601a', '5aa4730b-e751-40f0-90b1-ab9211d4fb03', 'api.product_types', 'create', '{"id": "5aa4730b-e751-40f0-90b1-ab9211d4fb03", "name": "Akta Pilot 600", "is_active": true, "file_name_used": "AKTA_pilot_600", "identifier_code": "APL", "product_type_code": "mbed17a7cdaf4a838a635ad602365a41", "created_by_user_id": "3c25296f-6708-44ef-a8de-84cbd021a479"}', '3c25296f-6708-44ef-a8de-84cbd021a479'),
+('10e9a5ef-ef55-4454-970b-b998943cda4e', '4af28a55-b142-4348-bc7c-e1ee39578a3e', 'api.product_types', 'create', '{"id": "4af28a55-b142-4348-bc7c-e1ee39578a3e", "name": "XPlatform", "is_active": true, "file_name_used": "XPlatform", "identifier_code": "XPL", "product_type_code": "mfc2348fa78c42a2a8997f92e610e126", "created_by_user_id": "3c25296f-6708-44ef-a8de-84cbd021a479"}', '3c25296f-6708-44ef-a8de-84cbd021a479');

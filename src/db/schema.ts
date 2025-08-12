@@ -210,4 +210,7 @@ export const audits = pgTable("audits", {
   userId: uuid("user_id")
     .notNull()
     .references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
 });

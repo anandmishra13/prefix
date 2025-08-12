@@ -102,7 +102,8 @@ CREATE TABLE "audits" (
 	"object" varchar(255) NOT NULL,
 	"action" varchar(50) NOT NULL,
 	"data" jsonb,
-	"user_id" uuid NOT NULL
+	"user_id" uuid NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL;
 );
 
 ALTER TABLE "lookup_entries" ADD CONSTRAINT "lookup_entries_lookup_version_id_lookup_versions_id_fk" FOREIGN KEY ("lookup_version_id") REFERENCES "public"."lookup_versions"("id") ON DELETE no action ON UPDATE no action;
