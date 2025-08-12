@@ -200,3 +200,14 @@ export const orderHistories = pgTable(
     ).on(table.itemNumber, table.itemNumberVersion, table.submissionVersion),
   ],
 );
+
+export const audits = pgTable("audits", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  objectId: uuid("object_id"),
+  object: varchar("object", { length: 255 }).notNull(),
+  action: varchar("action", { length: 50 }).notNull(),
+  data: jsonb("data"),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id),
+});

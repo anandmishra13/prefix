@@ -96,6 +96,15 @@ CREATE TABLE "role_permissions" (
 	"granted_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE "audits" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"object_id" uuid,
+	"object" varchar(255) NOT NULL,
+	"action" varchar(50) NOT NULL,
+	"data" jsonb,
+	"user_id" uuid NOT NULL
+);
+
 ALTER TABLE "lookup_entries" ADD CONSTRAINT "lookup_entries_lookup_version_id_lookup_versions_id_fk" FOREIGN KEY ("lookup_version_id") REFERENCES "public"."lookup_versions"("id") ON DELETE no action ON UPDATE no action;
 ALTER TABLE "lookup_versions" ADD CONSTRAINT "lookup_versions_product_type_id_product_types_id_fk" FOREIGN KEY ("product_type_id") REFERENCES "public"."product_types"("id") ON DELETE no action ON UPDATE no action;
 ALTER TABLE "lookup_versions" ADD CONSTRAINT "lookup_versions_uploaded_by_user_id_users_id_fk" FOREIGN KEY ("uploaded_by_user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
@@ -103,6 +112,7 @@ ALTER TABLE "order_histories" ADD CONSTRAINT "order_histories_product_type_id_pr
 ALTER TABLE "order_histories" ADD CONSTRAINT "order_histories_lookup_version_id_lookup_versions_id_fk" FOREIGN KEY ("lookup_version_id") REFERENCES "public"."lookup_versions"("id") ON DELETE no action ON UPDATE no action;
 ALTER TABLE "order_histories" ADD CONSTRAINT "order_histories_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
 ALTER TABLE "product_types" ADD CONSTRAINT "product_types_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "audits" ADD CONSTRAINT "audits_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
 CREATE UNIQUE INDEX "lookup_entries_lookup_version_id_identifier_unique" ON "lookup_entries" USING btree ("lookup_version_id","identifier");
 CREATE UNIQUE INDEX "lookup_versions_product_type_id_version_name_unique" ON "lookup_versions" USING btree ("product_type_id","version_name");
 CREATE UNIQUE INDEX uq_product_type_code_active ON product_types (product_type_code) WHERE is_active;
