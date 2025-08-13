@@ -80,7 +80,7 @@ export default function ProductOrderLayout({
               >
                 <CustomDropdown />
                 <CustomSearchBar
-                  keyword="Order ID"
+                  keyword="item number"
                   value={searchValue}
                   onSearch={onSearch}
                   sx={{ paddingInline: "0.7rem" }}
