@@ -33,13 +33,12 @@ const navItems: NavEntry[] = [
     href: "/history",
     icon: <Icon name="history" size={20} />,
   },
-  // {
-  //   label: "Help",
-  //   // href: "https://app.arcade.software/share/1vgsn03kTPjXnssHYkZ2",
-  //   href:'../../',
-  //   icon: <Icon name="auditLogs" size={20} />,
-  //   disabled: false,
-  // },
+  {
+    label: "Help",
+    href: "https://webconfiguratorprodblob.blob.core.windows.net/prefixblob/Prefix%20App.mp4",
+    icon: <Icon name="auditLogs" size={20} />,
+    disabled: false,
+  },
 ];
 
 export default function SideNavbar() {
