@@ -11,6 +11,14 @@ import {
   DEFAULT_PROCESS_AREA,
 } from "@/constants/common/constants/default_system_fields";
 
+export interface originalSystemFields {
+  productNo: string;
+  unitId: number;
+  dataServerArea: string;
+  alarmServerArea: string;
+  processArea: string;
+}
+
 export interface authorizeEditChangeParams {
   systemFields: {
     productNo: string;
@@ -30,6 +38,8 @@ export const authorizeEditChange = async (
   req: authorizeEditChangeParams,
   originalCFCOs: { [key: string]: string | null | undefined },
   featPermissions: SessionSchemaDetails["featPermissions"],
+  isCloned: boolean,
+  originalSystemFields?: originalSystemFields,
 ) => {
   for (const perm of featPermissions) {
     if (
@@ -41,8 +51,8 @@ export const authorizeEditChange = async (
 
   if (
     !(
-      (await isPaxTagEdited(req.systemFields.paxTag)) ||
-      isSystemFieldsEdited(req.systemFields) ||
+      (await isPaxTagEdited(req.systemFields.paxTag, isCloned)) ||
+      isSystemFieldsEdited(req.systemFields, isCloned, originalSystemFields) ||
       isCFCOsEdited(req.changedOrderData, originalCFCOs)
     )
   )
@@ -55,7 +65,8 @@ export const authorizeEditChange = async (
   });
 };
 
-const isPaxTagEdited = async (paxTag: string) => {
+const isPaxTagEdited = async (paxTag: string, isCloned: boolean) => {
+  if (isCloned) return false;
   return paxTag !== (await getDefaultPAxTag());
 };
 
@@ -74,7 +85,18 @@ const getDefaultPAxTag = async (): Promise<string> => {
 
 const isSystemFieldsEdited = (
   systemFields: authorizeEditChangeParams["systemFields"],
+  isCloned: boolean = false,
+  oldSystemFields: originalSystemFields | undefined,
 ) => {
+  if (isCloned)
+    return !(
+      systemFields.productNo === oldSystemFields?.productNo &&
+      systemFields.unitId.toString() === oldSystemFields?.unitId.toString() &&
+      systemFields.dataServerArea === oldSystemFields?.dataServerArea &&
+      systemFields.alarmServerArea === oldSystemFields?.alarmServerArea &&
+      systemFields.processArea === oldSystemFields?.processArea
+    );
+
   return !(
     systemFields.productNo === DEFAULT_PRODUCT_NO &&
     systemFields.unitId.toString() === DEFAULT_UNIT_ID &&

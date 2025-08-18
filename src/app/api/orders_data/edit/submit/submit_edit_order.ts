@@ -96,6 +96,7 @@ export const SubmitEditOrder = async (
     },
     JSON.parse(configurationString),
     session.featPermissions,
+    false,
   );
 
   const submissionVersion = await getNewSubmissionNumber(

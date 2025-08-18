@@ -107,6 +107,14 @@ export const SubmitCloneOrder = async (
       ...(orderHistory.encodedChangedOrderData?.unmappedSection ?? {}),
     } as Record<string, string | null | undefined>,
     session.featPermissions,
+    true,
+    {
+      productNo: orderHistory.productNo as string,
+      unitId: orderHistory.unitId as number,
+      dataServerArea: orderHistory.dataServerArea as string,
+      alarmServerArea: orderHistory.alarmServerArea as string,
+      processArea: orderHistory.processArea as string,
+    },
   );
 
   const newSubmissionVersion = await getNewSubmissionNumber(
