@@ -7,7 +7,7 @@ import { Option } from "@/interfaces/productType";
 import { usePermissions } from "@/app/PermissionsProvider";
 import { Permission } from "@/constants/app/permissions";
 import CustomDropdown from "../customDropdown";
-import { usePathname } from "next/navigation";
+// import { usePathname } from "next/navigation";
 import { DEFAULT_SYSTEM_FIELDS_VALUES } from "@/constants/common/constants/default_system_fields";
 
 interface Props {
@@ -42,11 +42,10 @@ const SystemFields: React.FC<Props> = ({
   }));
 
   const { permissionsLoaded, hasPermission } = usePermissions();
-  const pathname = usePathname();
+  // const pathname = usePathname();
 
   const canEdit =
     permissionsLoaded &&
-    !pathname.includes("clone") &&
     hasPermission(
       ...(Permission.HistoryClonePaxVersionInsert.split(":") as [
         string,
