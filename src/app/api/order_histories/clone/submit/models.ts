@@ -23,6 +23,7 @@ export const SubmitCloneOrderSchema = z.object({
       .regex(/^A(0[1-9]|[1-9][0-9])$/, "Must be 'A' followed by 01–99"),
 
     processArea: z.nativeEnum(ProcessAreasOptions),
+    paxTag: z.string().min(1, "Pax Tag is required"),
   }),
 
   changedOrderData: z.object({

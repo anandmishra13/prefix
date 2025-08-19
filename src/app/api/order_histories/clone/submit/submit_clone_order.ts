@@ -99,7 +99,7 @@ export const SubmitCloneOrder = async (
 
   await authorizeEditChange(
     {
-      systemFields: { ...req.systemFields, paxTag: orderHistory.paxTag },
+      systemFields: { ...req.systemFields },
       changedOrderData: req.changedOrderData,
     },
     {
@@ -139,7 +139,7 @@ export const SubmitCloneOrder = async (
   };
 
   const [pipelineStatusUrl, pipelineRespString] = await submitToPipeline(
-    orderHistory.paxTag,
+    req.systemFields.paxTag,
     templateParameters,
     decodedChangedOrderData,
   );
@@ -323,7 +323,7 @@ const createOrderHistory = async ({
     lookupVersionId: orderHistory.lookupVersionId,
     encodedOrderData: orderHistory.encodedOrderData,
     decodedOrderData: orderHistory.decodedOrderData,
-    paxTag: orderHistory.paxTag,
+    paxTag: req.systemFields.paxTag,
     pipelineStatus: pipelineStatus,
     pipelineStatusUrl: pipelineStatusUrl,
     pipelineResponse: pipelineRespString,
