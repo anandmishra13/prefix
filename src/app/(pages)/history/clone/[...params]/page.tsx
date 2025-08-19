@@ -137,6 +137,11 @@ const HistoryClone = () => {
     );
   };
 
+  const handlePaxChange = (value: string) => {
+    setIsFormChanged(true);
+    setPaxTag(value);
+  };
+
   const handleSuccess = () => {
     setIsSubmitted(true);
     setLoading(false);
@@ -279,7 +284,7 @@ const HistoryClone = () => {
               systemFields={systemFields as FieldItem[]}
               paxTags={paxTag}
               onChange={handleFieldChange}
-              onPaxChange={() => {}}
+              onPaxChange={handlePaxChange}
               mode="edit"
               onValidityChange={setIsFormValid}
               handleOrderFieldChange={handleOrderFieldChange}
